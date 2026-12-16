@@ -236,6 +236,306 @@
     "events/fever": [
       "16:9",
       "In a lamplit freighter infirmary, a feverish grey-bearded old miner lies on a cot coughing, a field doctor kneels beside him with a stethoscope, sparse medical supplies on a crate, warm worried mood."
+    ],
+    "cards/snapShot": [
+      "7:5",
+      "A lean gunslinger in a dusty duster fires a small retro-futuristic pistol from the hip without aiming, a single bright muzzle flash, frontier street on a desert moon at dusk."
+    ],
+    "cards/twinPistols": [
+      "7:5",
+      "A confident woman gunslinger fires two ornate brass pistols at once, crossed arms, twin muzzle flashes, swinging saloon doors behind her, warm lamplight."
+    ],
+    "cards/quickReload": [
+      "7:5",
+      "Close-up of gloved hands snapping a fresh cylinder of glowing brass cartridges into a revolver, spent shells tumbling through the air in slow motion."
+    ],
+    "cards/ricochet": [
+      "7:5",
+      "A bullet's glowing tracer path bouncing off a hanging brass bell, a lamp and a steel beam inside an old frontier mining warehouse, sparks at each impact."
+    ],
+    "cards/gunslingersRhythm": [
+      "7:5",
+      "A gunslinger mid-stride walking through drifting smoke, revolver raised, three spent shell casings hanging in the air beside him like a drumbeat, dramatic backlight."
+    ],
+    "cards/lastBullet": [
+      "7:5",
+      "Extreme close-up of a single gleaming silver bullet held between a gunslinger's fingers, an empty revolver cylinder open beside it, tense dramatic lighting."
+    ],
+    "cards/deadeye": [
+      "7:5",
+      "Close-up of a gunslinger's steely narrowed eye behind the glowing red-hot barrel of a long revolver, heat shimmer distorting the air, desert sunset reflected in the eye."
+    ],
+    "cards/highNoon": [
+      "7:5",
+      "A wide frontier main street at high noon under a huge ringed planet, a clock tower striking twelve, a lone gunslinger's long shadow, townsfolk peering from windows."
+    ],
+    "cards/burnRubber": [
+      "7:5",
+      "A battered freighter skimming low over a desert plain with its engines blazing white-hot, a long scorched trail burned into the sand behind it, dust billowing."
+    ],
+    "cards/redHaze": [
+      "7:5",
+      "A gunslinger seen through thick red-orange engine smoke and heat haze, eyes glowing in the murk, revolver raised, everything tinted crimson."
+    ],
+    "cards/stokeTheFire": [
+      "7:5",
+      "A sweating stoker in a freighter engine room shovels glowing fuel pellets into a roaring open furnace, sparks flying, pressure gauges in the red."
+    ],
+    "cards/thrillSeeker": [
+      "7:5",
+      "A grinning pilot with goggles pushed up whoops as she pushes the throttle of a shaking cockpit, warning lights blazing red, stars streaking past the canopy."
+    ],
+    "cards/asbestosDuster": [
+      "7:5",
+      "A gunslinger in a heavy silver-grey fireproof duster coat walks calmly out of a wall of flames, coat smoking but unburned, hat brim lowered."
+    ],
+    "cards/redlineRun": [
+      "7:5",
+      "Close-up of a brass engine pressure gauge with its needle pinned hard into the red zone, cracked glass, steam leaking around it, a hand gripping a lever nearby."
+    ],
+    "cards/scorchedEarth": [
+      "7:5",
+      "A freighter's overheated engine bursts outward in a ring of fire across a desert canyon, enemy raiders' vehicles tumbling in the shockwave, dramatic orange explosion."
+    ],
+    "cards/meltdown": [
+      "7:5",
+      "A ship's reactor core glowing white-hot and starting to melt, molten metal dripping, a mechanic shielding his face, the whole engine room bathed in blinding orange light."
+    ],
+    "cards/coolantShot": [
+      "7:5",
+      "A revolver firing a glowing icy blue round that leaves a frosty trail through warm desert air, frost forming on the barrel."
+    ],
+    "cards/steamScreen": [
+      "7:5",
+      "A huge cloud of white steam blasting from a freighter's side vents, hiding a crew member who crouches inside it, bandits squinting blindly into the fog."
+    ],
+    "cards/steadyHands": [
+      "7:5",
+      "Close-up of calm steady weathered hands slowly turning a brass valve wheel on a frosty coolant pipe, cool blue light, a cup of coffee resting nearby."
+    ],
+    "cards/liquidNitrogen": [
+      "7:5",
+      "A canister of liquid nitrogen spraying a torrent of freezing white vapor across a cargo bay, frost racing across the metal floor, ice crystals glittering."
+    ],
+    "cards/iceInVeins": [
+      "7:5",
+      "A calm gunslinger stands perfectly still in a duster as chaos and gunfire erupt around her, her breath fogging in cold blue light, eyes completely calm."
+    ],
+    "cards/shakedown": [
+      "7:5",
+      "A tough-looking outlaw holds a frightened corporate clerk by his lapels against a wall while coins and scrip spill from his pockets, back alley of a frontier town."
+    ],
+    "cards/barBrawl": [
+      "7:5",
+      "A wild saloon brawl on a mining moon, a wooden chair flying through the air, overturned card tables, a big bearded man swinging a punch, lamplight and dust."
+    ],
+    "cards/gritTeeth": [
+      "7:5",
+      "A battered spacer braces against a buckling bulkhead with her shoulder, jaw clenched, sparks raining down, holding the door shut against pounding from the other side."
+    ],
+    "cards/digTrenches": [
+      "7:5",
+      "A crew fortifying a desert outpost with sandbags, scrap metal sheets and stacked cargo crates, long shadows at sunset, a rusty freighter parked behind."
+    ],
+    "cards/cargoDoorSlam": [
+      "7:5",
+      "A massive steel cargo ramp of a freighter slamming down onto a bandit hovercar, crushing its hood, dust exploding outward."
+    ],
+    "cards/bribe": [
+      "7:5",
+      "A sly smuggler slides a thick fold of scrip across a desk to a sweaty uniformed customs officer who pretends not to notice, dim office with a ceiling fan."
+    ],
+    "cards/salvage": [
+      "7:5",
+      "Two crew members in work gear pry open a wrecked ship's hull in a desert junkyard, pulling out glowing parts and cables, rows of wrecks stretching to the horizon."
+    ],
+    "cards/secondWind": [
+      "7:5",
+      "A wounded spacer pulls herself up from the dusty ground, bandaged, gripping a pistol, a ray of sunlight breaking through the dust onto her face, determined."
+    ],
+    "cards/rallyTheCrew": [
+      "7:5",
+      "A ragtag freighter crew stands shoulder to shoulder in their cargo hold with weapons and wrenches ready, their captain in front, warm heroic lighting."
+    ],
+    "cards/bountyMark": [
+      "7:5",
+      "A weathered paper wanted poster nailed to a wooden post, showing a sketched face of a scruffy outlaw, a large reward number, wind tugging at its corners, desert background."
+    ],
+    "cards/bruisedRibs": [
+      "7:5",
+      "A battered spacer sitting on a cargo crate wincing in pain, holding his side, a dark bruise visible under a torn shirt, a dim freighter corridor."
+    ],
+    "gear/powderKeg": [
+      "1:1",
+      "Close-up of an old wooden powder keg with brass bands and a short fuse, sitting on a metal ship deck, warm lamplight."
+    ],
+    "gear/coolingFins": [
+      "1:1",
+      "Close-up of a set of salvaged silver cooling fins on an engine part, frost forming on the edges, blue light."
+    ],
+    "gear/holster": [
+      "1:1",
+      "Close-up of a worn tooled-leather quick-draw gun holster with a revolver grip showing, brass buckles, on a dusty table."
+    ],
+    "gear/lockbox": [
+      "1:1",
+      "Close-up of a heavy iron lockbox with rivets and a big padlock, a few coins and scrip notes peeking out, warm light."
+    ],
+    "gear/brassKnuckles": [
+      "1:1",
+      "Close-up of a pair of polished brass knuckles resting on a scarred wooden bar top, lamplight."
+    ],
+    "gear/stolenBadge": [
+      "1:1",
+      "Close-up of a dented government lawman's star badge with a scratched insignia, resting on dark cloth."
+    ],
+    "gear/whiskeyFlask": [
+      "1:1",
+      "Close-up of a dented engraved silver whiskey hip flask on a dusty wooden table, warm lamplight."
+    ],
+    "gear/grapnel": [
+      "1:1",
+      "Close-up of a rugged mechanical grappling hook launcher with coiled steel cable, on a metal workbench."
+    ],
+    "gear/fuelCell": [
+      "1:1",
+      "Close-up of a glowing orange cylindrical ship fuel cell with brass fittings and a cracked gauge, on a workbench."
+    ],
+    "gear/smugglersMap": [
+      "1:1",
+      "Close-up of a weathered hand-drawn star map on parchment with secret routes inked in red, a compass on top."
+    ],
+    "gear/tinStar": [
+      "1:1",
+      "Close-up of a simple hammered tin star pinned to a worn leather vest."
+    ],
+    "gear/pocketWatch": [
+      "1:1",
+      "Close-up of an antique brass pocket watch open on its chain, ticking hands, soft warm light."
+    ],
+    "enemies/coyotePack": [
+      "16:9",
+      "A pack of lean gene-spliced desert coyotes with glowing amber eyes and patches of metal implants, snarling on a red rock ridge under two moons."
+    ],
+    "enemies/snakeOil": [
+      "16:9",
+      "A smarmy traveling salesman in a striped suit and top hat standing on his painted wagon full of colorful glowing tonic bottles, grinning, a frontier town behind."
+    ],
+    "enemies/gunsmokeGang": [
+      "16:9",
+      "Four scruffy outlaw brothers with mismatched guns and bandanas taking cover behind an overturned wagon, gunsmoke in the air, canyon backdrop."
+    ],
+    "enemies/skyPirates": [
+      "16:9",
+      "A rusty patched-together flying skiff full of sky pirates swinging grappling hooks, a deck cannon on the bow, swooping over a desert canyon."
+    ],
+    "enemies/mineMech": [
+      "16:9",
+      "A huge rusty walking mining mech with a giant drill arm stomping out of a mine entrance on a dusty moon, steam venting, empty cockpit."
+    ],
+    "enemies/deserter": [
+      "16:9",
+      "A grim ex-soldier in battered grey military armor with torn insignia holding a heavy rifle, standing in a ruined outpost, smoke behind."
+    ],
+    "enemies/kesslerTwins": [
+      "16:9",
+      "Identical twin bounty hunters, a man and a woman in matching long dark coats and wide hats, standing back to back with pistols drawn, dusty street at sunset."
+    ],
+    "enemies/repoMan": [
+      "16:9",
+      "A stern bureaucrat in a suit and bowler hat strapped into the cockpit of a hulking industrial walking cargo loader with giant hydraulic claws, on a dusty ranch."
+    ],
+    "enemies/ironWagon": [
+      "16:9",
+      "A massive armored command hauler on huge treads with gun turrets and an armored vault, rumbling across a white salt flat, ringed planet in the purple sky."
+    ],
+    "events/surveyor": [
+      "16:9",
+      "A nervous government clerk in a pressed suit hailing on a small cockpit screen from a sleek survey skiff that flies alongside a rusty freighter in space."
+    ],
+    "events/homestead": [
+      "16:9",
+      "A homestead farm on a dusty plain during a dust storm, a small freighter landed beside a barn, a family waving the crew in, warm light from the windows."
+    ],
+    "events/cardSharp": [
+      "16:9",
+      "A tense poker game in a smoky saloon, a sharply dressed card sharp with a thin mustache shuffling cards with impossible skill, stacks of scrip on the table."
+    ],
+    "events/youngGuard": [
+      "16:9",
+      "Inside a crashed armored hauler, a young uniformed guard in his twenties pinned under a heavy fallen vault door, a crew member reaching to help, red emergency light."
+    ],
+    "events/preacher": [
+      "16:9",
+      "An old frontier preacher in a black coat holding a worn book, standing at a fuel stop on a lonely moon at dusk, gravestones on the hill behind him."
+    ],
+    "events/companyMan": [
+      "16:9",
+      "A smug wealthy corporate executive in an expensive suit on a holographic call screen inside a dim freighter cockpit, smiling politely, crew watching warily."
+    ],
+    "events/derelict": [
+      "16:9",
+      "A dead cargo freighter drifting in space with its hatches open and cargo lights still blinking, a small rusty ship approaching it, eerie stillness."
+    ],
+    "events/saloonGame": [
+      "16:9",
+      "A cozy frontier saloon with an old upright piano, a poker table under a hanging lamp, a grandmotherly dealer in a shawl dealing cards with a knowing smile."
+    ],
+    "events/travelingDoc": [
+      "16:9",
+      "A converted ore hauler parked in the desert with a hand-painted red cross and CLINIC sign, an old doctor with spectacles standing in the doorway with a bag."
+    ],
+    "events/gunsmith": [
+      "16:9",
+      "An old woman gunsmith with a leather apron and magnifying goggles working at a cluttered bench in a cave workshop, revolvers on the walls, forge glowing."
+    ],
+    "events/distressCall": [
+      "16:9",
+      "A lonely homestead moon with a broken water rig tower, a crackling radio in a freighter cockpit in the foreground, uncertain dusky atmosphere."
+    ],
+    "events/prospector": [
+      "16:9",
+      "A grizzled old prospector with a long white beard and a battered hat beside a pack mule, holding up a crumpled map, rocky desert moon behind."
+    ],
+    "events/tradingPost": [
+      "16:9",
+      "An abandoned frontier trading post with an OPEN sign, a door hanging off one hinge, dusty stocked shelves inside, tumbleweeds, eerie quiet."
+    ],
+    "events/outlawCamp": [
+      "16:9",
+      "A ring of campfires in a canyon at night, rough outlaw riders around them, a big laughing woman leader with a braid at an arm-wrestling barrel."
+    ],
+    "events/bountyBoard": [
+      "16:9",
+      "A frontier post office wall covered in wanted posters, a crew member pointing at one, desert town street outside the window."
+    ],
+    "events/stampede": [
+      "16:9",
+      "A herd of strange six-legged grazing beasts stampeding across a dusty landing strip, a rancher on a hoverbike waving his hat, freighter hovering above."
+    ],
+    "events/junkyard": [
+      "16:9",
+      "A cheerful young woman mechanic with goggles and grease-stained overalls standing in a vast junkyard of wrecked ships, holding a giant wrench."
+    ],
+    "events/silentShip": [
+      "16:9",
+      "Inside an empty passenger liner galley with every light on, steaming cups of coffee on the tables, nobody there, eerie quiet, stars outside the windows."
+    ],
+    "events/youngGun": [
+      "16:9",
+      "A cocky young gunslinger in his twenties with a shiny new revolver and an oversized hat standing in the middle of a dusty main street at noon, townsfolk watching."
+    ],
+    "events/chapel": [
+      "16:9",
+      "A small tin chapel on a hill on a desert moon with a frayed bell rope, warm light spilling from the open door, sunset sky with a ringed planet."
+    ],
+    "screens/trader": [
+      "16:9",
+      "A cluttered frontier trading post inside a docked ship, a weathered trader behind a counter piled with weapons, gear, maps and crates, warm lanterns."
+    ],
+    "screens/daily": [
+      "16:9",
+      "A wanted poster board at a frontier space port at dawn, a fresh notice being nailed up, a freighter taking off in the background, golden light."
     ]
   }
 }

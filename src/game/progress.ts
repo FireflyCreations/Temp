@@ -3,7 +3,9 @@
  * unlocks, achievements, and Wanted Levels (difficulty tiers).
  * Pure functions only; the app saves the Profile to device storage.
  */
+import { cardsLockedAt } from './cards';
 import { CREW_IDS } from './crew';
+import { CONTRACT, todayKey } from './daily';
 import { JOBS, JOB_IDS } from './jobs';
 import { MAX_WANTED } from './engine';
 import type { GameState } from './types';
@@ -20,6 +22,11 @@ export interface Profile {
   /** Jobs completed at least once. Missing in profiles saved before jobs existed. */
   jobsWon?: string[];
   bestWanted: number;
+  /** Bounty contracts completed, all time. */
+  contractsDone?: number;
+  /** Date key of the last daily run finished, and the streak of consecutive days. */
+  dailyLast?: string;
+  dailyStreak?: number;
 }
 
 export const newProfile = (): Profile => ({
@@ -32,6 +39,8 @@ export const newProfile = (): Profile => ({
   winsByCrew: {},
   jobsWon: [],
   bestWanted: -1,
+  contractsDone: 0,
+  dailyStreak: 0,
 });
 
 // ── Ranks & unlocks ──────────────────────────────────────────────────────────
@@ -44,10 +53,12 @@ export interface Rank {
 
 export const RANKS: Rank[] = [
   { name: 'Drifter', xp: 0, unlocks: 'Nadia and Zeke join the crew roster.' },
-  { name: 'Smuggler', xp: 100, unlocks: 'Gus Ferreira, the mechanic, and the job "The Payroll Convoy".' },
-  { name: 'Outlaw', xp: 300, unlocks: 'Dr. Ines Albescu, the medic, and the job "Sanctuary".' },
-  { name: 'Desperado', xp: 550, unlocks: 'Rare cards Showdown, Iron Nerve and Full Burn can appear as rewards.' },
-  { name: 'Legend of the Rim', xp: 900, unlocks: 'A golden frame for your title screen. You earned it.' },
+  { name: 'Smuggler', xp: 100, unlocks: 'Gus Ferreira, the job "The Payroll Convoy", and Redline cards that thrive on Heat.' },
+  { name: 'Outlaw', xp: 300, unlocks: 'Dr. Ines Albescu, the job "Sanctuary", and Cool Hand and Gunslinger cards.' },
+  { name: 'Desperado', xp: 550, unlocks: 'The rares Showdown, Iron Nerve and Full Burn, plus Scrapper cards like Dig In and Salvage.' },
+  { name: 'Gunrunner', xp: 800, unlocks: 'New rares: Scorched Earth, Meltdown, Deadeye and Ice in Your Veins.' },
+  { name: 'Rim Baron', xp: 1100, unlocks: 'The last rares: High Noon, Second Wind and Rally the Crew.' },
+  { name: 'Legend of the Rim', xp: 1500, unlocks: 'A golden frame for your title screen. You earned it.' },
 ];
 
 export function rankIndex(xp: number): number {
@@ -57,7 +68,6 @@ export function rankIndex(xp: number): number {
 }
 
 const CREW_RANK: Record<string, number> = { nadia: 0, zeke: 0, gus: 1, ines: 2 };
-const RARE_CARDS = ['showdown', 'ironNerve', 'fullBurn'];
 
 export function unlockedCrew(p: Profile): string[] {
   const r = rankIndex(p.xp);
@@ -74,7 +84,7 @@ export function unlockedJobs(p: Profile): string[] {
 }
 
 export function lockedCards(p: Profile): string[] {
-  return rankIndex(p.xp) >= 3 ? [] : RARE_CARDS;
+  return cardsLockedAt(rankIndex(p.xp));
 }
 
 // ── Achievements ─────────────────────────────────────────────────────────────
@@ -101,6 +111,9 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'wholeCrew', name: 'The Whole Crew', text: 'Win a run with each of the four crew members.', xp: 100, earned: (_r, _w, p) => CREW_IDS.every((id) => (p.winsByCrew[id] ?? 0) > 0) },
   { id: 'everyJob', name: 'Every Job on the Rim', text: 'Complete all three jobs.', xp: 80, earned: (_r, _w, p) => JOB_IDS.every((id) => (p.jobsWon ?? []).includes(id)) },
   { id: 'mostWanted', name: 'Most Wanted', text: 'Win at Wanted Level 3 or higher.', xp: 60, earned: (r, won) => won && r.wanted >= 3 },
+  { id: 'dailyRider', name: 'Daily Rider', text: 'Finish a Daily Run.', xp: 20, earned: (r) => r.daily },
+  { id: 'contractor', name: 'Contractor', text: 'Complete 5 bounty contracts.', xp: 60, earned: (_r, _w, p) => (p.contractsDone ?? 0) >= 5 },
+  { id: 'trader', name: 'Big Spender', text: 'Spend 300 Scrip in a single run.', xp: 30, earned: (r) => r.stats.scripSpent >= 300 },
   { id: 'legend', name: 'Legend of the Rim', text: 'Win at Wanted Level 5.', xp: 100, earned: (r, won) => won && r.wanted >= 5 },
 ];
 
@@ -112,6 +125,8 @@ export interface RunReward {
   newAchievements: Achievement[];
   rankUp: Rank | null;
   wantedUnlocked: number | null;
+  /** The bounty contract, if it was completed. */
+  contractDone: string | null;
 }
 
 /** Score a finished run and fold it into the profile. */
@@ -130,8 +145,24 @@ export function finishRun(prev: Profile, run: GameState): RunReward {
   const base = run.stats.fightsWon * 8 + run.stats.elitesWon * 10 + (won ? 40 : 0);
   xpLines.push({ label: `Fights won (${run.stats.fightsWon})`, xp: run.stats.fightsWon * 8 });
   if (run.stats.elitesWon) xpLines.push({ label: 'Elite bounty', xp: run.stats.elitesWon * 10 });
-  if (won) xpLines.push({ label: 'Escaped the Marshal', xp: 40 });
+  if (won) xpLines.push({ label: 'Job complete', xp: 40 });
   if (run.wanted > 0) xpLines.push({ label: `Wanted Level ${run.wanted} bonus`, xp: Math.round(base * 0.2 * run.wanted) });
+
+  const contract = run.contract ? CONTRACT[run.contract] : null;
+  const contractDone = contract && contract.done(run, won) ? contract.id : null;
+  if (contract && contractDone) {
+    p.contractsDone = (p.contractsDone ?? 0) + 1;
+    xpLines.push({ label: `Contract: ${contract.name}`, xp: contract.xp });
+  }
+
+  if (run.daily) {
+    const key = todayKey();
+    if (p.dailyLast !== key) {
+      p.dailyStreak = p.dailyLast === yesterdayKey() ? (p.dailyStreak ?? 0) + 1 : 1;
+      p.dailyLast = key;
+      xpLines.push({ label: `Daily Run (streak ${p.dailyStreak})`, xp: 25 + Math.min(25, 5 * (p.dailyStreak - 1)) + (won ? 50 : 0) });
+    }
+  }
 
   const newAchievements = ACHIEVEMENTS.filter((a) => !p.achievements.includes(a.id) && a.earned(run, won, p));
   for (const a of newAchievements) {
@@ -144,10 +175,21 @@ export function finishRun(prev: Profile, run: GameState): RunReward {
   const rankAfter = rankIndex(p.xp);
 
   let wantedUnlocked: number | null = null;
-  if (won && run.wanted >= p.maxWanted && p.maxWanted < MAX_WANTED) {
+  if (won && !run.daily && run.wanted >= p.maxWanted && p.maxWanted < MAX_WANTED) {
     p.maxWanted += 1;
     wantedUnlocked = p.maxWanted;
   }
 
-  return { profile: p, xpLines, newAchievements, rankUp: rankAfter > rankBefore ? RANKS[rankAfter] : null, wantedUnlocked };
+  return { profile: p, xpLines, newAchievements, rankUp: rankAfter > rankBefore ? RANKS[rankAfter] : null, wantedUnlocked, contractDone };
+}
+
+function yesterdayKey(): string {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return todayKey(d);
+}
+
+/** Whether today's daily run still pays its bonus. */
+export function dailyAvailable(p: Profile): boolean {
+  return p.dailyLast !== todayKey();
 }

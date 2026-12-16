@@ -1,7 +1,10 @@
 import React from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type ImageSourcePropType } from 'react-native';
 import { CREW } from '../game/crew';
-import { FLOOR_NAMES } from '../game/enemies';
+import { CONTRACT, MODIFIER } from '../game/daily';
+import { ENEMIES, JOB_BOSS } from '../game/enemies';
+import { findEvent } from '../game/encounters';
+import { ROW_NAMES } from '../game/map';
 import { GEAR } from '../game/gear';
 import { JOBS, JOB_IDS } from '../game/jobs';
 import { RANKS, unlockedJobs, type Profile } from '../game/progress';
@@ -13,9 +16,9 @@ import { colors, serif } from './theme';
 type Props = { state: GameState; dispatch: (a: GameAction) => void };
 
 /** A 16:9 story illustration sized in pixels (percent sizes stretch on web). */
-export function Banner({ source }: { source: ImageSourcePropType }) {
+export function Banner({ source, inset = 0 }: { source: ImageSourcePropType; inset?: number }) {
   const { width } = useWindowDimensions();
-  const w = Math.min(width, 520) - 24;
+  const w = Math.min(width, 520) - 24 - inset;
   return <Image source={source} style={[styles.banner, { width: w, height: (w * 9) / 16 }]} resizeMode="cover" />;
 }
 
@@ -68,8 +71,25 @@ export function BriefingScreen({ state, dispatch }: Props) {
         <Text style={styles.story}>{job.briefing}</Text>
       </View>
       <Text style={styles.tagline}>
-        {crew ? `${crew.name} is riding with you. ` : ''}Seven stops between here and payday, ending with Marshal Kade.
+        {crew ? `${crew.name} is riding with you. ` : ''}Ten legs of open sky between here and payday. Pick your own road, and
+        at the end of it waits {ENEMIES[JOB_BOSS[job.id]].name}.
       </Text>
+      {state.contract || state.modifiers.length ? (
+        <View style={styles.panel}>
+          {state.modifiers.map((m) => (
+            <Text key={m} style={styles.small}>
+              <Text style={styles.change}>{MODIFIER[m].name}: </Text>
+              {MODIFIER[m].text}
+            </Text>
+          ))}
+          {state.contract ? (
+            <Text style={styles.small}>
+              <Text style={styles.change}>Bounty contract, {CONTRACT[state.contract].name}: </Text>
+              {CONTRACT[state.contract].text} (+{CONTRACT[state.contract].xp} Reputation)
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
       <Button label="Take the job" onPress={() => dispatch({ type: 'BEGIN_JOB' })} />
     </ScrollView>
   );
@@ -77,8 +97,9 @@ export function BriefingScreen({ state, dispatch }: Props) {
 
 export function EventScreen({ state, dispatch }: Props) {
   const job = JOBS[state.job];
-  const idx = state.event?.index ?? 0;
-  const ev = job.events[idx];
+  const ev = findEvent(state.event!.id);
+  const story = state.event?.story ?? false;
+  const fightComing = state.event?.fight != null;
   const outcome = state.event?.outcome ?? null;
   const changes = state.event?.changes ?? [];
   const gearId = state.event?.gear ?? null;
@@ -87,7 +108,7 @@ export function EventScreen({ state, dispatch }: Props) {
     <ScrollView contentContainerStyle={styles.page}>
       <Banner source={EVENT_ART[ev.id]} />
       <Text style={styles.kicker}>
-        {job.title.toUpperCase()} · AFTER {FLOOR_NAMES[state.floor].toUpperCase()}
+        {story ? job.title.toUpperCase() : 'ENCOUNTER'} · {ROW_NAMES[state.floor].toUpperCase()}
       </Text>
       <Text style={styles.title}>{ev.title}</Text>
       <View style={styles.panel}>
@@ -97,20 +118,29 @@ export function EventScreen({ state, dispatch }: Props) {
       {outcome === null ? (
         <>
           <Text style={styles.tagline}>
-            HP {state.hp}/{state.maxHp} · Deck {state.deck.length} cards
+            HP {state.hp}/{state.maxHp} · {state.scrip} Scrip · Deck {state.deck.length} cards
           </Text>
-          {ev.choices.map((c, i) => (
-            <Pressable
-              key={i}
-              onPress={() => dispatch({ type: 'CHOOSE_EVENT', choice: i })}
-              accessibilityRole="button"
-              accessibilityLabel={`${c.label}. ${c.hint}`}
-              style={({ pressed }) => [styles.choice, pressed && { opacity: 0.8 }]}
-            >
-              <Text style={styles.choiceLabel}>{c.label}</Text>
-              <Text style={styles.choiceHint}>{c.hint}</Text>
-            </Pressable>
-          ))}
+          {ev.choices.map((c, i) => {
+            const need = c.requires?.scrip ?? 0;
+            const locked = state.scrip < need;
+            return (
+              <Pressable
+                key={i}
+                disabled={locked}
+                onPress={() => dispatch({ type: 'CHOOSE_EVENT', choice: i })}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: locked }}
+                accessibilityLabel={`${c.label}. ${c.hint}${locked ? `. Needs ${need} Scrip` : ''}`}
+                style={({ pressed }) => [styles.choice, locked && { opacity: 0.4 }, pressed && { opacity: 0.8 }]}
+              >
+                <Text style={styles.choiceLabel}>{c.label}</Text>
+                <Text style={styles.choiceHint}>
+                  {c.hint}
+                  {locked ? ` (needs ${need} Scrip)` : ''}
+                </Text>
+              </Pressable>
+            );
+          })}
         </>
       ) : (
         <>
@@ -139,7 +169,7 @@ export function EventScreen({ state, dispatch }: Props) {
               ) : null}
             </View>
           ) : null}
-          <Button label="Ride on" onPress={() => dispatch({ type: 'CONTINUE' })} />
+          <Button label={fightComing ? 'Draw!' : 'Ride on'} onPress={() => dispatch({ type: 'CONTINUE' })} />
         </>
       )}
     </ScrollView>

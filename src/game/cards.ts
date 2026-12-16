@@ -1,4 +1,4 @@
-import type { CardType, Rarity } from './types';
+import type { CardType, Powers, Rarity } from './types';
 
 // ── Heat rules (kept here so cards, engine and UI agree) ─────────────────────
 export const MAX_HEAT = 10;
@@ -21,7 +21,15 @@ export interface PlayContext {
   heal(amount: number): void;
   gainEnergy(amount: number): void;
   energyNextTurn(amount: number): void;
-  addPower(power: 'tunedEngine' | 'ironNerve', amount: number): void;
+  addPower(power: keyof Powers, amount: number): void;
+  /** Attack cards played this turn, including the one being played. */
+  attacksThisTurn(): number;
+  /** Cards in hand, not counting the one being played. */
+  handSize(): number;
+  currentBlock(): number;
+  rattleEnemy(amount: number): void;
+  gainStrength(amount: number): void;
+  gainScrip(amount: number): void;
 }
 
 export interface CardDef {
@@ -34,6 +42,10 @@ export interface CardDef {
   quote: string;
   /** Exhausted cards leave the deck for the rest of the fight. */
   exhaust?: boolean;
+  /** Curses can't be played. */
+  unplayable?: boolean;
+  /** Player rank needed before this card shows up as a reward or in shops. */
+  unlockRank?: number;
   play(ctx: PlayContext): void;
 }
 
@@ -158,11 +170,11 @@ const defs: CardDef[] = [
     cost: 1,
     type: 'skill',
     rarity: 'crew',
-    text: 'Gain 5 Block. Heal 3 HP.',
+    text: 'Gain 5 Block. Heal 2 HP.',
     quote: '"Hold still. I said still."',
     play: (c) => {
       c.block(5);
-      c.heal(3);
+      c.heal(2);
     },
   },
   {
@@ -344,6 +356,7 @@ const defs: CardDef[] = [
   // ── Rare ─────────────────────────────────────────────────
   {
     id: 'showdown',
+    unlockRank: 3,
     name: 'Showdown',
     cost: 3,
     type: 'attack',
@@ -360,6 +373,7 @@ const defs: CardDef[] = [
   },
   {
     id: 'ironNerve',
+    unlockRank: 3,
     name: 'Iron Nerve',
     cost: 1,
     type: 'power',
@@ -370,6 +384,7 @@ const defs: CardDef[] = [
   },
   {
     id: 'fullBurn',
+    unlockRank: 3,
     name: 'Full Burn',
     cost: 2,
     type: 'skill',
@@ -381,6 +396,233 @@ const defs: CardDef[] = [
       c.heatUp(c.heat());
       c.draw(2);
     },
+  },
+  // ── Gunslinger: cheap attacks that reward playing many ────
+  {
+    id: 'snapShot', name: 'Snap Shot', cost: 0, type: 'attack', rarity: 'common',
+    text: 'Deal 4 damage.', quote: 'Faster than thinking. Usually wiser, too.',
+    play: (c) => c.attack(4),
+  },
+  {
+    id: 'twinPistols', name: 'Twin Pistols', cost: 1, type: 'attack', rarity: 'common',
+    text: 'Deal 5 damage twice.', quote: 'One for each bad idea.',
+    play: (c) => c.attack(5, 2),
+  },
+  {
+    id: 'quickReload', name: 'Quick Reload', cost: 0, type: 'skill', rarity: 'common',
+    text: 'Draw 2 cards. Heat up 1.', quote: 'Spent brass rings off the deck plates.',
+    play: (c) => {
+      c.draw(2);
+      c.heatUp(1);
+    },
+  },
+  {
+    id: 'ricochet', name: 'Ricochet', cost: 1, type: 'attack', rarity: 'uncommon', unlockRank: 2,
+    text: 'Deal 5 damage, plus 4 for each other attack played this turn.', quote: 'Off the lamp, off the bell, into trouble.',
+    play: (c) => c.attack(5 + 4 * (c.attacksThisTurn() - 1)),
+  },
+  {
+    id: 'gunslingersRhythm', name: "Gunslinger's Rhythm", cost: 1, type: 'power', rarity: 'uncommon', unlockRank: 2,
+    text: 'Every 3rd attack you play each turn gains 1 Energy and draws 1 card.', quote: 'Draw, fire, breathe. Draw, fire, breathe.',
+    play: (c) => c.addPower('rhythm', 1),
+  },
+  {
+    id: 'lastBullet', name: 'Last Bullet', cost: 1, type: 'attack', rarity: 'uncommon', unlockRank: 2,
+    text: 'Deal 6 damage. If your hand is empty, deal 12 more.', quote: 'Make it count.',
+    play: (c) => c.attack(c.handSize() === 0 ? 18 : 6),
+  },
+  {
+    id: 'deadeye', name: 'Deadeye', cost: 2, type: 'power', rarity: 'rare', unlockRank: 4,
+    text: 'While Hot, your hits deal 2 more damage.', quote: 'The hotter the barrel, the colder the eye.',
+    play: (c) => c.addPower('deadeye', 2),
+  },
+  {
+    id: 'highNoon', name: 'High Noon', cost: 2, type: 'attack', rarity: 'rare', unlockRank: 5,
+    text: 'Deal 5 damage twice, plus once more for each other attack played this turn.', quote: 'The clock tower strikes. Everybody draws.',
+    play: (c) => c.attack(5, 2 + (c.attacksThisTurn() - 1)),
+  },
+
+  // ── Redline: run hot and profit from Overheating ─────────
+  {
+    id: 'burnRubber', name: 'Burn Rubber', cost: 0, type: 'skill', rarity: 'common', unlockRank: 1,
+    text: 'Heat up 2. Gain 5 Block.', quote: 'Leave nothing behind but scorch marks.',
+    play: (c) => {
+      c.heatUp(2);
+      c.block(5);
+    },
+  },
+  {
+    id: 'redHaze', name: 'Red Haze', cost: 1, type: 'attack', rarity: 'common', unlockRank: 1,
+    text: 'Deal 8 damage. If Hot, deal 4 more. Heat up 1.', quote: 'Everything looks like a target through the smoke.',
+    play: (c) => {
+      c.attack(c.heat() >= HOT_THRESHOLD ? 12 : 8);
+      c.heatUp(1);
+    },
+  },
+  {
+    id: 'stokeTheFire', name: 'Stoke the Fire', cost: 0, type: 'attack', rarity: 'common', unlockRank: 1,
+    text: 'Deal 4 damage. Heat up 1.', quote: 'Feed her coal and curses.',
+    play: (c) => {
+      c.attack(4);
+      c.heatUp(1);
+    },
+  },
+  {
+    id: 'thrillSeeker', name: 'Thrill Seeker', cost: 1, type: 'skill', rarity: 'uncommon', unlockRank: 1,
+    text: 'Heat up 3. Draw 2 cards. Gain 1 Energy.', quote: '"What\'s the worst that could happen?" Famous last words, every time.',
+    play: (c) => {
+      c.heatUp(3);
+      c.draw(2);
+      c.gainEnergy(1);
+    },
+  },
+  {
+    id: 'asbestosDuster', name: 'Asbestos Duster', cost: 1, type: 'power', rarity: 'uncommon', unlockRank: 1,
+    text: 'Overheating deals 5 less damage to you. Gain 1 Strength.', quote: 'Fireproof, mostly. Itchy, definitely.',
+    play: (c) => {
+      c.addPower('fireproof', 5);
+      c.gainStrength(1);
+    },
+  },
+  {
+    id: 'redlineRun', name: 'Redline Run', cost: 1, type: 'attack', rarity: 'uncommon', unlockRank: 1,
+    text: 'Deal 4 damage twice. With 6+ Heat, deal 4 a third time.', quote: 'Needle pinned. Grin wide.',
+    play: (c) => c.attack(4, c.heat() >= 6 ? 3 : 2),
+  },
+  {
+    id: 'scorchedEarth', name: 'Scorched Earth', cost: 1, type: 'power', rarity: 'rare', unlockRank: 4,
+    text: 'Whenever you Overheat, deal 3 damage per Heat to the enemy.', quote: 'If we burn, everybody burns.',
+    play: (c) => c.addPower('scorchedEarth', 3),
+  },
+  {
+    id: 'meltdown', name: 'Meltdown', cost: 2, type: 'attack', rarity: 'rare', unlockRank: 4,
+    text: 'Deal 3 damage per Heat you have. Heat up 3.', quote: 'The gauge stopped making sense an hour ago.',
+    play: (c) => {
+      c.attack(3 * c.heat());
+      c.heatUp(3);
+    },
+  },
+
+  // ── Cool Hand: vent Heat for Block and damage ────────────
+  {
+    id: 'coolantShot', name: 'Coolant Shot', cost: 1, type: 'attack', rarity: 'common', unlockRank: 2,
+    text: 'Vent up to 2 Heat. Deal 4 damage, plus 3 per Heat vented.', quote: 'A frozen round hits harder than you\'d think.',
+    play: (c) => {
+      const vented = c.vent(2);
+      c.attack(4 + 3 * vented);
+    },
+  },
+  {
+    id: 'steamScreen', name: 'Steam Screen', cost: 1, type: 'skill', rarity: 'common', unlockRank: 2,
+    text: 'Vent up to 2 Heat. Gain 6 Block. Apply 1 Rattled.', quote: 'Can\'t hit what you can\'t see.',
+    play: (c) => {
+      c.vent(2);
+      c.block(6);
+      c.rattleEnemy(1);
+    },
+  },
+  {
+    id: 'steadyHands', name: 'Steady Hands', cost: 1, type: 'power', rarity: 'uncommon', unlockRank: 2,
+    text: 'At the start of each turn, vent 1 Heat and gain 2 Block.', quote: 'Slow is smooth. Smooth is alive.',
+    play: (c) => c.addPower('steadyHands', 2),
+  },
+  {
+    id: 'liquidNitrogen', name: 'Liquid Nitrogen', cost: 1, type: 'skill', rarity: 'uncommon', unlockRank: 2,
+    text: 'Vent all Heat. Gain 2 Block per Heat vented. Apply 1 Exposed. Exhaust.', quote: 'Bought off a lab ship. No questions asked.',
+    exhaust: true,
+    play: (c) => {
+      const vented = c.vent();
+      c.block(2 * vented);
+      c.exposeEnemy(1);
+    },
+  },
+  {
+    id: 'iceInVeins', name: 'Ice in Your Veins', cost: 0, type: 'skill', rarity: 'rare', unlockRank: 4,
+    text: 'Vent all Heat. Next turn, gain 1 Energy per 3 Heat vented. Draw 1 card.', quote: 'Heart rate: forty. Pulse: steady. Trigger: ready.',
+    play: (c) => {
+      const vented = c.vent();
+      c.energyNextTurn(Math.floor(vented / 3));
+      c.draw(1);
+    },
+  },
+
+  // ── Scrapper: tough, scrappy, and paid ───────────────────
+  {
+    id: 'shakedown', name: 'Shakedown', cost: 1, type: 'attack', rarity: 'common',
+    text: 'Deal 8 damage. Gain 6 Scrip.', quote: '"Empty your pockets. Slowly."',
+    play: (c) => {
+      c.attack(8);
+      c.gainScrip(6);
+    },
+  },
+  {
+    id: 'barBrawl', name: 'Bar Brawl', cost: 2, type: 'attack', rarity: 'common',
+    text: 'Deal 14 damage. Gain 5 Block.', quote: 'Somebody always throws the first chair.',
+    play: (c) => {
+      c.attack(14);
+      c.block(5);
+    },
+  },
+  {
+    id: 'gritTeeth', name: 'Grit Your Teeth', cost: 1, type: 'skill', rarity: 'common',
+    text: 'Gain 8 Block. Heat up 1.', quote: 'Bite down. It passes. Most things do.',
+    play: (c) => {
+      c.block(8);
+      c.heatUp(1);
+    },
+  },
+  {
+    id: 'digTrenches', name: 'Dig In', cost: 1, type: 'power', rarity: 'uncommon', unlockRank: 3,
+    text: 'Keep up to 10 Block between turns.', quote: 'Sandbags, scrap and stubbornness.',
+    play: (c) => c.addPower('entrench', 10),
+  },
+  {
+    id: 'cargoDoorSlam', name: 'Cargo Door Slam', cost: 1, type: 'attack', rarity: 'uncommon', unlockRank: 3,
+    text: 'Deal damage equal to your Block.', quote: 'Two tons of steel, one big lever.',
+    play: (c) => c.attack(c.currentBlock()),
+  },
+  {
+    id: 'bribe', name: 'Grease Palms', cost: 1, type: 'skill', rarity: 'uncommon', unlockRank: 3,
+    text: 'Apply 2 Rattled. Gain 5 Block.', quote: 'Everybody has a price. His was low.',
+    play: (c) => {
+      c.rattleEnemy(2);
+      c.block(5);
+    },
+  },
+  {
+    id: 'salvage', name: 'Salvage', cost: 0, type: 'skill', rarity: 'uncommon', unlockRank: 3,
+    text: 'Draw 2 cards. Gain 10 Scrip. Exhaust.', quote: 'One crew\'s wreck is another crew\'s payday.',
+    exhaust: true,
+    play: (c) => {
+      c.draw(2);
+      c.gainScrip(10);
+    },
+  },
+  {
+    id: 'secondWind', name: 'Second Wind', cost: 1, type: 'skill', rarity: 'rare', unlockRank: 5,
+    text: 'Heal 5 HP. Gain 12 Block. Exhaust.', quote: 'Down is not out.',
+    exhaust: true,
+    play: (c) => {
+      c.heal(5);
+      c.block(12);
+    },
+  },
+  {
+    id: 'rallyTheCrew', name: 'Rally the Crew', cost: 2, type: 'power', rarity: 'rare', unlockRank: 5,
+    text: 'Gain 2 Strength (all your hits deal 2 more).', quote: '"We\'ve been in worse." "When?" "Shut up, that\'s when."',
+    play: (c) => c.gainStrength(2),
+  },
+
+  // ── Curses: bad luck that clogs your hand ────────────────
+  {
+    id: 'bountyMark', name: 'Bounty Mark', cost: 0, type: 'curse', rarity: 'curse', unplayable: true,
+    text: 'Unplayable. Remove it at a trader or rest stop.', quote: 'Your face, on every post office wall.',
+    play: () => {},
+  },
+  {
+    id: 'bruisedRibs', name: 'Bruised Ribs', cost: 0, type: 'curse', rarity: 'curse', unplayable: true,
+    text: 'Unplayable. If this is in your hand at the end of your turn, lose 2 HP.', quote: 'Breathe shallow. Laugh never.',
+    play: () => {},
   },
 ];
 
@@ -397,3 +639,13 @@ export const REWARD_POOL = {
   uncommon: defs.filter((d) => d.rarity === 'uncommon').map((d) => d.id),
   rare: defs.filter((d) => d.rarity === 'rare').map((d) => d.id),
 };
+
+/** Cards a player of this rank hasn't unlocked yet. */
+export function cardsLockedAt(rank: number): string[] {
+  return defs.filter((d) => (d.unlockRank ?? 0) > rank).map((d) => d.id);
+}
+
+/** Cards that unlock exactly at this rank, for the rank-up screen. */
+export function cardsUnlockedAt(rank: number): string[] {
+  return defs.filter((d) => (d.unlockRank ?? 0) === rank && rank > 0).map((d) => d.id);
+}

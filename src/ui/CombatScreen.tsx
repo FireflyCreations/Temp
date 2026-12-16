@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Animated, Image, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { ENEMIES, FLOOR_NAMES, RUN_MAP } from '../game/enemies';
+import { ELITE_TRAITS, ENEMIES } from '../game/enemies';
+import { MAP_ROWS, ROW_NAMES } from '../game/map';
 import { canPlay, currentMove, hitDamage, redline } from '../game/engine';
 import { GEAR } from '../game/gear';
 import type { CardInstance, EnemyMove, GameAction, GameState, Statuses } from '../game/types';
@@ -22,9 +23,22 @@ function describeIntent(move: EnemyMove, enemy: Statuses, player: Statuses) {
         return `Strength +${a.amount}`;
       case 'debuff':
         return a.status === 'rattled' ? `Rattle ${a.amount}` : `Expose ${a.amount}`;
+      case 'heat':
+        return `Jam +${a.amount} Heat`;
     }
   });
 }
+
+const POWER_NAMES = {
+  tunedEngine: 'Tuned Engine',
+  ironNerve: 'Iron Nerve',
+  scorchedEarth: 'Scorched Earth',
+  fireproof: 'Asbestos Duster',
+  deadeye: 'Deadeye',
+  rhythm: "Gunslinger's Rhythm",
+  steadyHands: 'Steady Hands',
+  entrench: 'Dig In',
+} as const;
 
 export function CombatScreen({ state, dispatch }: { state: GameState; dispatch: (a: GameAction) => void }) {
   const c = state.combat!;
@@ -76,14 +90,19 @@ export function CombatScreen({ state, dispatch }: { state: GameState; dispatch: 
 
   const intent = describeIntent(currentMove(c.enemy), c.enemy.statuses, c.statuses);
   const line = redline(state);
+  const burn = Math.max(0, (state.crew === 'gus' ? Math.floor(c.heat / 2) : c.heat) - c.powers.fireproof);
+  const activePowers = (Object.keys(POWER_NAMES) as (keyof typeof POWER_NAMES)[])
+    .filter((k) => c.powers[k] > 0)
+    .map((k) => `${POWER_NAMES[k]} ${c.powers[k]}`);
 
   return (
     <View style={styles.root}>
       {/* Route header */}
       <View style={styles.header}>
         <Text style={styles.floor}>
-          Stop {state.floor + 1}/{RUN_MAP.length} · {FLOOR_NAMES[state.floor]}
+          {ROW_NAMES[state.floor]} · {state.floor + 1}/{MAP_ROWS}
         </Text>
+        <Text style={styles.scrip}>{state.scrip} Scrip</Text>
         <View style={styles.gearRow}>
           {state.gear.map((g) => (
             <Image key={g} source={GEAR_ART[g]} style={styles.gearIcon} accessibilityLabel={GEAR[g].name} />
@@ -123,6 +142,11 @@ export function CombatScreen({ state, dispatch }: { state: GameState; dispatch: 
             {enemyDef.name}
             {enemyDef.tier !== 'normal' ? `  ·  ${enemyDef.tier.toUpperCase()}` : ''}
           </Text>
+          {c.enemy.trait ? (
+            <Text style={styles.trait}>
+              {ELITE_TRAITS[c.enemy.trait].name}: {ELITE_TRAITS[c.enemy.trait].text}
+            </Text>
+          ) : null}
           <Bar value={c.enemy.hp} max={c.enemy.maxHp} color={colors.hp} label={`${c.enemy.hp} / ${c.enemy.maxHp}`} />
           <StatusChips statuses={c.enemy.statuses} block={c.enemy.block} />
         </View>
@@ -140,13 +164,8 @@ export function CombatScreen({ state, dispatch }: { state: GameState; dispatch: 
             <StatusChips statuses={c.statuses} block={c.block} />
           </View>
         </View>
-        <HeatGauge heat={c.heat} redline={line} />
-        {c.powers.tunedEngine + c.powers.ironNerve > 0 ? (
-          <Text style={styles.powers}>
-            {c.powers.tunedEngine ? `Tuned Engine ${c.powers.tunedEngine}   ` : ''}
-            {c.powers.ironNerve ? `Iron Nerve ${c.powers.ironNerve}` : ''}
-          </Text>
-        ) : null}
+        <HeatGauge heat={c.heat} redline={line} hotAt={c.hotAt} burn={burn} />
+        {activePowers.length ? <Text style={styles.powers}>{activePowers.join('  ·  ')}</Text> : null}
       </View>
 
       {/* Hand */}
@@ -169,7 +188,7 @@ export function CombatScreen({ state, dispatch }: { state: GameState; dispatch: 
         <Button kind="secondary" label={`Draw ${c.drawPile.length}`} onPress={() => setPile({ title: 'Draw pile (shuffled)', cards: [...c.drawPile].sort((a, b) => a.defId.localeCompare(b.defId)) })} />
         <Button kind="secondary" label={`Discard ${c.discardPile.length}`} onPress={() => setPile({ title: 'Discard pile', cards: c.discardPile })} />
         <View style={{ flex: 1 }}>
-          <Button label={c.heat >= line ? `End Turn (−${c.heat}!)` : 'End Turn'} onPress={() => dispatch({ type: 'END_TURN' })} />
+          <Button label={c.heat >= line ? `End Turn (−${burn}!)` : 'End Turn'} onPress={() => dispatch({ type: 'END_TURN' })} />
         </View>
       </View>
       <Text style={styles.log} numberOfLines={1}>
@@ -186,6 +205,8 @@ const styles = StyleSheet.create({
   root: { flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6 },
   floor: { color: colors.brass, fontFamily: serif, fontWeight: '700', fontSize: 13 },
+  scrip: { color: colors.scrip, fontWeight: '800', fontSize: 12 },
+  trait: { color: colors.heatHot, fontSize: 11, fontWeight: '700', marginBottom: 4 },
   gearRow: { flexDirection: 'row', gap: 4 },
   gearIcon: { width: 26, height: 26, borderRadius: 6, borderWidth: 1, borderColor: colors.brass },
   enemyPanel: { height: 250, overflow: 'hidden', justifyContent: 'flex-end', borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.panelEdge },

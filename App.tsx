@@ -7,6 +7,7 @@ import { finishRun, lockedCards, type RunReward } from './src/game/progress';
 import { CombatScreen } from './src/ui/CombatScreen';
 import { EndScreen, TitleScreen } from './src/ui/Meta';
 import { RestScreen, RewardScreen } from './src/ui/Screens';
+import { MapScreen, ShopScreen } from './src/ui/Run';
 import { BriefingScreen, EventScreen } from './src/ui/Story';
 import { colors } from './src/ui/theme';
 import { useProfile } from './src/ui/useProfile';
@@ -37,7 +38,9 @@ export default function App() {
       <SafeAreaView style={styles.root}>
         {state.phase === 'title' && loaded && <TitleScreen profile={profile} dispatch={dispatch} />}
         {state.phase === 'briefing' && <BriefingScreen {...props} />}
-        {state.phase === 'event' && <EventScreen key={`${state.seed}-${state.floor}`} {...props} />}
+        {state.phase === 'event' && <EventScreen key={`${state.seed}-${state.floor}-${state.event?.id}`} {...props} />}
+        {state.phase === 'map' && <MapScreen {...props} />}
+        {state.phase === 'shop' && <ShopScreen {...props} />}
         {state.phase === 'combat' && <CombatScreen {...props} />}
         {state.phase === 'reward' && <RewardScreen {...props} />}
         {state.phase === 'rest' && <RestScreen {...props} />}

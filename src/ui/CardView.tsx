@@ -4,7 +4,7 @@ import { CARDS } from '../game/cards';
 import { cardArt } from './art';
 import { colors, rarityColor, serif, typeColor } from './theme';
 
-const KEYWORDS = /(Heat up \d+|Vent[a-z]*|Heat|Block|Exposed|Exhaust|Energy|Overheat)/g;
+const KEYWORDS = /(Heat up \d+|Vent[a-z]*|Heat|Block|Exposed|Rattled|Strength|Scrip|Exhaust|Energy|Overheat[a-z]*|Hot|Unplayable)/g;
 
 /** Rules text with keywords in bold, like a printed card. */
 function RulesText({ text, size }: { text: string; size: number }) {
@@ -46,7 +46,7 @@ export const CardView = memo(function CardView({ defId, uid, width, disabled, se
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${def.name}, costs ${def.cost}. ${def.text}`}
+      accessibilityLabel={`${def.name}, ${def.unplayable ? 'unplayable' : `costs ${def.cost}`}. ${def.text}`}
       style={({ pressed }) => [
         styles.card,
         {
@@ -95,7 +95,7 @@ export const CardView = memo(function CardView({ defId, uid, width, disabled, se
           { width: 26 * s, height: 26 * s, borderRadius: 13 * s, left: -4 * s, top: -4 * s, borderWidth: 2 * s },
         ]}
       >
-        <Text style={[styles.costText, { fontSize: 14 * s }]}>{def.cost}</Text>
+        <Text style={[styles.costText, { fontSize: 14 * s }]}>{def.unplayable ? '–' : def.cost}</Text>
       </View>
     </Pressable>
   );

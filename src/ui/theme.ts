@@ -21,9 +21,11 @@ export const colors = {
   attack: '#b8432f',
   skill: '#3f7a6a',
   power: '#7a4fa3',
+  curse: '#4a4048',
+  scrip: '#9fd27a',
 };
 
-export const typeColor = { attack: colors.attack, skill: colors.skill, power: colors.power } as const;
+export const typeColor = { attack: colors.attack, skill: colors.skill, power: colors.power, curse: colors.curse } as const;
 
 export const rarityColor = {
   starter: '#8a7a66',
@@ -31,6 +33,7 @@ export const rarityColor = {
   common: '#9aa3ad',
   uncommon: '#4fa3d9',
   rare: '#e0a943',
+  curse: '#5a4a55',
 } as const;
 
 /** A serif face gives the frontier, wanted-poster feel. */

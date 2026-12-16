@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { CARDS, HOT_BONUS, HOT_THRESHOLD, REDLINE } from '../game/cards';
+import { CARDS, HOT_BONUS, HOT_THRESHOLD, REDLINE, cardsUnlockedAt } from '../game/cards';
 import { CREW, CREW_IDS } from '../game/crew';
-import { FLOOR_NAMES, RUN_MAP } from '../game/enemies';
+import { CONTRACT, MODIFIER, dailySetup } from '../game/daily';
+import { ENEMIES, JOB_BOSS } from '../game/enemies';
+import { MAP_ROWS, ROW_NAMES } from '../game/map';
 import { WANTED_LEVELS } from '../game/engine';
 import { GEAR } from '../game/gear';
 import { JOBS } from '../game/jobs';
 import {
   ACHIEVEMENTS,
+  dailyAvailable,
   RANKS,
   crewUnlockRank,
   lockedCards,
@@ -158,6 +161,51 @@ function AchievementsModal({ profile, visible, onClose }: { profile: Profile; vi
   );
 }
 
+function DailyPanel({ profile, dispatch }: { profile: Profile; dispatch: (a: GameAction) => void }) {
+  const d = dailySetup();
+  const open = dailyAvailable(profile);
+  const streak = profile.dailyStreak ?? 0;
+  return (
+    <View style={[styles.panel, open && styles.gold]}>
+      <Banner source={SCREEN_ART.daily} inset={28} />
+      <View style={styles.rowBetween}>
+        <Text style={styles.h2}>Daily Run</Text>
+        <Text style={styles.dim}>{d.key}</Text>
+      </View>
+      <Text style={styles.small}>
+        Same map, crew and twists for everyone today. All cards unlocked. Once per day.
+      </Text>
+      <Text style={styles.p}>
+        <Text style={styles.b}>{JOBS[d.job].title}</Text> with <Text style={styles.b}>{CREW[d.crew].name}</Text>
+      </Text>
+      {d.modifiers.map((m) => (
+        <Text key={m} style={styles.small}>
+          <Text style={styles.b}>{MODIFIER[m].name}:</Text> {MODIFIER[m].text}
+        </Text>
+      ))}
+      <Text style={styles.small}>
+        {streak > 0 ? `Streak: ${streak} day${streak === 1 ? '' : 's'}. ` : ''}Reward: 25 Reputation plus a streak bonus, +50 if you win.
+      </Text>
+      <Button
+        label={open ? 'Ride the daily' : 'Done for today. Back tomorrow.'}
+        disabled={!open}
+        onPress={() =>
+          dispatch({
+            type: 'START_RUN',
+            seed: d.seed,
+            crew: d.crew,
+            job: d.job,
+            wanted: 0,
+            lockedCards: [],
+            modifiers: d.modifiers,
+            daily: true,
+          })
+        }
+      />
+    </View>
+  );
+}
+
 export function TitleScreen({ profile, dispatch }: { profile: Profile; dispatch: (a: GameAction) => void }) {
   const w = useContentWidth();
   const open = unlockedCrew(profile);
@@ -177,9 +225,11 @@ export function TitleScreen({ profile, dispatch }: { profile: Profile; dispatch:
         <Image source={SCREEN_ART.title} style={{ width: w - 28, height: ((w - 28) * 9) / 16 }} resizeMode="cover" />
       </View>
       <Text style={styles.title}>RIMRUNNERS</Text>
-      <Text style={styles.tagline}>A frontier deck builder. Seven stops. One busted freighter.</Text>
+      <Text style={styles.tagline}>A frontier deck builder. Pick your road. One busted freighter.</Text>
 
       <RankPanel profile={profile} />
+
+      <DailyPanel profile={profile} dispatch={dispatch} />
 
       <Text style={styles.h2}>Choose a job</Text>
       <JobPicker profile={profile} selected={jobOk} onSelect={setJob} />
@@ -221,9 +271,17 @@ export function TitleScreen({ profile, dispatch }: { profile: Profile; dispatch:
             <Text style={styles.b}>Overheat</Text>: you take damage equal to your Heat, straight through Block.{' '}
             <Text style={styles.b}>Vent</Text> cards cash Heat in before that happens.
           </Text>
-          <Text style={styles.p}>• Win a fight, pick a new card. Beat the elite, find Gear. Reach Marshal Kade and take him down.</Text>
           <Text style={styles.p}>
-            • Every run earns <Text style={styles.b}>Reputation</Text>, win or lose. Rank up to unlock crew and rare cards. Win to raise
+            • Pick your road on the <Text style={styles.b}>map</Text>: fights, elites, random encounters, traders and rest stops. Each
+            job ends with its own boss.
+          </Text>
+          <Text style={styles.p}>
+            • Win fights for new cards and <Text style={styles.b}>Scrip</Text>. Elites drop Gear. Spend Scrip at traders on cards,
+            Gear, healing, or removing a card.
+          </Text>
+          <Text style={styles.p}>• Each run comes with a bounty contract: a side goal worth bonus Reputation.</Text>
+          <Text style={styles.p}>
+            • Every run earns <Text style={styles.b}>Reputation</Text>, win or lose. Rank up to unlock crew, jobs and new cards. Win to raise
             your <Text style={styles.b}>Wanted Level</Text> for a tougher chase.
           </Text>
         </View>
@@ -254,7 +312,10 @@ export function EndScreen({
       <Text style={styles.tagline}>
         {won
           ? `${JOBS[state.job].title}: job done.`
-          : `${JOBS[state.job].title}: the Tumbleweed went down at stop ${state.floor + 1} of ${RUN_MAP.length}, ${FLOOR_NAMES[state.floor]}.`}
+          : `${JOBS[state.job].title}: the Tumbleweed went down on leg ${state.floor + 1} of ${MAP_ROWS}, ${
+              state.floor === MAP_ROWS - 1 ? `facing ${ENEMIES[JOB_BOSS[state.job]].name}` : ROW_NAMES[state.floor]
+            }.`}
+        {state.daily ? ' (Daily Run)' : ''}
       </Text>
       <View style={styles.panel}>
         <Text style={styles.story}>{won ? JOBS[state.job].victory : JOBS[state.job].defeat}</Text>
@@ -264,6 +325,24 @@ export function EndScreen({
         <View style={[styles.panel, styles.gold]}>
           <Text style={styles.h2}>Rank up: {reward.rankUp.name}!</Text>
           <Text style={styles.p}>{reward.rankUp.unlocks}</Text>
+          {cardsUnlockedAt(RANKS.findIndex((r) => r.name === reward.rankUp!.name)).length ? (
+            <Text style={styles.small}>
+              New cards in the pool:{' '}
+              {cardsUnlockedAt(RANKS.findIndex((r) => r.name === reward.rankUp!.name))
+                .map((id) => CARDS[id].name)
+                .join(', ')}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+      {state.contract ? (
+        <View style={[styles.panel, reward?.contractDone && styles.gold]}>
+          <Text style={styles.h2}>
+            Contract {reward?.contractDone ? 'complete' : 'failed'}: {CONTRACT[state.contract].name}
+          </Text>
+          <Text style={styles.small}>
+            {CONTRACT[state.contract].text} {reward?.contractDone ? `+${CONTRACT[state.contract].xp} Reputation.` : ''}
+          </Text>
         </View>
       ) : null}
       {reward?.wantedUnlocked ? (

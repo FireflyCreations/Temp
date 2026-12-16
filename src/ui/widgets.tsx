@@ -32,21 +32,32 @@ export function StatusChips({ statuses, block }: { statuses: Statuses; block: nu
 }
 
 /** The Heat dial: cold, then the Hot band (+damage), then the redline. */
-export function HeatGauge({ heat, redline }: { heat: number; redline: number }) {
-  const hot = heat >= HOT_THRESHOLD;
+export function HeatGauge({
+  heat,
+  redline,
+  hotAt = HOT_THRESHOLD,
+  burn = heat,
+}: {
+  heat: number;
+  redline: number;
+  hotAt?: number;
+  /** Damage an Overheat would deal right now. */
+  burn?: number;
+}) {
+  const hot = heat >= hotAt;
   const over = heat >= redline;
   return (
     <View>
       <View style={styles.heatHeader}>
         <Text style={styles.heatLabel}>HEAT {heat}</Text>
         <Text style={[styles.heatState, { color: over ? colors.heatRed : hot ? colors.heatHot : colors.textDim }]}>
-          {over ? `REDLINE! End turn = take ${heat}` : hot ? `HOT: attacks +${HOT_BONUS}` : `Hot at ${HOT_THRESHOLD}`}
+          {over ? `REDLINE! End turn = take ${burn}` : hot ? `HOT: attacks +${HOT_BONUS}` : `Hot at ${hotAt}`}
         </Text>
       </View>
       <View style={styles.heatRow}>
         {Array.from({ length: MAX_HEAT }, (_, i) => {
           const n = i + 1;
-          const zone = n >= redline ? colors.heatRed : n >= HOT_THRESHOLD ? colors.heatHot : colors.heatCold;
+          const zone = n >= redline ? colors.heatRed : n >= hotAt ? colors.heatHot : colors.heatCold;
           return (
             <View
               key={i}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { FLOOR_NAMES } from '../game/enemies';
+import { MAP_ROWS, ROW_NAMES } from '../game/map';
 import { REST_HEAL_FRACTION } from '../game/engine';
 import { GEAR } from '../game/gear';
 import type { GameAction, GameState } from '../game/types';
@@ -26,8 +26,13 @@ export function RewardScreen({ state, dispatch }: Props) {
     <ScrollView contentContainerStyle={styles.page}>
       <Text style={styles.title2}>Salvage</Text>
       <Text style={styles.tagline}>
-        HP {state.hp}/{state.maxHp} · Next: {FLOOR_NAMES[state.floor + 1]}
+        HP {state.hp}/{state.maxHp} · {ROW_NAMES[state.floor]}, leg {state.floor + 1} of {MAP_ROWS}
       </Text>
+      {state.scripGained > 0 ? (
+        <Text style={styles.scrip}>
+          +{state.scripGained} Scrip (you have {state.scrip})
+        </Text>
+      ) : null}
       {gear ? (
         <View style={[styles.panel, styles.gearFound]}>
           <Image source={GEAR_ART[gear.id]} style={styles.gearBig} />
@@ -58,8 +63,10 @@ export function RestScreen({ state, dispatch }: Props) {
   return (
     <ScrollView contentContainerStyle={styles.page}>
       <Banner source={SCREEN_ART.rest} />
-      <Text style={styles.title2}>{FLOOR_NAMES[state.floor]}</Text>
-      <Text style={styles.tagline}>Engines off. Stars out. One last quiet night before Bastion Prime.</Text>
+      <Text style={styles.title2}>Quiet Night</Text>
+      <Text style={styles.tagline}>
+        {ROW_NAMES[state.floor]}. Engines off, stars out. A rare quiet night{state.floor >= MAP_ROWS - 2 ? ' before the showdown' : ''}.
+      </Text>
       <View style={styles.panel}>
         <Text style={styles.p}>
           HP {state.hp}/{state.maxHp}
@@ -85,6 +92,7 @@ const styles = StyleSheet.create({
   page: { padding: 12, gap: 12, alignItems: 'stretch', width: '100%', maxWidth: 520, alignSelf: 'center', paddingBottom: 40 },
   hero: { borderRadius: 14, overflow: 'hidden', borderWidth: 2, borderColor: colors.brass },
   title: { color: colors.brass, fontSize: 40, fontWeight: '900', textAlign: 'center', fontFamily: serif, letterSpacing: 4 },
+  scrip: { color: colors.scrip, fontWeight: '900', textAlign: 'center', fontSize: 15 },
   title2: { color: colors.brass, fontSize: 28, fontWeight: '900', textAlign: 'center', fontFamily: serif },
   tagline: { color: colors.textDim, textAlign: 'center', fontStyle: 'italic', fontFamily: serif },
   panel: { backgroundColor: colors.panel, borderRadius: 12, padding: 12, gap: 6, borderWidth: 1, borderColor: colors.panelEdge },

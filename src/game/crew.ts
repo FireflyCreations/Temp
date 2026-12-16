@@ -35,7 +35,7 @@ const defs: CrewDef[] = [
     role: 'Gunner',
     bio: 'Laughs at everything, especially when the shooting starts.',
     passiveName: 'Trigger Happy',
-    passiveText: 'The first hit of your first attack each turn deals +2 damage.',
+    passiveText: 'The first hit of your first attack each turn deals +3 damage.',
     cards: ['heavyOrdnance', 'coveringFire'],
   },
   {
@@ -44,7 +44,7 @@ const defs: CrewDef[] = [
     role: 'Medic',
     bio: 'Twenty years of army field surgery. Nothing you do will impress her.',
     passiveName: 'Field Surgeon',
-    passiveText: 'Heal 3 HP after each fight.',
+    passiveText: 'Heal 2 HP after each fight.',
     cards: ['triage', 'adrenalineShot'],
   },
 ];
