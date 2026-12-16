@@ -1,39 +1,27 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import type { CardArtSpec } from '../game/cards';
+import { Animated, Image, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { ENEMIES, FLOOR_NAMES, RUN_MAP } from '../game/enemies';
 import { canPlay, currentMove, hitDamage, redline } from '../game/engine';
 import { GEAR } from '../game/gear';
 import type { CardInstance, EnemyMove, GameAction, GameState, Statuses } from '../game/types';
-import { CardArt } from './CardArt';
+import { ENEMY_ART, GEAR_ART } from './art';
 import { CardView } from './CardView';
 import { Bar, Button, CardListModal, HeatGauge, StatusChips } from './widgets';
 import { colors, serif } from './theme';
-
-/** Backdrop for each stop on the route. */
-const FLOOR_ART: CardArtSpec[] = [
-  { sky: ['#f6a04d', '#5a2238'], scene: 'desert', hero: '', glow: '#ffd36b' },
-  { sky: ['#2a1f4a', '#0a0814'], scene: 'space', hero: '', glow: '#9fd1ff' },
-  { sky: ['#5c4a3a', '#1a120c'], scene: 'canyon', hero: '', glow: '#ffbf7a' },
-  { sky: ['#3a4f6a', '#0f1624'], scene: 'planet', hero: '', glow: '#c7e2ff' },
-  { sky: ['#8a5a2e', '#2a160c'], scene: 'saloon', hero: '', glow: '#ffcf7a' },
-  { sky: ['#1a2a3a', '#06080f'], scene: 'nebula', hero: '', glow: '#a8f0ff' },
-  { sky: ['#4a2a6a', '#0a0612'], scene: 'nebula', hero: '', glow: '#ff7aa8' },
-];
 
 function describeIntent(move: EnemyMove, enemy: Statuses, player: Statuses) {
   return move.actions.map((a) => {
     switch (a.kind) {
       case 'attack': {
         const dmg = hitDamage(a.damage, enemy, player);
-        return a.times && a.times > 1 ? `⚔️ ${dmg}×${a.times}` : `⚔️ ${dmg}`;
+        return a.times && a.times > 1 ? `Attack ${dmg}×${a.times}` : `Attack ${dmg}`;
       }
       case 'block':
-        return `🛡️ ${a.amount}`;
+        return `Block ${a.amount}`;
       case 'strength':
-        return `💪 +${a.amount}`;
+        return `Strength +${a.amount}`;
       case 'debuff':
-        return a.status === 'rattled' ? `😰 Rattle ${a.amount}` : `🎯 Expose ${a.amount}`;
+        return a.status === 'rattled' ? `Rattle ${a.amount}` : `Expose ${a.amount}`;
     }
   });
 }
@@ -96,23 +84,23 @@ export function CombatScreen({ state, dispatch }: { state: GameState; dispatch: 
         </Text>
         <View style={styles.gearRow}>
           {state.gear.map((g) => (
-            <Text key={g} style={styles.gearIcon} accessibilityLabel={GEAR[g].name}>
-              {GEAR[g].icon}
-            </Text>
+            <Image key={g} source={GEAR_ART[g]} style={styles.gearIcon} accessibilityLabel={GEAR[g].name} />
           ))}
         </View>
       </View>
 
       {/* Enemy */}
-      <View style={styles.enemyPanel}>
-        <View style={StyleSheet.absoluteFill}>
-          <CardArt art={FLOOR_ART[state.floor]} id={`floor${state.floor}`} width={contentW} />
-        </View>
+      <Animated.View style={[styles.enemyPanel, { transform: [{ translateX: shake }] }]}>
+        <Image
+          source={ENEMY_ART[c.enemy.defId]}
+          style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
+          resizeMode="cover"
+          accessibilityLabel={enemyDef.name}
+        />
         <View style={styles.intent}>
           <Text style={styles.intentLabel}>NEXT: {currentMove(c.enemy).name}</Text>
           <Text style={styles.intentText}>{intent.join('  ')}</Text>
         </View>
-        <Animated.Text style={[styles.portrait, { transform: [{ translateX: shake }] }]}>{enemyDef.portrait}</Animated.Text>
         {popup ? (
           <Animated.Text
             key={popup.key}
@@ -136,14 +124,14 @@ export function CombatScreen({ state, dispatch }: { state: GameState; dispatch: 
           <Bar value={c.enemy.hp} max={c.enemy.maxHp} color={colors.hp} label={`${c.enemy.hp} / ${c.enemy.maxHp}`} />
           <StatusChips statuses={c.enemy.statuses} block={c.enemy.block} />
         </View>
-      </View>
+      </Animated.View>
 
       {/* Player */}
       <View style={styles.playerPanel}>
         <View style={styles.playerTop}>
           <View style={styles.energy} accessibilityLabel={`${c.energy} energy`}>
             <Text style={styles.energyText}>{c.energy}</Text>
-            <Text style={styles.energySub}>⚡</Text>
+            <Text style={styles.energySub}>ENERGY</Text>
           </View>
           <View style={{ flex: 1 }}>
             <Bar value={state.hp} max={state.maxHp} color={colors.hp} label={`Captain  ${state.hp} / ${state.maxHp}`} />
@@ -153,8 +141,8 @@ export function CombatScreen({ state, dispatch }: { state: GameState; dispatch: 
         <HeatGauge heat={c.heat} redline={line} />
         {c.powers.tunedEngine + c.powers.ironNerve > 0 ? (
           <Text style={styles.powers}>
-            {c.powers.tunedEngine ? `🔧 Tuned Engine ${c.powers.tunedEngine}  ` : ''}
-            {c.powers.ironNerve ? `🧑‍🚀 Iron Nerve ${c.powers.ironNerve}` : ''}
+            {c.powers.tunedEngine ? `Tuned Engine ${c.powers.tunedEngine}   ` : ''}
+            {c.powers.ironNerve ? `Iron Nerve ${c.powers.ironNerve}` : ''}
           </Text>
         ) : null}
       </View>
@@ -196,12 +184,12 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6 },
   floor: { color: colors.brass, fontFamily: serif, fontWeight: '700', fontSize: 13 },
   gearRow: { flexDirection: 'row', gap: 4 },
-  gearIcon: { fontSize: 18 },
-  enemyPanel: { height: 230, overflow: 'hidden', justifyContent: 'flex-end', borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.panelEdge },
+  gearIcon: { width: 26, height: 26, borderRadius: 6, borderWidth: 1, borderColor: colors.brass },
+  enemyPanel: { height: 250, overflow: 'hidden', justifyContent: 'flex-end', borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.panelEdge },
   intent: {
     position: 'absolute',
     top: 8,
-    alignSelf: 'center',
+    right: 8,
     backgroundColor: '#000000aa',
     borderRadius: 10,
     paddingHorizontal: 12,
@@ -211,9 +199,8 @@ const styles = StyleSheet.create({
     borderColor: colors.rust,
   },
   intentLabel: { color: colors.textDim, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
-  intentText: { color: '#fff', fontSize: 16, fontWeight: '900' },
-  portrait: { position: 'absolute', top: 58, alignSelf: 'center', fontSize: 72 },
-  popup: { position: 'absolute', top: 70, alignSelf: 'center', fontSize: 28, fontWeight: '900', textShadowColor: '#000', textShadowRadius: 6 },
+  intentText: { color: '#fff', fontSize: 15, fontWeight: '900' },
+  popup: { position: 'absolute', top: 90, alignSelf: 'center', fontSize: 28, fontWeight: '900', textShadowColor: '#000', textShadowRadius: 6 },
   enemyInfo: { padding: 10, backgroundColor: '#00000077' },
   enemyName: { color: colors.text, fontFamily: serif, fontWeight: '800', fontSize: 15, marginBottom: 4 },
   playerPanel: { padding: 10, gap: 6, backgroundColor: colors.panel },
@@ -229,7 +216,7 @@ const styles = StyleSheet.create({
     borderColor: colors.ink,
   },
   energyText: { fontSize: 20, fontWeight: '900', color: colors.ink, lineHeight: 22 },
-  energySub: { fontSize: 10, lineHeight: 12 },
+  energySub: { fontSize: 7, lineHeight: 9, fontWeight: '900', color: colors.ink, letterSpacing: 0.5 },
   powers: { color: colors.textDim, fontSize: 11 },
   hand: { flexGrow: 0 },
   handContent: { paddingHorizontal: 12, paddingTop: 14, paddingBottom: 8, gap: 8 },

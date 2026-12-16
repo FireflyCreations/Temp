@@ -1,0 +1,141 @@
+{
+  "style": "Cinematic painterly trading card illustration, detailed realistic digital painting with visible brushwork, space western, dramatic rim lighting, rich warm oranges and deep purples, edge-to-edge composition. No text, no lettering, no logos, no border, no watermark.",
+  "images": {
+    "cards/takeCover": [
+      "7:5",
+      "A frontier crew member crouches behind stacked battered cargo crates in a rocky canyon on a desert moon, gunfire sparks ricocheting off the metal crates, dust in the air."
+    ],
+    "cards/revEngine": [
+      "7:5",
+      "Inside a cramped grease-stained freighter engine room, a mechanic in coveralls shoves a heavy brass throttle lever forward as the old reactor core glows hot orange, steam venting from pipes."
+    ],
+    "cards/hotShot": [
+      "7:5",
+      "Close-up of a gunslinger's retro-futuristic revolver firing, the barrel glowing red-hot, muzzle flash and heat shimmer, dusty desert moon at sunset behind."
+    ],
+    "cards/fanTheHammer": [
+      "7:5",
+      "Inside a dim frontier saloon on a mining moon, a gunslinger fans the hammer of a revolver from the hip, several muzzle flashes, overturned tables, broken bottles, smoke hanging in lamplight."
+    ],
+    "cards/flashbang": [
+      "7:5",
+      "A flashbang grenade detonates in a smoky frontier saloon, blinding white flash, silhouetted figures recoiling and shielding their eyes, debris flying."
+    ],
+    "cards/coolantFlush": [
+      "7:5",
+      "In a freighter engine room, a mechanic yanks an emergency valve and white coolant steam blasts from vents around an overheated reactor, frost forming on pipes, cold blue light against orange glow."
+    ],
+    "cards/spinAYarn": [
+      "7:5",
+      "A grizzled spacer captain leans on a scuffed saloon bar telling a tall tale, whiskey glass in hand, playing cards scattered, warm lamp light, rough patrons listening."
+    ],
+    "cards/callOut": [
+      "7:5",
+      "A lone captain in a dusty long coat stands in the middle of a frontier street on a desert moon at high noon, pointing at a distant rival, townsfolk watching from wooden porches, a docked freighter behind."
+    ],
+    "cards/hunkerDown": [
+      "7:5",
+      "Interior of a battered freighter cargo bay, crew bracing behind closing blast doors as sparks fly and red warning lights flash, a hostile ship's searchlight outside."
+    ],
+    "cards/scattergun": [
+      "7:5",
+      "A frontier gunslinger fires a heavy sawed-off scattergun in a red rock canyon, huge muzzle blast and spray of sparks, a horse rearing in the background, dust everywhere."
+    ],
+    "cards/blowTheVents": [
+      "7:5",
+      "A rusted cargo freighter in low orbit over a desert planet dumps a huge blast of superheated engine exhaust from its rear vents straight at a pursuing raider ship, fiery plume in space."
+    ],
+    "cards/stashedCredits": [
+      "7:5",
+      "Close-up of weathered hands pulling a roll of old frontier credit chits and gold coins from a dented coffee tin hidden in a freighter galley cabinet, warm light."
+    ],
+    "cards/planAhead": [
+      "7:5",
+      "A freighter pilot in a worn flight jacket sketches a plan on a napkin at a cluttered galley table, a flickering star chart hologram, coffee mugs, night."
+    ],
+    "cards/ductTape": [
+      "7:5",
+      "A ship's medic patches a crewman's wounded arm with gauze and duct tape in the cramped infirmary of an old freighter, medical tools, harsh overhead light."
+    ],
+    "cards/tunedEngine": [
+      "7:5",
+      "A young mechanic in oil-stained coveralls lovingly adjusts the glowing core of an old freighter engine with a wrench, warm orange glow on her face, cluttered engine room full of pipes."
+    ],
+    "cards/showdown": [
+      "7:5",
+      "Wide shot: two gunslingers face each other at high noon on the main street of a frontier town on a desert moon, long shadows, a tumbleweed, giant ringed planet in the sky, tense standoff."
+    ],
+    "cards/ironNerve": [
+      "7:5",
+      "A calm space captain in a worn coat stands steady on the bridge of a shaking freighter as sparks rain down and red alarms flash, cool determined expression, stars streaking outside the window."
+    ],
+    "cards/fullBurn": [
+      "7:5",
+      "A battered cargo freighter fires its engines at full burn, blinding blue-white thruster plume, hull glowing, rocketing away from a desert moon through debris, extreme motion."
+    ],
+    "enemies/claimJumpers": [
+      "16:9",
+      "Two scruffy armed prospectors with pickaxes and old rifles advance menacingly toward the camera through a dusty mining claim on a desert moon, rusted mining equipment, hostile stares."
+    ],
+    "enemies/rustlerDrones": [
+      "16:9",
+      "A swarm of cheap scrap-metal combat drones with spinning rotors and red sensor eyes buzzing over a desert moon cattle ranch at dusk, one diving toward the camera."
+    ],
+    "enemies/bountyHunter": [
+      "16:9",
+      "A menacing armored bounty hunter in a dark long coat and rebreather mask holding a long rifle, standing in the doorway of a frontier transit station, cold stare, backlit by harsh light."
+    ],
+    "enemies/dustDevil": [
+      "16:9",
+      "A towering swirling sandstorm vortex on a desert moon with a monstrous shape of glowing eyes and jagged teeth hidden inside the dust, lightning crackling, a small homestead in its path."
+    ],
+    "enemies/enforcer": [
+      "16:9",
+      "A seven-foot armored corporate enforcer in polished white and grey plate armor with a visor helmet, holding a crackling shock baton, standing at a sterile checkpoint gate, a pristine patrol ship behind."
+    ],
+    "enemies/marshal": [
+      "16:9",
+      "A cold, immaculate federal marshal in a crisp dark uniform greatcoat with polished boots and a gleaming sidearm, on the landing deck of a huge sleek government cruiser above a planet, ranks of armored troops behind him, ruthless expression."
+    ],
+    "screens/title": [
+      "16:9",
+      "A rusted, patched-together cargo freighter lifts off from a dusty desert moon at golden hour, engines blazing, kicking up a huge dust cloud, ringed planet in the sky, a small frontier town below. Epic wide shot."
+    ],
+    "screens/rest": [
+      "16:9",
+      "A battered cargo freighter drifting quietly in orbit above a blue planet, crew silhouettes visible through the lit galley window sharing a meal, peaceful starfield, calm."
+    ],
+    "screens/victory": [
+      "16:9",
+      "A rusted cargo freighter escaping into deep space past a burning sleek government cruiser, engines blazing, triumphant, stars and nebula."
+    ],
+    "screens/defeat": [
+      "16:9",
+      "A crippled cargo freighter dead in space, engines dark, hull breached and venting atmosphere, drifting toward a cold moon, lonely and grim."
+    ],
+    "gear/luckyCoin": [
+      "1:1",
+      "Close-up of a worn old gold frontier coin with a star engraving resting on a weathered gloved palm, warm light."
+    ],
+    "gear/heatSink": [
+      "1:1",
+      "Close-up of a salvaged frosty metal heat sink component with cooling fins and ice crystals on a grimy workbench."
+    ],
+    "gear/spurs": [
+      "1:1",
+      "Close-up of silver cowboy boot spurs with star-shaped rowels on dusty leather boots."
+    ],
+    "gear/medkit": [
+      "1:1",
+      "Close-up of a battered dented field medical kit with a faded red cross, opened, bandages and syringes inside."
+    ],
+    "gear/bandolier": [
+      "1:1",
+      "Close-up of a worn leather bandolier with brass cartridges and glowing energy cells, hanging on a hook."
+    ],
+    "gear/armorPlate": [
+      "1:1",
+      "Close-up of a scavenged riveted steel hull armor plate with scorch marks and bullet dents."
+    ]
+  }
+}

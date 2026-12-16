@@ -29,7 +29,6 @@ export interface EnemyMove {
 export interface EnemyDef {
   id: string;
   name: string;
-  portrait: string;
   maxHp: number;
   tier: 'normal' | 'elite' | 'boss';
   /** Moves cycle in order, starting from a random offset for normals. */

@@ -6,6 +6,7 @@ You captain the battered freighter *Tumbleweed* across seven stops on the edge o
 claim jumpers, rustler drones, bounty hunters, a Concord Enforcer, and finally Marshal Kade.
 
 <p>
+  <img src="docs/title.png" width="260" alt="Title screen" />
   <img src="docs/combat.png" width="260" alt="Combat screen" />
   <img src="docs/reward.png" width="260" alt="Card reward screen" />
 </p>
@@ -42,5 +43,6 @@ Install **Expo Go** from the App Store / Play Store and scan the QR code. Press 
 ## Project layout
 
 - `src/game/` – pure, UI-free game rules (`engine.ts` reducer, `cards.ts`, `enemies.ts`, `gear.ts`)
-- `src/ui/` – screens, card frame, and SVG card illustrations (`CardArt.tsx`)
+- `src/ui/` – screens and card frame; `art.ts` maps cards, enemies and gear to their images
+- `assets/art/` – painted illustrations generated with FLUX 3.1; prompts are in `scripts/art-prompts.json`
 - `scripts/simulate.ts` – balance simulator

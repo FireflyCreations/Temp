@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CARDS } from '../game/cards';
-import { CardArt } from './CardArt';
+import { CARD_ART } from './art';
 import { colors, rarityColor, serif, typeColor } from './theme';
 
 const KEYWORDS = /(Heat up \d+|Vent[a-z]*|Heat|Block|Exposed|Exhaust|Energy|Overheat)/g;
@@ -65,7 +65,12 @@ export const CardView = memo(function CardView({ defId, width, disabled, selecte
       </View>
 
       <View style={{ borderBottomWidth: 2 * s, borderColor: tint }}>
-        <CardArt art={def.art} id={def.id} width={width - 4 * s} />
+        <Image
+          source={CARD_ART[def.id]}
+          style={{ width: width - 4 * s, height: ((width - 4 * s) * 5) / 7 }}
+          resizeMode="cover"
+          accessibilityIgnoresInvertColors
+        />
       </View>
 
       <View style={[styles.typeRow, { height: 14 * s }]}>

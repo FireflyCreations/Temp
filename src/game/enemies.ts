@@ -4,7 +4,6 @@ const defs: EnemyDef[] = [
   {
     id: 'claimJumpers',
     name: 'Claim Jumpers',
-    portrait: '🦹',
     maxHp: 30,
     tier: 'normal',
     flavor: 'Two prospectors who decided your cargo was their claim.',
@@ -17,7 +16,6 @@ const defs: EnemyDef[] = [
   {
     id: 'rustlerDrones',
     name: 'Rustler Drones',
-    portrait: '🛸',
     maxHp: 24,
     tier: 'normal',
     flavor: 'Cheap, buzzing, and very interested in your fuel cells.',
@@ -29,7 +27,6 @@ const defs: EnemyDef[] = [
   {
     id: 'bountyHunter',
     name: 'Bounty Hunter',
-    portrait: '🥷',
     maxHp: 40,
     tier: 'normal',
     flavor: 'Somebody put a price on your crew. He means to collect.',
@@ -42,7 +39,6 @@ const defs: EnemyDef[] = [
   {
     id: 'dustDevil',
     name: 'Dust Devil',
-    portrait: '🌪️',
     maxHp: 34,
     tier: 'normal',
     flavor: 'Not weather. Something lives in the storm, and it bites.',
@@ -55,7 +51,6 @@ const defs: EnemyDef[] = [
   {
     id: 'enforcer',
     name: 'Concord Enforcer',
-    portrait: '🤖',
     maxHp: 54,
     tier: 'elite',
     flavor: 'Seven feet of corporate plating with a warrant for your arrest.',
@@ -68,7 +63,6 @@ const defs: EnemyDef[] = [
   {
     id: 'marshal',
     name: 'Marshal Kade',
-    portrait: '👮',
     maxHp: 100,
     tier: 'boss',
     flavor: 'The Concord\'s finest. Polished boots, polished gun, no mercy.',

@@ -16,10 +16,10 @@ export function Bar({ value, max, color, label }: { value: number; max: number; 
 
 export function StatusChips({ statuses, block }: { statuses: Statuses; block: number }) {
   const chips: { text: string; color: string }[] = [];
-  if (block > 0) chips.push({ text: `🛡️ ${block}`, color: colors.block });
-  if (statuses.strength > 0) chips.push({ text: `💪 ${statuses.strength}`, color: colors.rust });
-  if (statuses.exposed > 0) chips.push({ text: `🎯 Exposed ${statuses.exposed}`, color: '#d98a3b' });
-  if (statuses.rattled > 0) chips.push({ text: `😰 Rattled ${statuses.rattled}`, color: '#8a6bd1' });
+  if (block > 0) chips.push({ text: `Block ${block}`, color: colors.block });
+  if (statuses.strength > 0) chips.push({ text: `Strength ${statuses.strength}`, color: colors.rust });
+  if (statuses.exposed > 0) chips.push({ text: `Exposed ${statuses.exposed}`, color: '#d98a3b' });
+  if (statuses.rattled > 0) chips.push({ text: `Rattled ${statuses.rattled}`, color: '#8a6bd1' });
   return (
     <View style={styles.chips}>
       {chips.map((c) => (
@@ -38,7 +38,7 @@ export function HeatGauge({ heat, redline }: { heat: number; redline: number }) 
   return (
     <View>
       <View style={styles.heatHeader}>
-        <Text style={styles.heatLabel}>🔥 HEAT {heat}</Text>
+        <Text style={styles.heatLabel}>HEAT {heat}</Text>
         <Text style={[styles.heatState, { color: over ? colors.heatRed : hot ? colors.heatHot : colors.textDim }]}>
           {over ? `REDLINE! End turn = take ${heat}` : hot ? `HOT: attacks +${HOT_BONUS}` : `Hot at ${HOT_THRESHOLD}`}
         </Text>
