@@ -27,6 +27,7 @@ export const typeColor = { attack: colors.attack, skill: colors.skill, power: co
 
 export const rarityColor = {
   starter: '#8a7a66',
+  crew: '#d9705a',
   common: '#9aa3ad',
   uncommon: '#4fa3d9',
   rare: '#e0a943',

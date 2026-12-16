@@ -136,6 +136,106 @@
     "gear/armorPlate": [
       "1:1",
       "Close-up of a scavenged riveted steel hull armor plate with scorch marks and bullet dents."
+    ],
+    "crew/gus": [
+      "3:4",
+      "Character portrait, waist up: Gus Ferreira, a gruff, heavyset ship's mechanic in his sixties with a grey walrus mustache, bald head with welding goggles pushed up, burn-scarred forearms, oil-stained canvas apron over a faded work shirt, holding a huge wrench over his shoulder, standing in a cramped freighter engine room with a glowing orange reactor behind him, skeptical half-smile."
+    ],
+    "crew/nadia": [
+      "3:4",
+      "Character portrait, waist up: Nadia Volkova, an ice-cool former racing pilot in her forties with a silver-streaked black braid, sharp cheekbones, a thin scar across her chin, wearing a battered leather flight jacket covered in old racing patches and fingerless gloves, sitting at the controls of a worn freighter cockpit with stars and a nebula through the canopy, confident steely gaze."
+    ],
+    "crew/zeke": [
+      "3:4",
+      "Character portrait, waist up: Zeke Mbatha, a huge, cheerful heavy-weapons gunner in his fifties with dark skin, a broad warm grin, a neatly trimmed grey beard and a red bandana, wearing a sleeveless armored vest with ammunition belts, resting an enormous rotary cannon on his shoulder, standing in a freighter cargo bay with a desert moon visible through the open ramp."
+    ],
+    "crew/ines": [
+      "3:4",
+      "Character portrait, waist up: Dr. Ines Albescu, a no-nonsense former army field surgeon in her fifties with short cropped auburn hair, reading glasses on a chain, rolled-up sleeves, a stethoscope and a worn canvas medic satchel with a faded red cross, standing in a cluttered freighter infirmary under a swinging lamp, tired but kind eyes."
+    ],
+    "cards/juryRig": [
+      "7:5",
+      "A gruff old bald mechanic with a grey walrus mustache slaps a patch over a sparking, leaking engine pipe with welding tape and a wrench, steam and sparks spraying, cramped freighter engine room."
+    ],
+    "cards/overclock": [
+      "7:5",
+      "A gruff old bald mechanic with welding goggles yanks a big red override lever as the freighter's reactor flares bright white-orange, gauges spinning into the red, intense glow."
+    ],
+    "cards/barrelRoll": [
+      "7:5",
+      "A battered cargo freighter performs a dramatic barrel roll through a canyon on a desert moon, dodging streaks of enemy laser fire, dust trails, seen from a chase angle."
+    ],
+    "cards/afterburner": [
+      "7:5",
+      "Close-up of a pilot's gloved hand slamming a cockpit throttle forward, a woman pilot with a silver-streaked black braid grinning fiercely, the cockpit glowing orange as afterburners ignite, stars streaking outside."
+    ],
+    "cards/heavyOrdnance": [
+      "7:5",
+      "A huge bearded gunner with a red bandana fires an enormous shoulder-mounted rocket launcher from a freighter cargo ramp, massive backblast and smoke, rocket streaking toward an armored vehicle on a desert moon."
+    ],
+    "cards/coveringFire": [
+      "7:5",
+      "A huge bearded gunner with a red bandana lays down covering fire with a rotary cannon from behind a cargo crate while crewmates sprint to the ship behind him, muzzle flashes and spent casings flying, dusty frontier town street."
+    ],
+    "cards/triage": [
+      "7:5",
+      "A calm field doctor with short auburn hair and reading glasses carefully wraps a bandage around a crewmate's forearm, both sitting on cargo crates in a lamplit freighter infirmary, open medic satchel with a faded red cross, warm and reassuring mood."
+    ],
+    "cards/adrenalineShot": [
+      "7:5",
+      "Close-up of a surgeon's hand holding a glowing amber adrenaline auto-injector syringe, droplet at the needle tip, freighter infirmary lamp light behind, dramatic."
+    ],
+    "cards/quickDraw_2": [
+      "7:5",
+      "A frontier gunslinger in a dusty duster quick-draws a retro-futuristic revolver on the wooden porch of a saloon at night, lantern light, a rival reaching for his holster in the street below, ringed planet in the starry sky."
+    ],
+    "cards/quickDraw_3": [
+      "7:5",
+      "A woman gunslinger in a long coat and flat-brimmed hat spins and fires a retro-futuristic revolver inside the corridor of a cargo freighter, muzzle flash lighting her face, steam pipes and hanging cargo nets."
+    ],
+    "cards/takeCover_2": [
+      "7:5",
+      "Two crew members dive behind an overturned hover-truck on a dusty frontier road as bullets kick up dirt around them, one holding a revolver, desert moon sunset, ringed planet."
+    ],
+    "cards/revEngine_2": [
+      "7:5",
+      "Exterior close-up of an old cargo freighter's rear engine nacelles roaring to life on a launch pad, glowing orange exhaust ports, heat shimmer, flying dust and gravel, frontier spaceport at dusk."
+    ],
+    "jobs/longHaul": [
+      "16:9",
+      "An elderly weathered rancher woman in a long duster coat and wide-brimmed hat stands beside a battered frost-covered refrigerated cargo container on a cracked dusty landing pad, a small rusty freighter ship behind her, two moons low in an amber sky, dry cattle ranch fences in the distance."
+    ],
+    "jobs/payroll": [
+      "16:9",
+      "Three heavy armored hauler vehicles crawl in a line across a vast white salt flat on a barren moon under a purple sky with a ringed planet overhead, a small battered freighter ship swooping low toward them, long shadows, dust plume."
+    ],
+    "jobs/sanctuary": [
+      "16:9",
+      "A tired grey-bearded former miner in a patched jacket clutches a worn leather satchel of papers, standing in the hold of a dim freighter, looking out a round porthole toward a distant glowing colony radio tower on a rocky moon."
+    ],
+    "events/stowaway": [
+      "16:9",
+      "Inside a cramped freighter cargo hold lit by a swinging lamp, a scared young woman in a dirty work coat hides between stacked crates, looking up wide-eyed as crew silhouettes with flashlights find her."
+    ],
+    "events/spoilage": [
+      "16:9",
+      "A sweating mechanic in coveralls wires a thick cable from a frost-covered cargo container into a glowing orange reactor panel in a cramped engine room, warning lights flashing, steam and frost meeting in the air."
+    ],
+    "events/insideMan": [
+      "16:9",
+      "In a smoky frontier bar on a mining asteroid, a nervous sweating convoy driver in a uniform jacket leans across a scarred wooden table, glancing over his shoulder toward the door, a shot glass in his shaking hand, lamplight."
+    ],
+    "events/doubleCross": [
+      "16:9",
+      "A tense standoff in a freighter cargo hold: a smiling gang leader in a long coat with his hand near his holster faces the crew across open crates of banded scrip, armed thugs behind him, red emergency lighting."
+    ],
+    "events/checkpoint": [
+      "16:9",
+      "A small rusty freighter hangs beside a sleek grey government customs cutter near a glowing relay station in orbit, searchlights sweeping across the freighter hull, a blue planet below."
+    ],
+    "events/fever": [
+      "16:9",
+      "In a lamplit freighter infirmary, a feverish grey-bearded old miner lies on a cot coughing, a field doctor kneels beside him with a stethoscope, sparse medical supplies on a crate, warm worried mood."
     ]
   }
 }

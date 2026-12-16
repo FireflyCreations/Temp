@@ -116,7 +116,7 @@ export function CardListModal({
           <ScrollView contentContainerStyle={styles.modalGrid}>
             {cards?.length === 0 ? <Text style={styles.empty}>Nothing here.</Text> : null}
             {cards?.map((c) => (
-              <CardView key={c.uid} defId={c.defId} width={cardW} onPress={onPick ? () => onPick(c.uid) : undefined} />
+              <CardView key={c.uid} uid={c.uid} defId={c.defId} width={cardW} onPress={onPick ? () => onPick(c.uid) : undefined} />
             ))}
           </ScrollView>
         </View>

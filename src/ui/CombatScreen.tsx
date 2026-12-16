@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Animated, Image, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { ENEMIES, FLOOR_NAMES, RUN_MAP } from '../game/enemies';
 import { canPlay, currentMove, hitDamage, redline } from '../game/engine';
@@ -35,11 +35,11 @@ export function CombatScreen({ state, dispatch }: { state: GameState; dispatch: 
   const [pile, setPile] = useState<{ title: string; cards: CardInstance[] } | null>(null);
 
   // Hit feedback: shake the enemy, flash the screen, float the numbers.
-  const shake = useRef(new Animated.Value(0)).current;
-  const flash = useRef(new Animated.Value(0)).current;
+  const shake = useState(() => new Animated.Value(0))[0];
+  const flash = useState(() => new Animated.Value(0))[0];
   const [flashColor, setFlashColor] = useState(colors.hp);
   const [popup, setPopup] = useState<{ text: string; key: number; color: string } | null>(null);
-  const popAnim = useRef(new Animated.Value(0)).current;
+  const popAnim = useState(() => new Animated.Value(0))[0];
 
   useEffect(() => {
     const ev = state.events;
@@ -54,6 +54,8 @@ export function CombatScreen({ state, dispatch }: { state: GameState; dispatch: 
       ).start();
     }
     if (taken > 0 || overheat) {
+      // Animation state is driven by engine events, so it is set from this effect on purpose.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setFlashColor(overheat ? colors.heatHot : colors.hp);
       flash.setValue(0.45);
       Animated.timing(flash, { toValue: 0, duration: 450, useNativeDriver: true }).start();
@@ -152,6 +154,7 @@ export function CombatScreen({ state, dispatch }: { state: GameState; dispatch: 
         {c.hand.map((card) => (
           <CardView
             key={card.uid}
+            uid={card.uid}
             defId={card.defId}
             width={cardW}
             showQuote

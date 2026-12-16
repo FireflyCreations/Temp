@@ -1,5 +1,5 @@
 export type CardType = 'attack' | 'skill' | 'power';
-export type Rarity = 'starter' | 'common' | 'uncommon' | 'rare';
+export type Rarity = 'starter' | 'crew' | 'common' | 'uncommon' | 'rare';
 
 export interface Statuses {
   /** Takes 50% more attack damage. Ticks down at the end of its owner's turn. */
@@ -65,16 +65,41 @@ export interface CombatState {
   discardPile: CardInstance[];
   exhaustPile: CardInstance[];
   enemy: EnemyState;
+  /** Attacks played this turn while Hot (for the Hot Streak achievement). */
+  hotAttacksThisTurn: number;
+  /** Damage the player took this fight, Overheat included. */
+  damageTakenThisFight: number;
+  /** Attack cards played this turn (for Trigger Happy). */
+  attacksThisTurn: number;
   /** Cards that grant energy next turn add it here. */
   bonusEnergyNextTurn: number;
 }
 
-export type Phase = 'title' | 'combat' | 'reward' | 'rest' | 'victory' | 'defeat';
+export type Phase = 'title' | 'briefing' | 'event' | 'combat' | 'reward' | 'rest' | 'victory' | 'defeat';
 
 export type FloorKind = 'normal' | 'elite' | 'rest' | 'boss';
 
 export interface GameState {
   phase: Phase;
+  /** The crew member chosen for this run. */
+  crew: string | null;
+  /** The job (story) for this run. */
+  job: string;
+  /** The story event in progress: which of the job's events, and its outcome once chosen. */
+  event: {
+    index: number;
+    outcome: string | null;
+    /** Plain-language results of the choice, e.g. "-14 HP". */
+    changes?: string[];
+    /** Gear gained from the choice, if any. */
+    gear?: string | null;
+  } | null;
+  /** Difficulty tier, 0 to MAX_WANTED. Each level adds the modifiers below it. */
+  wanted: number;
+  /** Reward cards not yet unlocked by the player's rank. */
+  lockedCards: string[];
+  /** Tallies for achievements and the end-of-run summary. */
+  stats: RunStats;
   seed: number;
   floor: number;
   hp: number;
@@ -95,7 +120,10 @@ export interface GameState {
 }
 
 export type GameAction =
-  | { type: 'START_RUN'; seed: number }
+  | { type: 'START_RUN'; seed: number; crew: string; job?: string; wanted?: number; lockedCards?: string[] }
+  | { type: 'BEGIN_JOB' }
+  | { type: 'CHOOSE_EVENT'; choice: number }
+  | { type: 'CONTINUE' }
   | { type: 'PLAY_CARD'; uid: string }
   | { type: 'END_TURN' }
   | { type: 'PICK_REWARD'; defId: string | null }
@@ -107,3 +135,15 @@ export type GameEvent =
   | { kind: 'playerHit'; amount: number }
   | { kind: 'overheat'; amount: number }
   | { kind: 'block'; amount: number };
+
+export interface RunStats {
+  fightsWon: number;
+  elitesWon: number;
+  overheats: number;
+  /** Most damage dealt by a single card play. */
+  maxCardDamage: number;
+  /** Fights won without losing any HP. */
+  flawlessFights: number;
+  /** Most attacks played in one turn while Hot. */
+  maxHotAttacks: number;
+}

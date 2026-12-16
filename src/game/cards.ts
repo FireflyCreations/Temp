@@ -73,6 +73,113 @@ const defs: CardDef[] = [
     },
   },
 
+  // ── Crew signatures (only from your chosen crew member) ──
+  {
+    id: 'juryRig',
+    name: 'Jury-Rig',
+    cost: 0,
+    type: 'skill',
+    rarity: 'crew',
+    text: 'Vent up to 2 Heat. Gain 3 Block, plus 2 per Heat vented.',
+    quote: '"Hand me that. No, the other bent thing."',
+    play: (c) => {
+      const vented = c.vent(2);
+      c.block(3 + 2 * vented);
+    },
+  },
+  {
+    id: 'overclock',
+    name: 'Overclock',
+    cost: 1,
+    type: 'skill',
+    rarity: 'crew',
+    text: 'Heat up 3. Gain 2 Energy.',
+    quote: 'Gus calls it "persuasion."',
+    play: (c) => {
+      c.heatUp(3);
+      c.gainEnergy(2);
+    },
+  },
+  {
+    id: 'barrelRoll',
+    name: 'Barrel Roll',
+    cost: 1,
+    type: 'skill',
+    rarity: 'crew',
+    text: 'Gain 6 Block. Draw 1 card.',
+    quote: '"Strap in. Or don\'t. Your funeral."',
+    play: (c) => {
+      c.block(6);
+      c.draw(1);
+    },
+  },
+  {
+    id: 'afterburner',
+    name: 'Afterburner',
+    cost: 1,
+    type: 'attack',
+    rarity: 'crew',
+    text: 'Heat up 2. Deal 4 damage twice.',
+    quote: 'Nadia never met a throttle she didn\'t floor.',
+    play: (c) => {
+      c.heatUp(2);
+      c.attack(4, 2);
+    },
+  },
+  {
+    id: 'heavyOrdnance',
+    name: 'Heavy Ordnance',
+    cost: 2,
+    type: 'attack',
+    rarity: 'crew',
+    text: 'Deal 13 damage. Heat up 2.',
+    quote: '"Ha! Did you see that? Do it again!"',
+    play: (c) => {
+      c.attack(13);
+      c.heatUp(2);
+    },
+  },
+  {
+    id: 'coveringFire',
+    name: 'Covering Fire',
+    cost: 1,
+    type: 'attack',
+    rarity: 'crew',
+    text: 'Deal 3 damage twice. Gain 4 Block.',
+    quote: 'Go. Zeke\'s got you.',
+    play: (c) => {
+      c.attack(3, 2);
+      c.block(4);
+    },
+  },
+  {
+    id: 'triage',
+    name: 'Triage',
+    cost: 1,
+    type: 'skill',
+    rarity: 'crew',
+    text: 'Gain 5 Block. Heal 3 HP.',
+    quote: '"Hold still. I said still."',
+    play: (c) => {
+      c.block(5);
+      c.heal(3);
+    },
+  },
+  {
+    id: 'adrenalineShot',
+    name: 'Adrenaline Shot',
+    cost: 0,
+    type: 'skill',
+    rarity: 'crew',
+    text: 'Gain 1 Energy. Draw 1 card. Exhaust.',
+    quote: 'You will feel a small pinch. Then a large one.',
+    exhaust: true,
+    play: (c) => {
+      c.gainEnergy(1);
+      c.draw(1);
+    },
+  },
+
   // ── Common ───────────────────────────────────────────────
   {
     id: 'hotShot',

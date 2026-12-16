@@ -63,7 +63,7 @@ const defs: EnemyDef[] = [
   {
     id: 'marshal',
     name: 'Marshal Kade',
-    maxHp: 100,
+    maxHp: 140,
     tier: 'boss',
     flavor: 'The Concord\'s finest. Polished boots, polished gun, no mercy.',
     moves: [

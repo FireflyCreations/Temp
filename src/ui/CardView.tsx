@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CARDS } from '../game/cards';
-import { CARD_ART } from './art';
+import { cardArt } from './art';
 import { colors, rarityColor, serif, typeColor } from './theme';
 
 const KEYWORDS = /(Heat up \d+|Vent[a-z]*|Heat|Block|Exposed|Exhaust|Energy|Overheat)/g;
@@ -26,6 +26,8 @@ function RulesText({ text, size }: { text: string; size: number }) {
 
 interface Props {
   defId: string;
+  /** The card instance, so duplicate copies can show different paintings. */
+  uid?: string;
   width: number;
   disabled?: boolean;
   selected?: boolean;
@@ -33,7 +35,7 @@ interface Props {
   onPress?: () => void;
 }
 
-export const CardView = memo(function CardView({ defId, width, disabled, selected, showQuote, onPress }: Props) {
+export const CardView = memo(function CardView({ defId, uid, width, disabled, selected, showQuote, onPress }: Props) {
   const def = CARDS[defId];
   const s = width / 130; // everything scales from a 130px-wide design
   const height = width * 1.4;
@@ -66,7 +68,7 @@ export const CardView = memo(function CardView({ defId, width, disabled, selecte
 
       <View style={{ borderBottomWidth: 2 * s, borderColor: tint }}>
         <Image
-          source={CARD_ART[def.id]}
+          source={cardArt(def.id, uid)}
           style={{ width: width - 4 * s, height: ((width - 4 * s) * 5) / 7 }}
           resizeMode="cover"
           accessibilityIgnoresInvertColors

@@ -14,7 +14,8 @@ type Policy = 'smart' | 'noRewards' | 'reckless';
 
 /** How much the bot values a card as a reward, before deck context. */
 const PICK_VALUE: Record<string, number> = {
-  showdown: 9, ironNerve: 6, fullBurn: 5, scattergun: 8, blowTheVents: 7,
+  showdown: 9, ironNerve: 6, fullBurn: 5, juryRig: 5, overclock: 6, barrelRoll: 6, afterburner: 6,
+  heavyOrdnance: 7, coveringFire: 6, triage: 5, adrenalineShot: 6, scattergun: 8, blowTheVents: 7,
   stashedCredits: 7, planAhead: 6, tunedEngine: 6, ductTape: 4,
   hotShot: 6, fanTheHammer: 7, flashbang: 6, coolantFlush: 6, spinAYarn: 5,
   callOut: 5, hunkerDown: 5,
@@ -76,8 +77,8 @@ interface RunResult {
   hpAfterFloor: number[];
 }
 
-function playRun(seed: number, policy: Policy): RunResult {
-  let s = reduce(initialState(), { type: 'START_RUN', seed });
+function playRun(seed: number, policy: Policy, crew: string, wanted: number, locked: string[]): RunResult {
+  let s = reduce(initialState(), { type: 'START_RUN', seed, crew, wanted, lockedCards: locked, job: JOB });
   let overheats = 0;
   const hpAfterFloor: number[] = [];
   for (let step = 0; step < 2000; step++) {
@@ -94,6 +95,11 @@ function playRun(seed: number, policy: Policy): RunResult {
         const best = [...s.rewardOptions].sort((a, b) => PICK_VALUE[b] - PICK_VALUE[a])[0];
         s = reduce(s, { type: 'PICK_REWARD', defId: best });
       }
+    } else if (s.phase === 'briefing') {
+      s = reduce(s, { type: 'BEGIN_JOB' });
+    } else if (s.phase === 'event') {
+      if (s.event!.outcome === null) s = reduce(s, { type: 'CHOOSE_EVENT', choice: seed % 2 });
+      else s = reduce(s, { type: 'CONTINUE' });
     } else if (s.phase === 'rest') {
       if (s.hp < s.maxHp * 0.75) s = reduce(s, { type: 'REST', choice: 'heal' });
       else {
@@ -105,13 +111,13 @@ function playRun(seed: number, policy: Policy): RunResult {
   return { won: s.phase === 'victory', floor: s.floor, hp: s.hp, overheats, hpAfterFloor };
 }
 
-function report(policy: Policy, runs: number) {
-  const results = Array.from({ length: runs }, (_, i) => playRun(1000 + i * 7919, policy));
+function report(policy: Policy, runs: number, crew = 'none', wanted = 0, locked: string[] = []) {
+  const results = Array.from({ length: runs }, (_, i) => playRun(1000 + i * 7919, policy, crew, wanted, locked));
   const wins = results.filter((r) => r.won);
   const deaths = new Array(RUN_MAP.length).fill(0);
   for (const r of results) if (!r.won) deaths[r.floor]++;
   const pct = (n: number) => `${((100 * n) / runs).toFixed(1)}%`;
-  console.log(`\n=== ${policy} bot, ${runs} runs ===`);
+  console.log(`\n=== ${policy} bot, crew ${crew}, Wanted ${wanted}, ${runs} runs ===`);
   console.log(`Win rate: ${pct(wins.length)}   avg HP left on wins: ${(wins.reduce((a, r) => a + r.hp, 0) / Math.max(1, wins.length)).toFixed(1)}`);
   console.log(`Overheats per run: ${(results.reduce((a, r) => a + r.overheats, 0) / runs).toFixed(2)}`);
   console.log('Deaths by floor:');
@@ -123,9 +129,19 @@ function report(policy: Policy, runs: number) {
   console.log(`Avg HP after each fight: ${avgHp.join(' / ')}`);
 }
 
-const runs = Number(process.argv[2] ?? 2000);
-report('smart', runs);
-report('reckless', runs);
-report('noRewards', runs);
+const runs = Number(process.argv[2] ?? 1000);
+const JOB = process.env.JOB ?? 'longHaul';
+const mode = process.argv[3] ?? 'crew';
+const RARES = ['showdown', 'ironNerve', 'fullBurn'];
+if (mode === 'crew') {
+  for (const crew of ['nadia', 'zeke', 'gus', 'ines']) report('smart', runs, crew, 0, RARES);
+  report('reckless', runs, 'zeke', 0, RARES);
+  report('noRewards', runs, 'zeke', 0, RARES);
+} else if (mode === 'baseline') {
+  report('smart', runs, 'none', 0, []);
+  report('noRewards', runs, 'none', 0, []);
+} else {
+  for (let w = 0; w <= 5; w++) report('smart', runs, 'nadia', w);
+}
 void CARDS;
 void ENEMIES;

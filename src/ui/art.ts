@@ -22,6 +22,40 @@ export const CARD_ART: Record<string, ImageSourcePropType> = {
   showdown: require('../../assets/art/cards/showdown.jpg'),
   ironNerve: require('../../assets/art/cards/ironNerve.jpg'),
   fullBurn: require('../../assets/art/cards/fullBurn.jpg'),
+  juryRig: require('../../assets/art/cards/juryRig.jpg'),
+  overclock: require('../../assets/art/cards/overclock.jpg'),
+  barrelRoll: require('../../assets/art/cards/barrelRoll.jpg'),
+  afterburner: require('../../assets/art/cards/afterburner.jpg'),
+  heavyOrdnance: require('../../assets/art/cards/heavyOrdnance.jpg'),
+  coveringFire: require('../../assets/art/cards/coveringFire.jpg'),
+  triage: require('../../assets/art/cards/triage.jpg'),
+  adrenalineShot: require('../../assets/art/cards/adrenalineShot.jpg'),
+};
+
+/** Extra paintings for starter cards you hold several copies of. */
+export const CARD_ART_VARIANTS: Record<string, ImageSourcePropType[]> = {
+  quickDraw: [
+    require('../../assets/art/cards/quickDraw.jpg'),
+    require('../../assets/art/cards/quickDraw_2.jpg'),
+    require('../../assets/art/cards/quickDraw_3.jpg'),
+  ],
+  takeCover: [require('../../assets/art/cards/takeCover.jpg'), require('../../assets/art/cards/takeCover_2.jpg')],
+  revEngine: [require('../../assets/art/cards/revEngine.jpg'), require('../../assets/art/cards/revEngine_2.jpg')],
+};
+
+/** The painting for one card; copies of the same card cycle through variants by instance. */
+export function cardArt(defId: string, uid?: string): ImageSourcePropType {
+  const variants = CARD_ART_VARIANTS[defId];
+  if (!variants || !uid) return CARD_ART[defId];
+  const n = parseInt(uid.replace(/\D/g, ''), 10) || 0;
+  return variants[n % variants.length];
+}
+
+export const CREW_ART: Record<string, ImageSourcePropType> = {
+  gus: require('../../assets/art/crew/gus.jpg'),
+  nadia: require('../../assets/art/crew/nadia.jpg'),
+  zeke: require('../../assets/art/crew/zeke.jpg'),
+  ines: require('../../assets/art/crew/ines.jpg'),
 };
 
 export const ENEMY_ART: Record<string, ImageSourcePropType> = {
@@ -47,4 +81,19 @@ export const GEAR_ART: Record<string, ImageSourcePropType> = {
   medkit: require('../../assets/art/gear/medkit.jpg'),
   bandolier: require('../../assets/art/gear/bandolier.jpg'),
   armorPlate: require('../../assets/art/gear/armorPlate.jpg'),
+};
+
+export const JOB_ART: Record<string, ImageSourcePropType> = {
+  longHaul: require('../../assets/art/jobs/longHaul.jpg'),
+  payroll: require('../../assets/art/jobs/payroll.jpg'),
+  sanctuary: require('../../assets/art/jobs/sanctuary.jpg'),
+};
+
+export const EVENT_ART: Record<string, ImageSourcePropType> = {
+  stowaway: require('../../assets/art/events/stowaway.jpg'),
+  spoilage: require('../../assets/art/events/spoilage.jpg'),
+  insideMan: require('../../assets/art/events/insideMan.jpg'),
+  doubleCross: require('../../assets/art/events/doubleCross.jpg'),
+  checkpoint: require('../../assets/art/events/checkpoint.jpg'),
+  fever: require('../../assets/art/events/fever.jpg'),
 };
