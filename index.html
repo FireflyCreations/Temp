@@ -96,12 +96,12 @@ h2 span{font:700 14px Nunito,sans-serif;color:var(--mut)}
 .seg button[aria-pressed=true]{background:var(--nori);color:#fff;border-color:var(--nori)}
 .seg+p{margin:6px 0 0;font-size:14px;color:var(--mut)}
 .tog{display:flex;align-items:center;gap:12px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;text-align:start;width:100%}
-.tog span{flex:1}
+.tog>span:first-child{flex:1}
 .tog small{display:block;color:var(--mut);font-size:14px;font-weight:700}
-.sw{width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none;transition:background .2s}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.tog .sw{width:52px;height:30px;border-radius:15px;background:var(--line);position:relative;flex:none;transition:background .2s;box-shadow:inset 0 0 0 1px #0001}
+.tog .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
 .tog[aria-pressed=true] .sw{background:#6aa83a}
-.tog[aria-pressed=true] .sw::after{transform:translateX(20px)}
+.tog[aria-pressed=true] .sw::after{transform:translateX(22px)}
 .link{background:none;border:0;text-decoration:underline;font-weight:800;min-height:44px}
 .pud{display:inline-flex;align-items:center;gap:4px;font-size:14px;color:var(--mut);font-weight:800}
 .pud svg{width:28px;height:18px}
