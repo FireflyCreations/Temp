@@ -150,6 +150,11 @@ header nav{display:flex;gap:6px}
 .col{display:grid;gap:8px}
 .pbtn{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:48px;padding:8px 14px;font-weight:800;text-align:left}
 .pbtn i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.tcs{display:flex;gap:8px;flex-wrap:wrap}
+.tc{position:relative;width:58px;height:74px;border-radius:9px;border:1.5px solid var(--rc);background:linear-gradient(var(--rc) 0 8px,#1c1040 8px,#120830);display:grid;justify-items:center;align-content:center;gap:2px;padding:0;color:var(--ink)}
+.tc svg{width:26px;height:26px}.tc small{font-size:11px;font-weight:800;color:var(--mute)}
+.tc.on{box-shadow:0 0 0 2px #fff}.tc:disabled{opacity:.45}
+.tc b{position:absolute;top:-8px;right:-8px;background:#fff;color:#04000c;border:2px solid #04000c;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:14px}
 .resp{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 .resp span{flex:1;font-weight:800}
 .dc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;margin:6px 0}
@@ -849,28 +854,26 @@ function askHuman(j,from,g,want){
 <div class="obtn"><button class="sec" data-a="no" aria-label="Decline"><svg><use href="#u-x"/></svg></button><button class="pri" style="margin:0" data-a="yes" aria-label="Accept"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`,(a)=>{closeSheet();res(a==='yes')},true);$('sheet-bg').classList.add('top')});
 }
 function openTrade(){
- const i=G.cur,p=P(i),st={bg:null,bw:null,give:{},want:{},resp:null};
- R.forEach(r=>{st.give[r]=0;st.want[r]=0});
+ const i=G.cur,p=P(i),st={want:{},give:{},resp:null};
+ R.forEach(r=>{st.want[r]=0;st.give[r]=0});
+ const sum=o=>R.reduce((a,r)=>a+o[r],0);
+ const card=(r,n,a,dis,sub)=>`<button class="tc${n?' on':''}" data-a="${a}" data-r="${r}" ${dis?'disabled':''} style="--rc:${RC[r]}" aria-label="${RN[r]}"><svg><use href="#i-${r}"/></svg>${n?`<b>${n}</b>`:''}<small>${sub}</small></button>`;
  const draw=()=>{
-  const gs=R.reduce((a,r)=>a+st.give[r],0),ws=R.reduce((a,r)=>a+st.want[r],0);
-  const resp=st.resp?`<div>${st.resp.map(o=>`<div class="resp"><span style="--c:${PCOL[P(o.j).col]}"><i class="dot" style="display:inline-block;--c:${PCOL[P(o.j).col]}"></i> ${esc(nm(o.j))}</span>${o.ok?`<button class="sec" data-a="deal" data-r="${o.j}">${isBot(o.j)?'Accept deal':'They accept'}</button>`:'<em>Declines</em>'}</div>`).join('')}</div>`:'';
+  const ws=sum(st.want),gs=sum(st.give),wr=R.find(r=>st.want[r]);
+  const bank=ws===1?R.filter(r=>r!==wr&&p.hand[r]>=rate(i,r)&&G.bank[wr]>0):[];
+  const resp=st.resp?st.resp.map(o=>`<div class="resp"><span><i class="dot" style="display:inline-block;--c:${PCOL[P(o.j).col]}"></i> ${esc(nm(o.j))}</span>${o.ok?`<button class="sec" data-a="deal" data-r="${o.j}">${isBot(o.j)?'Trade':'They accept'}</button>`:'<em>No thanks</em>'}</div>`).join(''):'';
   sheet(`${X}<h2>Trade</h2>
-<h3>With the bank</h3><p>Top row: what you get. Bottom row: what you give.</p>
-<div class="row5">${R.map(r=>`<button class="sec${st.bw===r?' sel':''}" data-a="bw" data-r="${r}" ${G.bank[r]>0&&r!==st.bg?'':'disabled'}><svg><use href="#i-${r}"/></svg>Get</button>`).join('')}</div>
-<div class="row5" style="margin-top:6px">${R.map(r=>{const rt=rate(i,r);return `<button class="sec${st.bg===r?' sel':''}" data-a="bg" data-r="${r}" ${p.hand[r]>=rt?'':'disabled'}><svg><use href="#i-${r}"/></svg>${rt}:1</button>`}).join('')}</div>
-<button class="pri" data-a="bank" ${st.bg&&st.bw?'':'disabled'}>${st.bg&&st.bw?`Get 1 ${RN[st.bw]} for ${rate(i,st.bg)} ${RN[st.bg]}`:'Bank trade'}</button>
-<h3>With players</h3>
-<div class="two"><div><p>You ask for</p>${R.map(r=>stepper(r,'',st.want[r],null,'wm','wp')).join('')}</div>
-<div><p>You give</p>${R.map(r=>stepper(r,'',st.give[r],p.hand[r],'gm','gp')).join('')}</div></div>
-<button class="pri" data-a="offer" ${gs&&ws?'':'disabled'}>Ask for ${ws}, give ${gs}</button>${resp}`,
+<h3>1. I want</h3><div class="tcs">${R.map(r=>card(r,st.want[r],'w',G.bank[r]<1&&false,RN[r])).join('')}</div>
+<h3>2. I give</h3><div class="tcs">${R.some(r=>p.hand[r])?R.filter(r=>p.hand[r]).map(r=>card(r,st.give[r],'g',st.give[r]>=p.hand[r],`${p.hand[r]-st.give[r]} left`)).join(''):'<p>You have no cards to give.</p>'}</div>
+${ws||gs?'<button class="sec" data-a="clear" style="margin-top:8px">Clear</button>':''}
+<h3>3. Make the deal</h3>
+${ws===1?(bank.length?`<p>Bank: get 1 ${RN[wr]} by paying</p><div class="row">${bank.map(r=>`<button class="sec" data-a="bank" data-r="${r}">${rate(i,r)} ${ic(r)} ${RN[r]}</button>`).join('')}</div>`:`<p>You can't afford a bank trade for ${RN[wr]} yet (4:1, or better at your stations).</p>`):'<p>Pick exactly 1 card you want to see bank deals.</p>'}
+<button class="pri" data-a="offer" ${ws&&gs?'':'disabled'}>${ws&&gs?'Offer to players':'Pick cards to want and give to offer players'}</button>${resp}`,
   (a,r)=>{
-   if(a==='bg'){st.bg=r;if(st.bw===r)st.bw=null}
-   if(a==='bw')st.bw=r;
-   if(a==='bank'){const rt=rate(i,st.bg);if(p.hand[st.bg]>=rt&&G.bank[st.bw]>0){give(i,st.bg,-rt);give(i,st.bw,1);log(`${nm(i)} traded ${rt} ${RN[st.bg]} to the bank for 1 ${RN[st.bw]}`,i);st.bg=st.bw=null;render()}}
-   if(a==='gp'&&st.give[r]<p.hand[r]){st.give[r]++;st.want[r]=0;st.resp=null}
-   if(a==='gm'&&st.give[r]>0){st.give[r]--;st.resp=null}
-   if(a==='wp'){st.want[r]++;st.give[r]=0;st.resp=null}
-   if(a==='wm'&&st.want[r]>0){st.want[r]--;st.resp=null}
+   if(a==='w'){st.want[r]++;st.give[r]=0;st.resp=null}
+   if(a==='g'&&st.give[r]<p.hand[r]){st.give[r]++;st.want[r]=0;st.resp=null}
+   if(a==='clear'){R.forEach(x=>{st.want[x]=0;st.give[x]=0});st.resp=null}
+   if(a==='bank'){const w=R.find(x=>st.want[x]),rt=rate(i,r);if(w&&p.hand[r]>=rt&&G.bank[w]>0){give(i,r,-rt);give(i,w,1);log(`${nm(i)} traded ${rt} ${RN[r]} to the bank for 1 ${RN[w]}`,i);toast(`+1 ${RN[w]}`);R.forEach(x=>{st.want[x]=0;st.give[x]=0});render()}}
    if(a==='offer'){
     st.resp=[...Array(G.n).keys()].filter(j=>j!==i).map(j=>({j,ok:isBot(j)?botAccept(j,st.give,st.want,i):R.every(x=>P(j).hand[x]>=st.want[x])}));
     if(!st.resp.some(o=>o.ok))log(`${nm(i)}'s offer found no takers`,i);
