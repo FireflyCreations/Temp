@@ -235,6 +235,13 @@ function avail(p,ts,left){
   if(left>=S.n){const x=p.hand.filter(t=>ts.includes(t)).length-1;if(x>0)e+=x}
   return e;
 }
+/* maki: an early lead means little. Treat everyone's final roll count as uncertain
+   (more so with more turns left) and average the 6/3 payout over fixed samples */
+const ZS=(()=>{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647,o=[];for(let i=0;i<48;i++){const z=[];for(let j=0;j<5;j++)z.push(Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r()));o.push(z)}return o})();
+function makiEV(arr,i,left){
+  let t=0;for(const z of ZS)t+=makiPts(arr.map((a,j)=>Math.max(0,a+.35*left+1.1*Math.sqrt(left)*z[j])))[i];
+  return t/ZS.length;
+}
 const atLeast=(e,m)=>m===1?1-Math.exp(-e):1-Math.exp(-e)*(1+e);
 function val(p,t,left,i){
   const c=count(p.tray),k=c[t]||0,w=freeW(p);
@@ -244,7 +251,7 @@ function val(p,t,left,i){
     case'dumpling':{const g=DUMP[Math.min(k+1,5)]-DUMP[Math.min(k,5)];return g+(k<4?.5*atLeast(avail(p,['dumpling'],left),1)*(DUMP[Math.min(k+2,5)]-DUMP[Math.min(k+1,5)]-g):0)}
     case'squid':return w?9:3;
     case'salmon':return w?6:2;
-    case'egg':return w?(left>=2?1.6:3):1;
+    case'egg':return w?Math.max(.5,3-(left>=1?3.7*atLeast(avail(p,['squid','salmon'],left),1):0)):1; /* egg on wasabi gives up a likely squid/salmon on it */
     case'wasabi':return w?.3:3.7*atLeast(avail(p,['squid','salmon'],left),1);
     case'chop':return c.chop?.1:left>=4?2*Math.min(1,(left-3)/3):0;
     case'pudding':{
@@ -254,9 +261,9 @@ function val(p,t,left,i){
       return .8+(after-before)*(left>=2?.75:.95);
     }
     default:{
-      const ic=T[t].ic,arr=P().map(q=>icons(q.tray));arr[i]=icons(p.tray);
-      const before=makiPts(arr)[i];arr[i]+=ic;const after=makiPts(arr)[i];
-      return (after-before)*(left>=3?.55:.85)+.3*ic;
+      const arr=P().map(q=>icons(q.tray));arr[i]=icons(p.tray);
+      const before=makiEV(arr,i,left);arr[i]+=T[t].ic;
+      return .85*(makiEV(arr,i,left)-before)+.15*T[t].ic;
     }
   }
 }
