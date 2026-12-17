@@ -39,7 +39,9 @@ header nav{display:flex;gap:6px}
 .pb{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
 .pb span{font-size:13px;font-weight:800;background:var(--sand);color:#0a1030;border-radius:6px;padding:0 5px}
 #board-wrap{position:relative;background:radial-gradient(ellipse at 22% 28%,#ff4f8b33 0,transparent 42%),radial-gradient(ellipse at 78% 72%,#1fb6d955 0,transparent 48%),radial-gradient(ellipse at 50% 50%,#141c48 0,#070a1c 75%);overflow:hidden}
-#board{width:100%;height:100%;display:block;touch-action:manipulation}
+#board{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#fit{position:absolute;left:10px;bottom:10px;min-width:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:#070a1ccc;font-weight:900;font-size:14px;padding:0 12px}
+#fit[hidden]{display:none}
 #dice{position:absolute;top:8px;right:10px;display:flex;gap:6px}
 .die{width:34px;height:34px;background:#fbf6e8;border-radius:8px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:4px;box-shadow:0 3px 0 #b9ad8c}
 .die i{width:7px;height:7px;border-radius:50%;background:#1c2a30;place-self:center;visibility:hidden}
@@ -169,7 +171,7 @@ header nav{display:flex;gap:6px}
  <section id="players" aria-label="Players"></section>
  <div id="board-wrap">
   <svg id="board" viewBox="-305 -282 610 564" role="img" aria-label="Star cluster board"><defs id="bdefs"></defs><g id="sea"></g><g id="layer"></g></svg>
-  <div id="dice"></div><button id="bank" aria-label="Bank supply" aria-expanded="false" title="Bank supply"></button>
+  <div id="dice"></div><button id="fit" hidden>Fit</button><button id="bank" aria-label="Bank supply" aria-expanded="false" title="Bank supply"></button>
  </div>
  <section id="panel">
   <div id="status"></div>
@@ -254,6 +256,13 @@ const hexPts=(x,y,r)=>[0,1,2,3,4,5].map(i=>{const a=Math.PI/180*(60*i-30);return
 /* ---------- geometry ---------- */
 const SHAPES={classic:{n:'Classic',rows:[3,4,5,4,3]},compact:{n:'Compact',rows:[3,4,3,4,3]},hourglass:{n:'Hourglass',rows:[3,4,3,2,3,4,3]},wide:{n:'Wide',rows:[4,5,6,5,4]},diamond:{n:'Diamond',rows:[1,2,3,4,5,4,3,2,1]},large:{n:'Large',rows:[3,4,5,6,5,4,3]}};
 const H=[],V=[],E=[],HN=[],COAST=[];
+let VB0=null,VB=null;
+function setVB(){
+ VB.w=Math.min(VB0.w,Math.max(VB0.w/3.5,VB.w));VB.h=VB.w*VB0.h/VB0.w;
+ VB.x=Math.min(VB0.x+VB0.w-VB.w,Math.max(VB0.x,VB.x));VB.y=Math.min(VB0.y+VB0.h-VB.h,Math.max(VB0.y,VB.y));
+ $('board').setAttribute('viewBox',`${VB.x.toFixed(1)} ${VB.y.toFixed(1)} ${VB.w.toFixed(1)} ${VB.h.toFixed(1)}`);
+ $('fit').hidden=VB.w>=VB0.w-1;
+}
 const emid=e=>({x:(V[E[e].a].x+V[E[e].b].x)/2,y:(V[E[e].a].y+V[E[e].b].y)/2});
 function buildGeo(shape){
  H.length=V.length=E.length=HN.length=COAST.length=0;
@@ -272,7 +281,7 @@ function buildGeo(shape){
  const used=new Set();let c=E.findIndex(e=>e.h.length===1),v=E[c].b;
  while(c!=null&&c>=0&&!used.has(c)){used.add(c);COAST.push(c);const nx=V[v].e.find(f=>f!==c&&E[f].h.length===1&&!used.has(f));if(nx==null)break;v=E[nx].a===v?E[nx].b:E[nx].a;c=nx}
  const xs=V.map(v=>v.x),ys=V.map(v=>v.y),pad=64,x0=Math.min(...xs)-pad,y0=Math.min(...ys)-pad,w=Math.max(...xs)+pad-x0,hh=Math.max(...ys)+pad-y0;
- $('board').setAttribute('viewBox',`${x0.toFixed(0)} ${y0.toFixed(0)} ${w.toFixed(0)} ${hh.toFixed(0)}`);
+ VB0={x:x0,y:y0,w,h:hh};VB={...VB0};setVB();
  const sr=mulberry(7),stars=[...Array(Math.round(w*hh/3800))].map(()=>[x0+sr()*w,y0+sr()*hh,sr()*1.3+.3,sr()*.7+.2]);
  $('sea').innerHTML=stars.map(([x,y,r,o])=>`<circle class="star" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" opacity="${o.toFixed(2)}"/>`).join('')
   +H.map(h=>`<polygon class="shallow" points="${hexPts(h.x,h.y,S*1.42)}"/>`).join('')
@@ -654,7 +663,7 @@ function targets(){
  }
  return t;
 }
-let pick=null,bankOpen=false;
+let pick=null,bankOpen=false,boardMoved=false;
 $('bank').onclick=()=>{bankOpen=!bankOpen;render()};
 async function onTarget(k,x){
  if(!myTurn()||$('sheet-bg').hidden===false)return;
@@ -680,7 +689,23 @@ async function onTarget(k,x){
  }
  updateAwards();render();checkWin();
 }
-$('board').addEventListener('click',ev=>{const t=ev.target.closest('[data-k]');if(t)onTarget(t.dataset.k,+t.dataset.i)});
+{
+ const bd=$('board'),pts=new Map();let tot=0;
+ const unit=()=>{const r=bd.getBoundingClientRect();return Math.max(VB.w/r.width,VB.h/r.height)};
+ const zoomAt=(cx,cy,f)=>{const r=bd.getBoundingClientRect(),u=unit(),ox=(r.width-VB.w/u)/2,oy=(r.height-VB.h/u)/2,sx=VB.x+(cx-r.left-ox)*u,sy=VB.y+(cy-r.top-oy)*u;
+  const w=Math.min(VB0.w,Math.max(VB0.w/3.5,VB.w*f));f=w/VB.w;VB.x=sx-(sx-VB.x)*f;VB.y=sy-(sy-VB.y)*f;VB.w=w;setVB()};
+ bd.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===1){tot=0;boardMoved=false}});
+ bd.addEventListener('pointermove',e=>{
+  const pr=pts.get(e.pointerId);if(!pr)return;const cur={x:e.clientX,y:e.clientY};
+  if(pts.size===1){tot+=Math.hypot(cur.x-pr.x,cur.y-pr.y);if(tot>8)boardMoved=true;if(boardMoved){const u=unit();VB.x-=(cur.x-pr.x)*u;VB.y-=(cur.y-pr.y)*u;setVB()}}
+  else if(pts.size===2){const o=[...pts.entries()].find(([k])=>k!==e.pointerId)[1],d0=Math.hypot(pr.x-o.x,pr.y-o.y),d1=Math.hypot(cur.x-o.x,cur.y-o.y);if(d0>0&&d1>0)zoomAt((cur.x+o.x)/2,(cur.y+o.y)/2,d0/d1);boardMoved=true}
+  pts.set(e.pointerId,cur);
+ });
+ for(const t of['pointerup','pointercancel','pointerleave'])bd.addEventListener(t,e=>pts.delete(e.pointerId));
+ bd.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,e.deltaY>0?1.12:1/1.12)},{passive:false});
+ $('fit').onclick=()=>{VB={...VB0};setVB()};
+}
+$('board').addEventListener('click',ev=>{if(boardMoved){boardMoved=false;return}const t=ev.target.closest('[data-k]');if(t)onTarget(t.dataset.k,+t.dataset.i)});
 function buildMode(m){
  if(!myTurn()||G.phase!=='main')return;
  pick=null;
