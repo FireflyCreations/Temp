@@ -311,12 +311,12 @@ function botPick(p){
    behind), saying so at the table. */
 const POOL=['Hana','Kenji','Momo','Taro','Yuki','Sora','Ren','Aiko','Mei','Daichi','Emi','Kaito','Nana','Riku'];
 const STYLES={
-  sets:{n:'set builder',w:{sashimi:1.3,tempura:1.25,dumpling:1.1,maki:.75,nigiri:.85,wasabi:.85,pudding:.9},say:['Time to build some proper sets.','Sashimi trio or bust.']},
-  nigiri:{n:'nigiri fan',w:{nigiri:1.25,wasabi:1.35,sashimi:.8,tempura:.9,maki:.8,dumpling:.9},say:['Wasabi on everything from now on.','I\'m sticking to nigiri.']},
-  maki:{n:'roll hunter',w:{maki:1.5,sashimi:.85,pudding:.9},say:['Those rolls are mine this round.','Watch me win the maki.']},
-  dumpling:{n:'dumpling hoarder',w:{dumpling:1.45,sashimi:.85,maki:.8},say:['Dumplings. Lots of dumplings.','Going all in on dumplings.']},
-  sweet:{n:'sweet tooth',w:{pudding:2.3,maki:.85},say:['Saving room for dessert.','Nobody\'s beating me on puddings.']},
-  open:{n:'opportunist',w:{},deny:1.6,say:['I\'ll just take whatever\'s best.','Keeping my options open.']}
+  sets:{n:'set builder',w:{sashimi:1.45,tempura:1.35,dumpling:1.1,maki:.7,nigiri:.8,wasabi:.8,pudding:.6},say:['Time to build some proper sets.','Sashimi trio or bust.']},
+  nigiri:{n:'nigiri fan',w:{nigiri:1.35,wasabi:1.45,sashimi:.75,tempura:.85,maki:.75,dumpling:.85,pudding:.6},say:['Wasabi on everything from now on.','I\'m sticking to nigiri.']},
+  maki:{n:'roll hunter',w:{maki:1.75,sashimi:.8,pudding:.6},say:['Those rolls are mine this round.','Watch me win the maki.']},
+  dumpling:{n:'dumpling hoarder',w:{dumpling:2,sashimi:.8,maki:.75,pudding:.6},say:['Dumplings. Lots of dumplings.','Going all in on dumplings.']},
+  sweet:{n:'sweet tooth',w:{pudding:1.8,maki:.85},say:['Saving room for dessert.','Nobody\'s beating me on puddings.']},
+  open:{n:'opportunist',w:{pudding:.85},deny:1.6,say:['I\'ll just take whatever\'s best.','Keeping my options open.']}
 };
 const cat=t=>T[t].ic?'maki':T[t].v?'nigiri':t;
 const pick1=a=>a[Math.random()*a.length|0];
