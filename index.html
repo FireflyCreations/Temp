@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Starcrest</title>
-<meta name="claude:search" content="Starcrest is a space-themed hex trading and building board game for 3 or 4 players, against computer opponents or pass-and-play on one phone. Roll dice to collect regolith, starwood, iridium, rations and biogel from planet sectors, trade at stations, and build hyperlanes, outposts and colonies until someone reaches 10 points. Neon starfield board in six shapes, a pirate raider, tech cards and computer rivals with different play styles. A settlers-style strategy game in space.">
+<meta name="claude:search" content="Starcrest is a space-themed hex trading and building board game for 3 or 4 players, against computer opponents or pass-and-play on one phone. Roll dice to collect regolith, starwood, iridium, rations and biogel from planet sectors, trade at stations, and build hyperlanes, outposts and colonies until someone reaches 10 points. Neon starfield board in six shapes with tap-to-confirm placement, a step-by-step guidance banner, a pirate raider, tech cards and computer rivals with different play styles. A settlers-style strategy game in space.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -22,7 +22,12 @@ h1{font:400 30px/1.05 'Lilita One',system-ui,sans-serif;margin:0;color:var(--san
 header nav{display:flex;gap:6px}
 .ghost{background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:800;font-size:14px;color:var(--mute)}
 .ghost:hover{color:var(--ink);border-color:var(--mute)}
-#players{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px;padding:4px 12px}
+#players{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px;padding:10px 12px 4px}
+.turn{position:absolute;top:-9px;right:6px;background:var(--c);color:#070a1c;font-size:13px;font-weight:900;border-radius:999px;padding:0 7px;line-height:18px}
+#bank{position:absolute;top:8px;left:10px;display:flex;gap:3px;align-items:center;background:#070a1ccc;border-radius:10px;padding:4px 6px;font-size:13px;font-weight:900}
+#bank span{display:grid;justify-items:center;line-height:1}
+#bank svg{width:18px;height:18px}
+#bank em{font-style:normal;color:var(--mute);margin-right:3px}
 .pl{background:var(--panel);border-radius:12px;padding:6px 8px;border:2px solid transparent;position:relative}
 .pl.on{border-color:var(--c);background:var(--card)}
 .pn{display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -42,10 +47,12 @@ header nav{display:flex;gap:6px}
 .die.red i{background:#c3332a}
 @media(prefers-reduced-motion:no-preference){.die.roll{animation:tumble .45s ease-out}@keyframes tumble{0%{transform:rotate(-200deg) scale(.6)}100%{transform:none}}}
 #panel{background:var(--panel);padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));display:grid;gap:8px;border-top:2px solid var(--line)}
-#status{display:flex;align-items:center;gap:8px;font-weight:800;min-height:28px}
-#status .dot{width:14px;height:14px}
-#status span{flex:1}
-#status button{background:var(--line);border:0;border-radius:999px;padding:6px 14px;min-height:36px;font-weight:800;font-size:14px}
+#status{display:flex;align-items:center;gap:10px;min-height:52px;background:var(--card);border-radius:14px;padding:8px 10px;border-left:6px solid var(--c)}
+#status div{flex:1}
+#status b{display:block;font-size:17px;line-height:1.2}
+#status small{display:block;font-size:13px;color:var(--mute);line-height:1.3}
+#status button{border:0;border-radius:12px;padding:6px 14px;min-height:44px;font-weight:900;font-size:15px;background:var(--line)}
+#status button.ok{background:var(--sand);color:#0a1030}
 #hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:6px;align-items:stretch}
 .rc{border-radius:10px;padding:4px 2px 3px;display:grid;justify-items:center;background:var(--rc);color:#1b1b16;box-shadow:inset 0 -3px 0 #0003;transition:opacity .2s}
 .rc svg{width:28px;height:28px}
@@ -67,7 +74,7 @@ header nav{display:flex;gap:6px}
 #a-main{grid-column:span 2;background:var(--coral)!important;border-color:var(--coral2)!important;color:#fff;font-size:17px!important}
 #a-main:disabled{background:var(--card)!important;border-color:var(--line)!important}
 #log{font-size:13px;color:var(--mute);height:38px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
-#log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#log div{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #log div:last-child{color:var(--ink)}
 @media(min-width:900px){
  #app{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto auto minmax(0,1fr)}
@@ -84,13 +91,14 @@ header nav{display:flex;gap:6px}
 .tile polygon{stroke:#070a1c;stroke-width:4}
 .tile.hot polygon{stroke:#8ff3ff;stroke-width:5}
 .tok{fill:#eef1ff;stroke:#0a0e24;stroke-width:2}
-.num{font:400 19px 'Lilita One',sans-serif;fill:#1f2a2e;text-anchor:middle}
+.num{font:400 23px 'Lilita One',sans-serif;fill:#1f2a2e;text-anchor:middle}
 .num.hi{fill:#e0245e}
 .pip{fill:#1f2a2e}.pip.hi{fill:#e0245e}
 .port circle{fill:#e9f0ff;stroke:#4ad8ff;stroke-width:3}
 .port line{stroke:#4ad8ff;stroke-width:3;stroke-dasharray:4 4;stroke-linecap:round;opacity:.8}
 .port text{font:900 11px Nunito,sans-serif;fill:#141a3a;text-anchor:middle}
-.tgt{fill:#fff;opacity:.85;stroke:#123;stroke-width:2}
+.tgt{fill:#fff;fill-opacity:.25;stroke:#fff;stroke-width:3}
+.ghost{opacity:.75}
 .hit{fill:transparent;stroke:transparent;cursor:pointer}
 .tgte{stroke:#fff;stroke-width:6;stroke-dasharray:6 5;opacity:.9;pointer-events:none;stroke-linecap:round}
 .tgth{fill:#fff;opacity:.12;stroke:#fff;stroke-width:3;cursor:pointer}
@@ -152,7 +160,7 @@ header nav{display:flex;gap:6px}
  <section id="players" aria-label="Players"></section>
  <div id="board-wrap">
   <svg id="board" viewBox="-305 -282 610 564" role="img" aria-label="Star cluster board"><defs id="bdefs"></defs><g id="sea"></g><g id="layer"></g></svg>
-  <div id="dice"></div>
+  <div id="dice"></div><div id="bank" aria-label="Bank supply"></div>
  </div>
  <section id="panel">
   <div id="status"></div>
@@ -409,6 +417,7 @@ function doPlenty(i,rs){rs.forEach(r=>{if(G.bank[r]>0)give(i,r,1)});log(`${nm(i)
 
 /* ---------- flow ---------- */
 function setupStep(){
+ pick=null;
  if(G.setupIdx>=G.setupOrder.length){G.cur=0;G.turn=1;log('Setup done. Let the trading begin!');startTurn();return}
  G.cur=G.setupOrder[G.setupIdx];G.mode='setupVillage';G.setupLast=null;render();
  if(isBot(G.cur))setTimeout(botSetup,0);else passCheck();
@@ -420,6 +429,7 @@ function setupVillage(i,v){
 }
 function setupRoad(i,e){placeRoad(i,e);G.mode=null;G.setupIdx++;setupStep()}
 function startTurn(){
+ pick=null;
  G.phase='roll';G.rolled=false;G.devPlayed=false;G.botOffered=false;G.mode=null;G.hl=0;
  if(checkWin())return;
  render();
@@ -638,9 +648,12 @@ function targets(){
  }
  return t;
 }
+let pick=null;
 async function onTarget(k,x){
  if(!myTurn()||$('sheet-bg').hidden===false)return;
  const i=G.cur,p=P(i);
+ if(k!=='h'&&!(pick&&pick.k===k&&pick.i===x)){pick={k,i:x};render();return}
+ pick=null;
  if(k==='v'){
   if(G.mode==='setupVillage'&&free(x)){setupVillage(i,x);render();return}
   if(G.mode==='village'&&canVillage(i,x)&&afford(p,'village')){pay(i,'village');placeVillage(i,x);log(`${nm(i)} built an outpost`,i);G.mode=null}
@@ -663,6 +676,7 @@ async function onTarget(k,x){
 $('board').addEventListener('click',ev=>{const t=ev.target.closest('[data-k]');if(t)onTarget(t.dataset.k,+t.dataset.i)});
 function buildMode(m){
  if(!myTurn()||G.phase!=='main')return;
+ pick=null;
  if(G.mode===m){G.mode=null;render();return}
  if(G.mode==='freeRoad')return;
  G.mode=m;render();
@@ -680,7 +694,7 @@ $('a-trade').onclick=()=>{if(myTurn()&&G.phase==='main'&&!G.mode)openTrade()};
 $('a-cards').onclick=()=>openCards();
 $('b-help').onclick=()=>sheet($('help-t').innerHTML,()=>{});
 $('b-new').onclick=()=>openNew();
-$('status').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(G.mode==='freeRoad'){G.freeRoads=0}G.mode=null;render()});
+$('status').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='s-ok'){if(pick)onTarget(pick.k,pick.i);return}pick=null;if(G.mode==='freeRoad'){G.freeRoads=0}G.mode=null;render()});
 
 /* ---------- sheets ---------- */
 function sheet(html,h,lock,cover){$('sheet').innerHTML=html;const bg=$('sheet-bg');bg.hidden=false;bg.dataset.lock=lock?'1':'';bg.classList.toggle('cover',!!cover);sheetH=h;const f=$('sheet').querySelector('button:not(:disabled)');if(f)f.focus({preventScroll:true})}
@@ -790,8 +804,8 @@ function renderBoard(){
  });
  H.forEach((h,i)=>{
   const t=T[i],hi=t.n===6||t.n===8;
-  s+=`<g class="tile${G.hl&&t.n===G.hl?' hot':''}"><polygon points="${hexPts(h.x,h.y,S*.97)}" fill="url(#g-${t.t})"/><use href="#a-${t.t}" x="${h.x-S}" y="${h.y-S}" width="${2*S}" height="${2*S}"/>${t.t!=='dunes'?`<circle cx="${h.x}" cy="${h.y+35}" r="12" fill="#070a1ccc"/><use href="#i-${t.t}" x="${h.x-9}" y="${h.y+26}" width="18" height="18"/>`:''}`;
-  if(t.n){const p=pips(t.n);s+=`<circle class="tok" cx="${h.x}" cy="${h.y}" r="18"/><text class="num${hi?' hi':''}" x="${h.x}" y="${h.y+5}">${t.n}</text>${[...Array(p)].map((_,k)=>`<circle class="pip${hi?' hi':''}" cx="${h.x+(k-(p-1)/2)*4.4}" cy="${h.y+11.5}" r="1.6"/>`).join('')}`}
+  s+=`<g class="tile${G.hl&&t.n===G.hl?' hot':''}"><polygon points="${hexPts(h.x,h.y,S*.97)}" fill="url(#g-${t.t})"/><use href="#a-${t.t}" x="${h.x-S}" y="${h.y-S}" width="${2*S}" height="${2*S}"/>${t.t!=='dunes'?`<circle cx="${h.x}" cy="${h.y+38}" r="11" fill="#070a1ccc"/><use href="#i-${t.t}" x="${h.x-8}" y="${h.y+30}" width="16" height="16"/>`:''}`;
+  if(t.n){const p=pips(t.n);s+=`<circle class="tok" cx="${h.x}" cy="${h.y}" r="21"/><text class="num${hi?' hi':''}" x="${h.x}" y="${h.y+6}">${t.n}</text>${[...Array(p)].map((_,k)=>`<circle class="pip${hi?' hi':''}" cx="${h.x+(k-(p-1)/2)*4.6}" cy="${h.y+14}" r="1.8"/>`).join('')}`}
   s+='</g>';
  });
  const r=H[G.robber];s+=`<use href="#squall" x="${r.x-30}" y="${r.y-58}" width="60" height="50"/>`;
@@ -803,7 +817,8 @@ function renderBoard(){
  G.verts.forEach((b,v)=>{if(b.o==null)return;const{x,y}=V[v],c=PCOL[P(b.o).col];
   s+=b.k===1?`<path d="M${x-11},${y+8} V${y+2} A11,11 0 0 1 ${x+11},${y+2} V${y+8}Z" fill="${c}" stroke="#05070f" stroke-width="2.2" stroke-linejoin="round"/><path d="M${x-5},${y-3} A6,6 0 0 1 ${x+1},${y-7}" stroke="#fff9" stroke-width="2" fill="none"/>`
    :`<path d="M${x-16},${y+11} V${y+4} A8,8 0 0 1 ${x-2},${y+1} V${y-14} H${x+5} V${y-1} A9,9 0 0 1 ${x+16},${y+4} V${y+11}Z" fill="${c}" stroke="#05070f" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${x+1.5}" cy="${y-16}" r="3" fill="#fff"/>`});
- tg.v.forEach(v=>{const{x,y}=V[v];s+=`<circle class="tgt" cx="${x}" cy="${y}" r="9"/><circle class="hit" data-k="v" data-i="${v}" cx="${x}" cy="${y}" r="22"/>`});
+ if(pick&&G.mode){const c=PCOL[P(G.cur).col];if(pick.k==='v'){const{x,y}=V[pick.i];s+=`<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#fff" stroke-width="3"/><circle class="ghost" cx="${x}" cy="${y}" r="11" fill="${c}"/>`}else{const a=V[E[pick.i].a],b=V[E[pick.i].b];s+=`<line class="ghost" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`}}
+ tg.v.forEach(v=>{const{x,y}=V[v];s+=`<circle class="tgt" cx="${x}" cy="${y}" r="13"/><circle class="hit" data-k="v" data-i="${v}" cx="${x}" cy="${y}" r="22"/>`});
  $('layer').innerHTML=s;
 }
 const FACES={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -812,12 +827,15 @@ function render(){
  const vw=viewer();
  renderBoard();
  $('players').style.setProperty('--n',G.n);
- $('players').innerHTML=G.players.map((p,i)=>`<div class="pl${i===G.cur?' on':''}" style="--c:${PCOL[p.col]}"><div class="pn"><i></i>${esc(p.name)}${p.bot?`<em>${sty(i).n}</em>`:''}</div><div class="pv">${i===vw?vpAll(i):vpPub(i)}<small>pts</small></div><div class="ps">${hsize(p)} cards · ${p.dev.length} tech · ${p.rl} lane</div><div class="pb">${G.longest===i?'<span>Lane +2</span>':''}${G.army===i?'<span>Fleet +2</span>':''}</div></div>`).join('');
+ $('players').innerHTML=G.players.map((p,i)=>`<div class="pl${i===G.cur?' on':''}" style="--c:${PCOL[p.col]}">${i===G.cur&&G.winner==null?`<div class="turn">${isBot(i)?'Playing':'Your turn'}</div>`:''}<div class="pn"><i></i>${esc(p.name)}${p.bot?`<em>${sty(i).n}</em>`:''}</div><div class="pv">${i===vw?vpAll(i):vpPub(i)}<small>pts</small></div><div class="ps">${hsize(p)} cards · ${p.dev.length} tech · ${p.rl} lane</div><div class="pb">${G.longest===i?'<span>Lane +2</span>':''}${G.army===i?'<span>Fleet +2</span>':''}</div></div>`).join('');
  const d=G.dice;
  $('dice').innerHTML=d?d.map((n,k)=>`<div class="die${k?' red':''}${G.diceAnim?' roll':''}" aria-label="Die ${n}">${[...Array(9)].map((_,j)=>`<i class="${FACES[n].includes(j)?'on':''}"></i>`).join('')}</div>`).join(''):'';
  G.diceAnim=false;
  const cp=P(G.cur),me=myTurn(),txt=statusText();
- $('status').innerHTML=`<i class="dot" style="--c:${PCOL[cp.col]}"></i><span>${esc(txt)}</span>${me&&['road','village','town'].includes(G.mode)?'<button>Cancel</button>':''}${me&&G.mode==='freeRoad'?'<button>Skip</button>':''}`;
+ $('status').style.setProperty('--c',PCOL[cp.col]);
+ if(pick&&!(me&&G.mode))pick=null;
+ $('status').innerHTML=`<div><b>${esc(txt[0])}</b><small>${esc(pick?'Tap Confirm, or tap another glowing spot.':txt[1])}</small></div>${me&&['road','village','town'].includes(G.mode)?'<button>Cancel</button>':''}${me&&G.mode==='freeRoad'?'<button>Skip</button>':''}${pick?'<button class="ok" id="s-ok">Confirm</button>':''}`;
+ $('bank').innerHTML='<em>Bank</em>'+R.map(r=>`<span title="${RN[r]}"><svg><use href="#i-${r}"/></svg>${G.bank[r]}</span>`).join('')+`<span title="Tech cards"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="#8ff3ff" stroke="#0a1030" stroke-width="1.5"/><path d="M9 12l2 2 4-5" stroke="#0a1030" stroke-width="2" fill="none"/></svg>${G.deck.length}</span>`;
  const vp=P(vw),tot=hsize(vp);
  $('hand').innerHTML=R.map(r=>`<div class="rc${vp.hand[r]?'':' zero'}${lastHand&&lastHand.who===vw&&vp.hand[r]>lastHand.h[r]?' up':''}" style="--rc:${RC[r]}" title="${RN[r]}"><svg><use href="#i-${r}"/></svg><b>${vp.hand[r]}</b><small>${RN[r]}</small></div>`).join('')+`<div class="tot${tot>7?' warn':''}"><b>${tot}</b>cards</div>`;
  lastHand={who:vw,h:{...vp.hand}};
@@ -838,22 +856,22 @@ function render(){
  try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}
 }
 function statusText(){
- const i=G.cur,n=nm(i);
- if(G.phase==='over')return n==='You'?'You win!':`${n} wins`;
- if(!myTurn())return G.phase==='discard'?'Waiting for discards…':`${n} is ${G.phase==='setup'?'choosing a spot':'taking their turn'}…`;
- const who=n==='You'?'':n+': ';
+ const i=G.cur,n=nm(i),p=P(i);
+ if(G.phase==='over')return [n==='You'?'You win!':`${n} wins`,'Start a new game for a fresh cluster.'];
+ if(!myTurn())return G.phase==='discard'?['Waiting for discards…','A 7 was rolled.']:[`${n} is ${G.phase==='setup'?'choosing a spot':'taking their turn'}…`,`${sty(i).n}${sty(i).d?': '+sty(i).d:''}.`];
+ const who=n==='You'?'':n+': ',buy=['road','village','town','charter'].filter(c=>afford(p,c)).map(c=>({road:'Lane',village:'Outpost',town:'Colony',charter:'Tech'})[c]);
  switch(G.mode){
-  case 'setupVillage':return who+`Place your ${G.setupIdx<G.n?'first':'second'} outpost on a glowing junction`;
-  case 'setupRoad':return who+'Add a lane touching it';
-  case 'road':return 'Tap a glowing edge to open a lane';
-  case 'freeRoad':return `Lane crew: open ${G.freeRoads} free lane${G.freeRoads>1?'s':''}`;
-  case 'village':return 'Tap a glowing junction to build an outpost';
-  case 'town':return 'Tap one of your outposts to found a colony';
-  case 'robber':return 'Move the raider: tap any sector';
+  case 'setupVillage':return [who+`Place your ${G.setupIdx<G.n?'first':'second'} outpost`,G.setupIdx<G.n?'Junctions touching 6s and 8s pay out most. Aim for a mix of resources.':'This one pays a card from every sector it touches, right away.'];
+  case 'setupRoad':return [who+'Add a lane touching it','Point it toward a station or a good open junction.'];
+  case 'road':return ['Open a lane','Tap a glowing edge, then Confirm.'];
+  case 'freeRoad':return [`Lane crew: ${G.freeRoads} free lane${G.freeRoads>1?'s':''}`,'Tap a glowing edge, then Confirm.'];
+  case 'village':return ['Build an outpost','Tap a glowing junction, then Confirm.'];
+  case 'town':return ['Found a colony','Tap one of your outposts, then Confirm.'];
+  case 'robber':return ['Move the raider','Tap a sector touching a rival. It stops producing until the raider leaves.'];
  }
- if(G.phase==='roll')return who+'Roll the dice, or launch an Escort first';
- if(G.phase==='discard')return 'Waiting for discards…';
- return who+'Build, trade, or end your turn';
+ if(G.phase==='roll')return [who+'Roll the dice',hsize(p)>7?'You hold more than 7 cards: a 7 would cost you half.':'Or launch an Escort first to chase off the raider.'];
+ if(G.phase==='discard')return ['Waiting for discards…','A 7 was rolled.'];
+ return [who+'Build, trade, or end your turn',buy.length?'You can afford: '+buy.join(', ')+'.':(hsize(p)>7?'More than 7 cards: spend or trade before the next 7.':'Trade 4:1 with the bank, or better at stations you have settled.')];
 }
 
 /* ---------- boot ---------- */
