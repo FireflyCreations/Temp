@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kaiten sushi draft</title>
-<meta name="claude:search" content="A sushi-themed card-drafting game for phones. You and up to four computer players each keep one dish from your hand, reveal together and pass the rest along, scoring sets of tempura, sashimi, dumplings, maki, nigiri with wasabi and puddings over three rounds. Illustrated cards on a red lacquer and wood conveyor-belt counter, similar in genre to pick-and-pass drafting card games.">
+<meta name="claude:search" content="A sushi-themed card-drafting game for phones. You and up to four computer players each keep one dish from your hand, reveal together and pass the rest along, scoring sets of tempura, sashimi, dumplings, maki, nigiri with wasabi and puddings over three rounds, then copy a turn-by-turn match log. Illustrated cards on a red lacquer and wood conveyor-belt counter, similar in genre to pick-and-pass drafting card games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -77,6 +77,7 @@ h2 span{font:700 14px Nunito,sans-serif;color:var(--mut)}
 .row p{margin:0;font-size:14px;color:var(--mut)}
 .win{background:var(--red);color:#fff8ec;border-radius:16px;padding:14px 16px;margin-bottom:6px}
 .win h3{margin:0}
+.log{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}.log summary{font-weight:900;cursor:pointer;min-height:44px;display:flex;align-items:center}.log p{font-size:14px;color:var(--mut);margin:0 0 8px}.log textarea{width:100%;margin-top:10px;font:13px/1.4 ui-monospace,Menlo,monospace;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)}
 .rules h4{margin:16px 0 4px;font-size:16px;font-weight:900}
 .rules p,.rules li{font-size:15px;margin:0 0 6px}
 .rules ul{padding-left:20px;margin:0}
@@ -173,7 +174,7 @@ const pudNow=p=>p.pud+(S.phase==='pick'||S.phase==='reveal'?(count(p.tray).puddi
 
 function newGame(){
   const deck=[];for(const k in MIX)for(let i=0;i<MIX[k];i++)deck.push(k);
-  S={n:cfg.n,both:cfg.both,round:1,deck:shuffle(deck),phase:'pick',sel:[],reveal:null,res:null,
+  S={n:cfg.n,both:cfg.both,round:1,log:[],deck:shuffle(deck),phase:'pick',sel:[],reveal:null,res:null,
      players:NAMES.slice(0,cfg.n).map((name,i)=>({name,bot:i>0,hue:HUE[i],hand:[],tray:[],pud:0,score:0,rounds:[],pudPts:0}))};
   deal();
 }
@@ -224,17 +225,28 @@ function puddingPts(a=P().map(p=>p.pud)){
    finish sets first, start sashimi only early, save wasabi for squid/salmon,
    take chopsticks only early, avoid maki wars, never finish last on pudding,
    and late in a round deny the next player a card that completes their set. */
+/* expected copies of types ts this player can still pick: for each future turn,
+   the chance that hand holds one (from deck frequency), discounted for rivals,
+   plus copies left in the current hand if it will come back around */
+function avail(p,ts,left){
+  const h=p.hand.length,rate=ts.reduce((a,t)=>a+MIX[t],0)/108;let e=0;
+  for(let j=1;j<=left;j++)e+=1-Math.pow(1-rate,h-j);
+  e*=.75;
+  if(left>=S.n){const x=p.hand.filter(t=>ts.includes(t)).length-1;if(x>0)e+=x}
+  return e;
+}
+const atLeast=(e,m)=>m===1?1-Math.exp(-e):1-Math.exp(-e)*(1+e);
 function val(p,t,left,i){
   const c=count(p.tray),k=c[t]||0,w=freeW(p);
   switch(t){
-    case'sashimi':return k%3===2?10:k%3===1?(left>=3?5.5:left>=1?3:0):(left>=5?3.4:left>=4?2.2:0);
-    case'tempura':return k%2?5:(left>=3?2.6:left>=1?1.6:0);
-    case'dumpling':return DUMP[Math.min(k+1,5)]-DUMP[Math.min(k,5)]+(k>=1&&k<4&&left>=2?1:0);
+    case'sashimi':{const need=2-k%3;return need?10*atLeast(avail(p,['sashimi'],left),need)/(need+1):10}
+    case'tempura':return k%2?5:2.5*atLeast(avail(p,['tempura'],left),1);
+    case'dumpling':{const g=DUMP[Math.min(k+1,5)]-DUMP[Math.min(k,5)];return g+(k<4?.5*atLeast(avail(p,['dumpling'],left),1)*(DUMP[Math.min(k+2,5)]-DUMP[Math.min(k+1,5)]-g):0)}
     case'squid':return w?9:3;
     case'salmon':return w?6:2;
     case'egg':return w?(left>=2?1.6:3):1;
-    case'wasabi':return w?.4:left>=4?4.2:left>=2?2.6:.3;
-    case'chop':return c.chop?.2:left>=6?2.6:left>=4?1.4:0;
+    case'wasabi':return w?.3:3.7*atLeast(avail(p,['squid','salmon'],left),1);
+    case'chop':return c.chop?.1:left>=4?2*Math.min(1,(left-3)/3):0;
     case'pudding':{
       const arr=P().map(pudNow);arr[i]=pudNow(p);
       if(S.round<3)return 2+(arr[i]===Math.min(...arr)?1.8:0);
@@ -259,14 +271,15 @@ function denial(p,t,left){
 }
 function botPick(p){
   const left=p.hand.length-1,me=P().indexOf(p);
-  const score=(q,i)=>val(q,q.hand[i],left,me)+.45*denial(p,q.hand[i],left)+Math.random()*.6;
-  const rank=(q,skip)=>q.hand.map((_,i)=>[i,i===skip?-99:score(q,i)]).sort((a,b)=>b[1]-a[1]);
-  const first=rank(p)[0][0];
+  const score=(q,i,l)=>val(q,q.hand[i],l,me)+.45*denial(p,q.hand[i],left)+Math.random()*.6;
+  const rank=(q,skip,l)=>q.hand.map((_,i)=>[i,i===skip?-99:score(q,i,l)]).sort((a,b)=>b[1]-a[1]);
+  const first=rank(p,-1,left)[0][0];
   if(hasChop(p)&&p.hand.length>=2){
     const q={tray:p.tray.map(x=>({...x})),hand:p.hand.slice(),pud:p.pud};/* copy: pudNow needs tray+pud */
     place(q,p.hand[first]);
-    const [i2,v2]=rank(q,first)[0];
-    if(v2>=4)return[first,i2];
+    const [i2,v2]=rank(q,first,left-1)[0];
+    /* chopsticks are only worth anything when used: use them for any decent 2nd card, and always near the end */
+    if(v2>=1.5||left<=2)return[first,i2];
   }
   return[first];
 }
@@ -275,6 +288,7 @@ function botPick(p){
 function serve(){
   if(!S.sel.length)return;
   const picks=P().map((p,i)=>i?botPick(p):S.sel.slice());
+  (S.log||=[]).push({r:S.round,h:P().map(p=>p.hand.slice()),k:picks.map((x,i)=>x.map(j=>P()[i].hand[j]))});
   S.reveal=P().map((p,i)=>applyPicks(p,picks[i]));
   S.sel=[];S.phase='reveal';render();
 }
@@ -384,7 +398,21 @@ function endSheet(){
   const sub=winners.includes(0)?'Dessert is on the house.':`You finished ${['first','second','third','fourth','fifth'][order.indexOf(0)]}.`;
   return `<div class="win"><h3>${title}</h3><p style="margin:4px 0 0">${sub}</p></div>
   ${order.map(i=>{const q=P()[i];return`<div class="row">${av(q)}<b>${esc(q.name)}</b><span class="pts">${q.score}<small>final</small></span><p>Rounds ${q.rounds.map(r=>r.total).join(' + ')} · ${q.pud} pudding${q.pud===1?'':'s'} ${q.pudPts>0?'+':''}${q.pudPts}</p></div>`}).join('')}
-  <div class="acts"><button class="go" data-a="again">Play again</button><button class="go alt" data-a="home">Change setup</button></div>`;
+  <div class="acts"><button class="go" data-a="again">Play again</button><button class="go alt" data-a="home">Change setup</button></div>
+  ${S.log&&S.log.length?`<details class="log"><summary>Match log</summary><p>Every hand you and the bots saw, and what each took. Copy it to get a match reviewed.</p><button class="go alt" data-a="copylog">Copy match log</button><textarea id="logtxt" readonly rows="8">${esc(logText())}</textarea></details>`:''}`;
+}
+/* plain-text record of the match: each turn's hands and picks, then scores */
+function logText(){
+  const nm=t=>T[t].n,L=[`Kaiten match log · ${S.n} players · pass both ways ${S.both?'on':'off'}`];
+  let r=0,turn=0;
+  for(const e of S.log){
+    if(e.r!==r){r=e.r;turn=0;L.push('',`Round ${r} (passing ${S.both&&r===2?'right':'left'})`)}
+    L.push(`Turn ${++turn}`);
+    P().forEach((p,i)=>L.push(`  ${p.name}: took ${e.k[i].map(nm).join(' + ')}${e.k[i].length>1?' (chopsticks)':''} from [${e.h[i].map(nm).join(', ')}]`));
+  }
+  L.push('','Scores');
+  P().forEach(p=>L.push(`  ${p.name}: ${p.rounds.map((x,j)=>`R${j+1} ${x.total} (maki ${x.maki}, tempura ${x.tempura}, sashimi ${x.sashimi}, dumplings ${x.dumpling}, nigiri ${x.nigiri})`).join('; ')}; ${p.pud} puddings ${p.pudPts>0?'+':''}${p.pudPts}; final ${p.score}`));
+  return L.join('\n');
 }
 function rulesSheet(){
   return `<h3>How to play</h3><div class="rules">
@@ -444,6 +472,12 @@ document.addEventListener('click',e=>{
     else S.sel=[i];
   }
   else if(a==='serve')return serve();
+  else if(a==='copylog'){
+    const ta=document.getElementById('logtxt');
+    const manual=()=>{ta.focus();ta.select();b.textContent='Select the text below and copy it'};
+    try{navigator.clipboard.writeText(ta.value).then(()=>{b.textContent='Copied!'},manual)}catch(_){manual()}
+    return;
+  }
   else if(a==='cont')return cont();
   else if(a==='next')return nextRound();
   else if(a==='n')cfg.n=i;
