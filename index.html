@@ -48,6 +48,7 @@ header nav{display:flex;gap:6px}
 @media(prefers-reduced-motion:no-preference){.die.roll{animation:tumble .45s ease-out}@keyframes tumble{0%{transform:rotate(-200deg) scale(.6)}100%{transform:none}}}
 #panel{background:var(--panel);padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));display:grid;gap:8px;border-top:2px solid var(--line)}
 #status{display:flex;align-items:center;gap:10px;min-height:52px;background:var(--card);border-radius:14px;padding:8px 10px;border-left:6px solid var(--c)}
+#status[hidden]{display:none}
 #status div{flex:1}
 #status b{display:block;font-size:17px;line-height:1.2}
 #status small{display:block;font-size:13px;color:var(--mute);line-height:1.3}
@@ -844,6 +845,7 @@ function render(){
  const cp=P(G.cur),me=myTurn(),txt=statusText();
  $('status').style.setProperty('--c',PCOL[cp.col]);
  if(pick&&!(me&&G.mode))pick=null;
+ $('status').hidden=!(me&&(G.mode||pick));
  $('status').innerHTML=`<div><b>${esc(txt[0])}</b><small>${esc(pick?'Tap Confirm, or tap another glowing spot.':txt[1])}</small></div>${me&&['road','village','town'].includes(G.mode)?'<button>Cancel</button>':''}${me&&G.mode==='freeRoad'?'<button>Skip</button>':''}${pick?'<button class="ok" id="s-ok">Confirm</button>':''}`;
  $('bank').innerHTML='<em>Bank</em>'+R.map(r=>`<span title="${RN[r]}"><svg><use href="#i-${r}"/></svg>${G.bank[r]}</span>`).join('')+`<span title="Tech cards"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="#8ff3ff" stroke="#0a1030" stroke-width="1.5"/><path d="M9 12l2 2 4-5" stroke="#0a1030" stroke-width="2" fill="none"/></svg>${G.deck.length}</span>`;
  const vp=P(vw),tot=hsize(vp);
