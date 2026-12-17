@@ -38,7 +38,7 @@ If someone just hid an Eruption, or peeked at the pile and then got out of drawi
 **Copy game log** (in the Menu, and at the end of every game) copies the full game record, including everyone's hidden cards, each bot's reasoning, and where Eruptions were hidden. Paste it to Claude to tune the bots. Long games copy in parts; paste them in order.
 
 ## Game length
-Choose **Short** on the start screen for a thinner draw pile (about 40% fewer cards, same number of danger cards).
+Choose **Short** on the start screen for a thinner draw pile (40% fewer ordinary cards, same number of danger cards).
 
 ## Pace
 Opponents' plays pop up in a spotlight so you can follow them (tap to skip). Choose Relaxed, Normal or Quick on the start screen or in the Menu.
@@ -69,5 +69,20 @@ Switch it on from the start screen (on its own or with Aftershock). Adds 20 card
 | Bean Dip (2) | Everyone puts a card from their hand on top of the pile; those cards are known to be safe |
 | Mega Duck (1) | End your turn without drawing, including every stacked extra turn |
 | Bean Crown (1) | Stash up to 6 cards in the crown. They're out of play, but anyone stealing or bribing from you must take from the stash first |
+
+## Second Sprout expansion (optional)
+Getting knocked out isn't always the end. When a bean is knocked out, their cards go to the **compost** instead of the played pile.
+
+| Card | Effect |
+|---|---|
+| Seedling (3, always in the pile) | Resolves as soon as it's drawn and ends your turn. The last bean knocked out sprouts back with 3 random compost cards and a Sniper Spud for revenge, and an Eruption goes back into the pile so there's still one fewer danger card than beans. If nobody is out, it's buried back at random |
+| Compost Dig (4) | Take 2 random cards from the compost |
+| Last Words (4) | Keep it. If you're knocked out holding it, pick a player: their next turn is a double |
+| Uproot (2) | Throw one Seedling out of the pile (if any), then shuffle it |
+
+The screen shows how many Seedlings could still revive someone. Bots treat a freshly revived bean as Bucket-less and go after them, dig the compost (mostly when hunting a Bucket), uproot Seedlings (especially when only two beans are left), and hold back their dodges and Nahs a little while revivals are still possible.
+
+## Mixing expansions
+Expansions add variety, not length. With any expansion on, the draw pile is trimmed to about 1.5x the base game's size (Short: about 0.9x), so the danger odds stay close to the base game and hoarding isn't free.
 
 Every card comes in up to three versions with different jokes. The starting player is random.
