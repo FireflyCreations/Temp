@@ -75,7 +75,7 @@ Getting knocked out isn't always the end. When a bean is knocked out, their card
 
 | Card | Effect |
 |---|---|
-| Seedling (3, always in the pile) | Resolves as soon as it's drawn and ends your turn. The last bean knocked out sprouts back with 3 random compost cards and a Sniper Spud for revenge, and an Eruption goes back into the pile so there's still one fewer danger card than beans. If nobody is out, it's buried back at random |
+| Seedling (3, always in the pile) | Resolves as soon as it's drawn and ends your turn. The last bean knocked out sprouts back with 3 random compost cards and a Sniper Spud for revenge, and an Eruption goes back into the bottom half of the pile (so the revived bean gets a breather) and there's still one fewer danger card than beans. If nobody is out, it's buried back at random |
 | Compost Dig (4) | Take 2 random cards from the compost |
 | Last Words (4) | Keep it. If you're knocked out holding it, pick a player: their next turn is a double |
 | Uproot (2) | Throw one Seedling out of the pile (if any), then shuffle it |

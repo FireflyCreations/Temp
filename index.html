@@ -406,7 +406,8 @@ const cnt=(p,t)=>p.hand.filter(c=>c.t===t).length;
 const agOf=p=>(BOTS.find(x=>x.name===p.name)||{}).ag??.2;
 const sorted=h=>h.slice().sort((a,b)=>ORD.indexOf(a.t)-ORD.indexOf(b.t));
 
-function say(m){G.log.push(m);if(G.log.length>30)G.log.shift();if(!/^\w+ plays /.test(m)||m.startsWith('You'))full(m);renderLog()}   // a bot's play is already in its reasoning line
+function say(m){G.log.push(m);if(G.log.length>30)G.log.shift();if(!quietFull)full(m);renderLog()}
+let quietFull=false;   // a bot's own play is already in its reasoning line
 // Full game record for training the bots. trace() lines hold hidden info and bot reasoning; they never show in the game.
 function full(m){if(!G.full)G.full=[];if(G.full.length<6000)G.full.push(`T${G.tn||0} ${m}`)}
 const trace=m=>full('  · '+m);
@@ -537,7 +538,7 @@ function bust(q,extra){
   q.lw=q.hand.some(c=>c.t==='lastwords');
   q.alive=false;(G.spr?G.compost:G.discard).push(...q.hand,...(q.stash||[]));G.discard.push(...q.dibs.map(d=>d.c),...(extra||[]));
   q.crown=null;q.stash=null;q.know=[];q.doused=0;q.revived=0;
-  if(G.outs)G.outs.push(G.players.indexOf(q));trace(`${nm(q)} is out. Compost now ${G.compost?G.compost.length:0} cards`);
+  if(G.outs)G.outs.push(G.players.indexOf(q));trace(`${nm(q)} ${q.human?'are':'is'} out. Compost now ${G.compost?G.compost.length:0} cards`);
   q.hand=[];q.stash=q.stash&&[];q.dibs=[];q.ot=0;
 }
 const seedLeft=()=>G.spr?3-G.discard.filter(c=>c.t==='seedling').length:0;
@@ -553,9 +554,9 @@ async function sprout(p,c){
   q.know=[];q.dibs=[];q.ot=0;q.revived=2;q.doused=0;
   // every knock-out used up a danger card; a revival puts one back so there's always one fewer than beans alive
   const ei=G.discard.findIndex(x=>x.t==='eruption');let er;if(ei>=0)er=G.discard.splice(ei,1)[0];else{G.nid=(G.nid||100000)+1;er={id:G.nid,t:'eruption',v:0}}
-  G.deck.splice(rnd(G.deck.length+1),0,er);G.hint=null;
+  G.deck.splice(rnd(Math.floor(G.deck.length/2)+1),0,er);G.hint=null;   // bottom half: give the revived bean a breather
   boomFx();
-  await tell(`${who(p)} drew a Seedling! ${q.human?'You sprout':q.name+' sprouts'} back into the game — with a Sniper Spud for revenge. An Eruption goes back into the pile at random.`,[c],2100);
+  await tell(`${who(p)} drew a Seedling! ${q.human?'You sprout':q.name+' sprouts'} back into the game — with a Sniper Spud for revenge. An Eruption goes back into the bottom half of the pile.`,[c],2100);
   trace(`${nm(q)} revived with: ${handStr(q)}`);
   if(q.human){G.fast=false;await ask({title:'You’re back!',text:`You sprouted back with ${q.hand.length} cards: ${q.hand.map(x=>T[x.t].n).join(', ')}. ${has(q,'bucket')?'You dug a Bucket out of the compost, but the others will assume you have none.':'No Bucket, so tread carefully: the others know you’re fragile.'}`,buttons:[{label:'Let’s go',value:1}]})}
   render();
@@ -655,7 +656,7 @@ async function act(p,cards,target,named){
   cards.forEach(c=>{p.hand.splice(p.hand.indexOf(c),1);G.discard.push(c)});
   const t=combo(cards);
   let msg=`${who(p)} play${p.human?'':'s'} ${label(cards)}${target?` on ${obj(target)}`:''}${named?`, asking for ${T[named].n}`:''}`;msg=dot(msg);
-  if(p.human){say(msg);render();await sleep(250)}else{preNah=false;await tell(msg,cards,1700,quickNah(p,t,target))}
+  if(p.human){say(msg);render();await sleep(250)}else{preNah=false;quietFull=true;try{await tell(msg,cards,1700,quickNah(p,t,target))}finally{quietFull=false}}
   const ok=await nahChain(p,t,target,cards);
   render();
   if(!ok)return null;
@@ -906,7 +907,7 @@ async function botTurn(b){
     };
     const sd=H('showdown');
     if(sd&&p>.9&&Math.random()<.92){play=sd;target=pickVictim(b)}                                 // I know it's deadly: serve it to someone else
-    else if(sd&&!knownTop&&p>=.25&&Math.random()<(p>=.45?.6:.15)+ag){play=sd;target=pickVictim(b)}   // gamble: odds are bad, make someone else take them
+    else if(sd&&!knownTop&&p>=.25&&Math.random()<(p>=.45?.6:G.hint&&p>=.3?.4:.15)+ag){play=sd;target=pickVictim(b)}   // gamble: odds are bad, make someone else take them
     else if(sd&&p>=.1&&others(b).some(q=>q.revived)&&Math.random()<.5){play=sd;target=others(b).find(q=>q.revived)}   // hit them before they rebuild
     else if(H('uproot')&&longHaul&&!(knownTop&&p<.05)&&Math.random()<(alive().length<=2?.9:.45+ag)){play=H('uproot')}   // stop the dead coming back
     else if(H('compost')&&G.compost.length&&Math.random()<(!bucket?.8:.25+ag)){play=H('compost')}   // the dead pool is a resource
@@ -924,7 +925,7 @@ async function botTurn(b){
       else if(p>=.1&&wp&&Math.random()<.7)play=wp;
       else if(p>=.12&&H('groupchat')&&Math.random()<(ENDS.some(t=>H(t))?.7:.35))play=H('groupchat');
       else if(H('overtime')&&(p>=.12||likelyBucket(pickVictim(b)||b)<.5)&&Math.random()<.45+ag){play=H('overtime');target=pickVictim(b)}   // only worth it when it can hurt
-      else if(H('dibs')&&bucket&&Math.random()<.25+ag){play=H('dibs');target=pickMark(b,false)}
+      else if(H('dibs')&&bucket&&Math.random()<.25+ag){const me=G.players.indexOf(b),pool=others(b).filter(q=>q.hand.length&&!q.dibs.some(d=>d.by===me));const m=pool.length?pool.sort((x,y)=>y.hand.length-x.hand.length)[0]:null;if(m){play=H('dibs');target=m}}
       else if(!bucket&&five&&Math.random()<.9)play=five;
       else if(!bucket&&st3&&Math.random()<.85){play=st3.play;target=st3.target;named='bucket'}
       else if(!bucket&&st2&&Math.random()<.7){play=st2.play;target=st2.target}
@@ -934,7 +935,9 @@ async function botTurn(b){
       else{
         const spare=b.hand.filter(c=>AVOID.includes(c.t)).length,bk=cnt(b,'bucket');
         const avoidP=bucket?Math.max(0,(p-(bk>1?.3:.18))*3+spare*.06):Math.max(0,(p-.06)*5);
-        if(Math.random()<Math.min(.95,avoidP*(longHaul&&alive().length>2?.8:1)))play=dodge();
+        const cheap=b.hand.some(c=>['duck','uturn','tuck','megaduck'].includes(c.t));
+        if(bucket&&cheap&&p>=.3&&Math.random()<.85)play=dodge();   // spend a cheap dodge before burning a Bucket
+        else if(Math.random()<Math.min(.95,avoidP*(longHaul&&alive().length>2&&p<.3?.8:1)))play=dodge();
       }
     }
     {const nx=nextAlive(b),cs=play?(Array.isArray(play)?play:[play]):null;
