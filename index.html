@@ -844,7 +844,8 @@ async function botTurn(b){
         if(b.plan&&!ENDS.includes(t))continue;                     // don't undo my own trap
         const c=H(t);if(c){if(t==='sniper')target=pickVictim(b);return c}
       }
-      return p>.9&&(doomed||!bucket)?(H('quake')||H('uproot')):null;
+      const odds=G.deck.filter(c=>T[c.t].k==='boom').length/Math.max(1,G.deck.length);   // public: danger left / pile
+      return p>.9&&odds<1&&(doomed||!bucket||odds<.6)?(H('quake')||H('uproot')):null;   // a shuffle beats burning a Bucket on a known Eruption
     };
     const sd=H('showdown');
     if(sd&&p>.9&&Math.random()<.92){play=sd;target=pickVictim(b)}                                 // I know it's deadly: serve it to someone else
@@ -862,7 +863,7 @@ async function botTurn(b){
       const wp=H('holdup');
       if(p>=.08&&H('spyglass')&&Math.random()<.85)play=H('spyglass');
       else if(p>=.1&&wp&&Math.random()<.7)play=wp;
-      else if(H('overtime')&&(p>=.12||likelyBucket(pickVictim(b)||b)<.5)&&Math.random()<.45+ag){play=H('overtime');target=pickVictim(b)}   // only worth it when it can hurt
+      else if(H('overtime')&&!(H('showdown')&&p>=.25)&&(p>=.12||likelyBucket(pickVictim(b)||b)<.5)&&Math.random()<.45+ag){play=H('overtime');target=pickVictim(b)}   // only worth it when it can hurt
       else if(H('dibs')&&bucket&&Math.random()<.25+ag){const me=G.players.indexOf(b),pool=others(b).filter(q=>q.hand.length&&!q.dibs.some(d=>d.by===me));const m=pool.length?pool.sort((x,y)=>y.hand.length-x.hand.length)[0]:null;if(m){play=H('dibs');target=m}}
       else if(!bucket&&five&&Math.random()<.9)play=five;
       else if(!bucket&&st3&&Math.random()<.85){play=st3.play;target=st3.target;named='bucket'}
