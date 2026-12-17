@@ -209,7 +209,7 @@ const EXP=['rumble','uturn','backdoor','warp','sniper','mystery'];
 const ORD=Object.keys(T);
 const PETS=['human','has','gassy','jitter','refried'];
 const VAL={bucket:10,nah:7,potato:6,sniper:6,duck:5,uturn:5,backdoor:5,spyglass:4,warp:4,bribe:3,quake:3,mystery:3};
-const BOTS=[{name:'Pinto',col:'#d9a77a',face:'smug'},{name:'Lima',col:'#b9d77e',face:'deadpan'},{name:'Navy',col:'#efe6d2',face:'wired'},{name:'Adzuki',col:'#a8323e',face:'cool'}];
+const BOTS=[{name:'Pinto',col:'#d9a77a',face:'smug',ag:.3},{name:'Lima',col:'#b9d77e',face:'deadpan',ag:.1},{name:'Navy',col:'#efe6d2',face:'wired',ag:.22},{name:'Adzuki',col:'#a8323e',face:'cool',ag:.16}];
 const K='#2a1d18';
 const DK='stroke="#2a1d18" stroke-linecap="round" stroke-linejoin="round" fill="none"';
 const LIDS=c=>`<circle cx="-1" cy="-4.6" r="2.8" fill="#fff"/><circle cx="6.2" cy="-4.6" r="2.8" fill="#fff"/><circle cx="-.6" cy="-3.6" r="1.3" fill="${K}"/><circle cx="6.6" cy="-3.6" r="1.3" fill="${K}"/><path d="M-3.9 -4.4 a2.9 2.9 0 0 1 5.8 0Z M3.3 -4.4 a2.9 2.9 0 0 1 5.8 0Z" fill="${c}"/><path d="M-4 -4.4 h6 M3.2 -4.4 h6" stroke="${K}" stroke-width="1.3" stroke-linecap="round"/>`;
@@ -340,6 +340,12 @@ const others=p=>G.players.filter(q=>q.alive&&q!==p);
 const has=(p,t)=>p.hand.find(c=>c.t===t);
 const booms=()=>G.deck.filter(c=>c.t==='eruption'||c.t==='rumble').length;
 const rumbleAt=()=>{const i=G.deck.findIndex(c=>c.up);return i<0?-1:G.deck.length-1-i};
+function botPos(p,n,shown){
+  const mine=G.turns>1,ag=((BOTS.find(x=>x.name===p.name)||{}).ag??.2)*(shown?1.6:1),r=Math.random();
+  if(!mine&&r<ag)return 0;
+  if(r<ag+.3)return Math.min(n,1+rnd(3));
+  return Math.max(mine?Math.min(n,2):0,rnd(n+1));
+}
 const posText=(d,n)=>d===0?'on top':d>=n-1&&n>1?'at the bottom':`${d+1}${['st','nd','rd'][d]||'th'} from the top`;
 const deadly=c=>c&&(c.t==='eruption'||(c.t==='rumble'&&c.up));
 function nextAlive(p){const L=G.players.length;let i=G.players.indexOf(p);do{i=(i+(G.dir||1)+L)%L}while(!G.players[i].alive);return G.players[i]}
@@ -452,7 +458,7 @@ async function draw(p,bottom){
     const n=G.deck.length;let pos;
     if(p.human){
       pos=await ask({title:'Put the Rumble back',text:`Everyone can see where it goes. Whoever draws it next is out.`,buttons:[{label:'On top',value:0},{label:'2nd from top',value:1},{label:'3rd from top',value:2},{label:'Middle',value:Math.floor(n/2)},{label:'Bottom',value:n}].filter(o=>o.value<=n)});
-    }else pos=Math.random()<.6?0:Math.min(n,1+rnd(3));
+    }else pos=botPos(p,n,true);
     G.deck.splice(G.deck.length-pos,0,c);G.players.forEach(q=>q.know=[]);
     await tell(`${who(p)} put${p.human?'':'s'} the Rumble ${posText(pos,n+1)}.`,[c],1300);
     return 'ok';
@@ -481,7 +487,7 @@ async function draw(p,bottom){
     pos=await ask({title:'Hide the Eruption',text:`Slip it back into the pile of ${n} cards. Nobody else sees where.`,buttons:opts});
     if(pos<0)pos=rnd(n+1);
   }else{
-    pos=Math.random()<.5?0:rnd(G.deck.length+1);
+    pos=botPos(p,G.deck.length,false);
   }
   G.deck.splice(G.deck.length-pos,0,c);
   G.players.forEach(q=>q.know=[]);
