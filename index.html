@@ -342,9 +342,14 @@ function adapt(i,res){
   if(p.tray.some(x=>x.t==='wasabi'&&!x.used))nudge('wasabi',.85);else if(p.tray.some(x=>x.w))nudge('wasabi',1.05);
   /* change plans mostly when this round went badly; pick a style nobody else is playing */
   const avg=res.reduce((a,x)=>a+x.total,0)/res.length,behind=P().filter(q=>q.score>p.score).length;
-  if(Math.random()<.05+(r.total<avg?.25:0)+.05*behind){
-    const used=P().map(q=>q.sty&&q.sty.k),free=Object.keys(STYLES).filter(x=>!used.includes(x));
-    const k=pick1(free.length?free:Object.keys(STYLES).filter(x=>x!==p.sty.k));p.sty=persona(k);return pick1(STYLES[k].say)}
+  /* a plan that just paid off is kept */
+  const paid={sets:r.sashimi+r.tempura>=10,nigiri:r.nigiri>=6,maki:r.maki>=6,dumpling:r.dumpling>=6}[p.sty.k];
+  if(!paid&&Math.random()<.05+(r.total<avg?.25:0)+.05*behind){
+    /* pick a style nobody else is playing and this bot hasn't already given up on */
+    const used=P().map(q=>q.sty&&q.sty.k),gone=p.was||[],all=Object.keys(STYLES).filter(x=>x!==p.sty.k);
+    const fresh=all.filter(x=>!used.includes(x)&&!gone.includes(x)),free=all.filter(x=>!used.includes(x));
+    const k=pick1(fresh.length?fresh:free.length?free:all);
+    p.was=[...gone,p.sty.k];p.sty=persona(k);return pick1(STYLES[k].say)}
   return null;
 }
 
