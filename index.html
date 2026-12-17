@@ -648,6 +648,8 @@ async function act(p,cards,target,named){
   const ok=await nahChain(p,t,target,cards);
   render();
   if(!ok)return null;
+  {const me=G.players.indexOf(p),v=t==='potato'?nextAlive(p):['sniper','overtime','showdown','dibs','bribe','pair','triple'].includes(t)?target:null;
+   if(v&&v!==p){v.grudge=me;(G.hits=G.hits||{})[G.players.indexOf(v)]=(G.hits[G.players.indexOf(v)]||0)+1}}   // remember who hit you
   if(['holdup','quake','uproot'].includes(t))G.hint=null;
   if(['duck','uturn','potato','sniper','megaduck','backdoor'].includes(t)&&G.peeked===p.name&&G.deck.length){G.hint={n:G.deck.length,by:p.name,lvl:.75,why:'dodge'};trace(`tell: ${p.name} peeked, then dodged`)}
   switch(t){
@@ -816,15 +818,18 @@ async function interject(drawer){
   }
 }
 /* ---------- bots ---------- */
+// How much a bot wants to hit q: likely no Bucket, a grudge (q hit me last), a big hand, plus some noise so nobody is safe
+function threat(b,q){return (1-likelyBucket(q))*1.6+(q.grudge===G.players.indexOf(b)?.7:0)+q.hand.length*.05+Math.random()*.6}
 function pickVictim(b){
   // Hot Spud / Sniper target: someone who probably has no Bucket, else the biggest hand
   const o=others(b);if(!o.length)return null;
-  return o.slice().sort((x,y)=>likelyBucket(x)-likelyBucket(y)||y.hand.length-x.hand.length)[0];
+  return o.slice().sort((x,y)=>threat(b,y)-threat(b,x))[0];
 }
 function pickMark(b,wantBucket){
   const all=others(b).filter(q=>q.hand.length),o=all.filter(q=>!(q.stash&&q.stash.length));
   const L=o.length?o:all;if(!L.length)return null;
-  return L.slice().sort((x,y)=>(wantBucket?likelyBucket(y)-likelyBucket(x):0)||y.hand.length-x.hand.length+Math.random()-.5)[0];
+  const me=G.players.indexOf(b),sc=q=>(wantBucket?likelyBucket(q):0)+(q.grudge===me?.5:0)+q.hand.length*.08+Math.random()*.5;
+  return L.slice().sort((x,y)=>sc(y)-sc(x))[0];
 }
 async function botTurn(b){
   await sleep(800);b.plan=false;
