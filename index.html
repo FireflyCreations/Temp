@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Starcrest</title>
-<meta name="claude:search" content="Starcrest is a space-themed hex trading and building board game for 3 or 4 players, against computer opponents or pass-and-play on one phone. Roll dice to collect regolith, starwood, iridium, rations and biogel from planet sectors, trade at stations, and build hyperlanes, outposts and colonies until someone reaches 10 points. Neon starfield board in six shapes with tap-to-confirm placement, a step-by-step guidance banner, a pirate raider, tech cards and computer rivals with different play styles. A settlers-style strategy game in space.">
+<meta name="claude:search" content="Starcrest is a space-themed hex trading and building board game for 3 or 4 players, against computer opponents or pass-and-play on one phone. Roll dice to collect regolith, starwood, iridium, rations and biogel from planet sectors, trade at stations, and build hyperlanes, outposts and colonies until someone reaches 10 points. Neon 90s laser-tag styled board with a pirate saucer, in six shapes with tap-to-confirm placement, a step-by-step guidance banner, a pirate raider, tech cards and computer rivals with different play styles. A settlers-style strategy game in space.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Russo+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--deep:#070a1c;--sea:#0e1433;--panel:#10173a;--card:#19224f;--line:#2c3872;--sand:#8ff3ff;--ink:#f2f4ff;--mute:#a8b2e0;--coral:#ff4f8b;--coral2:#d63a6a}
+:root{color-scheme:dark;--deep:#04000c;--sea:#0a0320;--panel:#0d0524;--card:#170a36;--line:#4a1f8a;--sand:#00f0ff;--ink:#ffffff;--mute:#c4b2ff;--coral:#ff1fd1;--coral2:#c400a0}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--deep);color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -18,7 +18,7 @@ button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 button:disabled{cursor:default}
 #app{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-width:1400px;margin:auto}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 4px max(12px,env(safe-area-inset-left,0px))}
-h1{font:400 24px/1.05 'Lilita One',system-ui,sans-serif;margin:0;color:var(--sand);letter-spacing:.5px;text-shadow:0 0 14px #4ad8ff88}
+h1{font:400 24px/1.05 'Audiowide',system-ui,sans-serif;margin:0;color:var(--sand);letter-spacing:.5px;text-shadow:0 0 6px #00f0ff,0 0 18px #ff1fd1;font-size:22px}
 header nav{display:flex;gap:6px}
 .ib{width:44px;height:44px;border-radius:50%;border:0;background:var(--panel);display:grid;place-items:center;padding:0;color:var(--mute)}.ib:hover{color:var(--ink)}.ib svg{width:22px;height:22px}
 #actions button svg{width:28px;height:28px}#actions button{position:relative}
@@ -32,16 +32,16 @@ header nav{display:flex;gap:6px}
 #bank svg{width:18px;height:18px}
 #bank em{font-style:normal;color:var(--mute);margin-right:3px}
 .pl{background:var(--panel);border-radius:12px;padding:6px 8px;border:2px solid transparent;position:relative}
-.pl.on{border-color:var(--c);background:var(--card)}
+.pl.on{border-color:var(--c);background:var(--card);box-shadow:0 0 14px var(--c)}
 .pn{display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pn{flex-wrap:wrap;row-gap:0}.pn em{font-style:normal;font-weight:800;font-size:13px;color:var(--mute);flex-basis:100%;margin-left:18px;line-height:1.1}
 .pn i,.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 2px #0006}
-.pv{font:400 26px/1 'Lilita One',sans-serif;margin-top:2px}
+.pv{font:400 26px/1 'Russo One',sans-serif;margin-top:2px}
 .pv small{font:800 13px Nunito,sans-serif;color:var(--mute);margin-left:3px}
 .ps{font-size:13px;font-weight:800;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap}.ps span{display:inline-flex;align-items:center;gap:2px}.ps svg{width:13px;height:13px}
 .pb{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
 .pb span{font-size:13px;font-weight:800;background:var(--sand);color:#0a1030;border-radius:6px;padding:0 5px}
-#board-wrap{position:relative;background:radial-gradient(ellipse at 22% 28%,#ff4f8b33 0,transparent 42%),radial-gradient(ellipse at 78% 72%,#1fb6d955 0,transparent 48%),radial-gradient(ellipse at 50% 50%,#141c48 0,#070a1c 75%);overflow:hidden}
+#board-wrap{position:relative;background:radial-gradient(ellipse at 15% 20%,#ff1fd144 0,transparent 40%),radial-gradient(ellipse at 85% 80%,#00f0ff44 0,transparent 45%),linear-gradient(#ff1fd114 1px,transparent 1px) 0 0/36px 36px,linear-gradient(90deg,#00f0ff14 1px,transparent 1px) 0 0/36px 36px,#04000c;overflow:hidden}
 #board{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #fit{position:absolute;left:10px;bottom:10px;min-width:44px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:#070a1ccc;font-weight:900;font-size:14px;padding:0 12px}
 #fit[hidden]{display:none}
@@ -65,16 +65,16 @@ header nav{display:flex;gap:6px}
 #hand .rc b{position:absolute;top:-6px;right:-6px;background:#070a1c;color:#fff;border:2px solid var(--rc);border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:15px;padding:0 4px}
 #hand .none{flex:1;display:grid;align-items:center;color:var(--mute);font-weight:800}
 #hand .tot{margin-left:auto}
-.rc{border-radius:10px;padding:4px 2px 3px;display:grid;justify-items:center;background:var(--rc);color:#1b1b16;box-shadow:inset 0 -3px 0 #0003;transition:opacity .2s}
+.rc{box-shadow:0 0 10px var(--rc),inset 0 -3px 0 #0003!important;border-radius:10px;padding:4px 2px 3px;display:grid;justify-items:center;background:var(--rc);color:#1b1b16;box-shadow:inset 0 -3px 0 #0003;transition:opacity .2s}
 .rc svg{width:28px;height:28px}
-.rc b{font:400 20px/1 'Lilita One',sans-serif}
+.rc b{font:400 20px/1 'Russo One',sans-serif}
 .rc small{font-size:13px;font-weight:800;opacity:.8}
 .rc.zero{opacity:.38}
 .rc.up{animation:pop .5s}
 @keyframes pop{40%{transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){.rc.up{animation:none}}
 .tot{display:grid;place-items:center;padding:0 6px;font-weight:900;font-size:13px;color:var(--mute);text-align:center}
-.tot b{font:400 20px/1 'Lilita One',sans-serif;color:var(--ink)}
+.tot b{font:400 20px/1 'Russo One',sans-serif;color:var(--ink)}
 .tot.warn b{color:var(--coral)}
 #actions{display:grid;grid-template-columns:1fr 1fr 1fr 2fr;gap:6px}
 #actions button{background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:52px;padding:4px 2px;font-weight:900;font-size:14px;display:grid;justify-items:center;align-content:center;gap:1px}
@@ -85,7 +85,7 @@ header nav{display:flex;gap:6px}
 .bopt:disabled{opacity:.55}
 .cost{display:flex;gap:2px}.cost svg{width:22px;height:22px}.cost .no{opacity:.3}
 .logl{font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
-#a-main{background:var(--coral)!important;border-color:var(--coral2)!important;color:#fff;font-size:17px!important}
+#a-main{box-shadow:0 0 16px #ff4f8b99;background:var(--coral)!important;border-color:var(--coral2)!important;color:#fff;font-size:17px!important}
 #a-main:disabled{background:var(--card)!important;border-color:var(--line)!important}
 #log{font-size:13px;color:var(--mute);height:38px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
 #log div{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -102,17 +102,17 @@ header nav{display:flex;gap:6px}
 }
 @media(max-height:700px) and (max-width:899px){#log{display:none}.pb{display:none}.pv{font-size:22px}}
 /* board svg */
-.shore{fill:#1a2350;stroke:#3b4a9a;stroke-width:1}
-.shallow{fill:#4ad8ff;opacity:.04}
-.tile polygon{stroke:#070a1c;stroke-width:4}
+.shore{fill:#0d0524;stroke:#ff1fd1;stroke-width:1.5;stroke-opacity:.5}
+.shallow{fill:#00f0ff;opacity:.05}
+.tile polygon{stroke:#04000c;stroke-width:4}
 .tile.hot polygon{stroke:#8ff3ff;stroke-width:5}
-.tok{fill:#eef1ff;stroke:#0a0e24;stroke-width:2}
-.num{font:400 23px 'Lilita One',sans-serif;fill:#1f2a2e;text-anchor:middle}
-.num.hi{fill:#e0245e}
-.pip{fill:#1f2a2e}.pip.hi{fill:#e0245e}
-.port circle{fill:#e9f0ff;stroke:#4ad8ff;stroke-width:3}
-.port line{stroke:#4ad8ff;stroke-width:3;stroke-dasharray:4 4;stroke-linecap:round;opacity:.8}
-.port text{font:900 11px Nunito,sans-serif;fill:#141a3a;text-anchor:middle}
+.tok{fill:#04000c;stroke:#00f0ff;stroke-width:2.5}
+.num{font:400 21px 'Russo One',sans-serif;fill:#fff;text-anchor:middle}
+.num.hi{fill:#ff1fd1}
+.pip{fill:#fff}.pip.hi{fill:#ff1fd1}
+.port circle{fill:#04000c;stroke:#39ff14;stroke-width:3}
+.port line{stroke:#39ff14;stroke-width:3;stroke-dasharray:4 4;stroke-linecap:round;opacity:.8}
+.port text{font:900 11px Nunito,sans-serif;fill:#bff6ff;text-anchor:middle}
 .tgt{fill:#fff;fill-opacity:.25;stroke:#fff;stroke-width:3}
 .ghost{opacity:.75}
 .hit{fill:transparent;stroke:transparent;cursor:pointer}
@@ -126,7 +126,7 @@ header nav{display:flex;gap:6px}
 #sheet-bg.cover{background:var(--deep);place-items:center}
 #sheet{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px;width:min(560px,100%);max-height:calc(100% - env(safe-area-inset-top,0px));overflow-y:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 @media(min-width:700px){#sheet-bg{place-items:center}}
-#sheet h2{font:400 26px/1.1 'Lilita One',sans-serif;margin:0 0 6px;color:var(--sand)}
+#sheet h2{font:400 26px/1.1 'Audiowide',sans-serif;margin:0 0 6px;color:var(--sand)}
 #sheet h3{margin:14px 0 6px;font-size:16px;font-weight:900}
 #sheet p{margin:4px 0 10px;color:var(--mute)}
 .pri{background:var(--coral);border:0;border-radius:12px;min-height:48px;padding:8px 18px;font-weight:900;font-size:17px;color:#fff;width:100%;margin-top:10px}
@@ -157,7 +157,7 @@ header nav{display:flex;gap:6px}
 .dc button{grid-row:1/3;grid-column:2}
 .x{float:right;background:transparent;border:0;font-size:26px;line-height:1;color:var(--mute);min-width:44px;min-height:44px;margin:-10px -8px 0 0}
 .rank{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-weight:800}
-.rank b{margin-left:auto;font:400 22px 'Lilita One',sans-serif}
+.rank b{margin-left:auto;font:400 22px 'Russo One',sans-serif}
 .help table{width:100%;border-collapse:collapse;font-size:15px}
 .help td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 .help td:first-child{font-weight:900;white-space:nowrap}
@@ -258,10 +258,11 @@ header nav{display:flex;gap:6px}
 {
 const R=['clay','timber','stone','wheat','wool'];
 const RN={clay:'Regolith',timber:'Starwood',stone:'Iridium',wheat:'Rations',wool:'Biogel'};
-const RC={clay:'#d98a5c',timber:'#5fd39a',stone:'#b9b2ff',wheat:'#f2c552',wool:'#ff8ac4'};
+const RC={clay:'#ff6a1f',timber:'#39ff14',stone:'#a36bff',wheat:'#ffe600',wool:'#ff1fd1'};
+const RIM={clay:'#ffd0b0',timber:'#d4ffc8',stone:'#e6d4ff',wheat:'#fffbc0',wool:'#ffc8f2',dunes:'#00f0ff'};
 const COST={road:{clay:1,timber:1},village:{clay:1,timber:1,wheat:1,wool:1},town:{stone:3,wheat:2},charter:{stone:1,wheat:1,wool:1}};
-const PCOL=['#ff4d6d','#3fa9ff','#ffd23f','#b6ff5c'];
-const PNAME=['Red','Blue','Gold','Lime'];
+const PCOL=['#ff2d55','#00e5ff','#ffe600','#ffffff'];
+const PNAME=['Red','Cyan','Gold','White'];
 const DEVN={knight:'Escort',road:'Lane crew',mono:'Embargo',plenty:'Salvage',vp:'Relic'};
 const DEVD={knight:'Move the raider and take a card from a neighbour. Counts toward Biggest fleet.',road:'Open 2 lanes for free.',mono:'Name a resource. Every opponent hands you all of theirs.',plenty:'Take any 2 resources from the bank.',vp:'1 hidden victory point. Counts automatically.'};
 const S=60,SQ=Math.sqrt(3),KEY='starcrest-save-v1';
@@ -286,9 +287,14 @@ function setVB(){
  $('fit').hidden=VB.w>=VB0.w-1;
 }
 const emid=e=>({x:(V[E[e].a].x+V[E[e].b].x)/2,y:(V[E[e].a].y+V[E[e].b].y)/2});
-function buildGeo(shape){
+function genRows(rnd){
+ for(;;){const n=5+Math.floor(rnd()*3);let l=2+Math.floor(rnd()*3);const rows=[l];
+  for(let k=1;k<n;k++){const o=[l-1,l+1].filter(x=>x>=2&&x<=6);l=o[Math.floor(rnd()*o.length)];rows.push(l)}
+  const t=rows.reduce((a,b)=>a+b,0);if(t>=17&&t<=30)return rows}
+}
+function buildGeo(shape,rw){
  H.length=V.length=E.length=HN.length=COAST.length=0;
- const rows=(SHAPES[shape]||SHAPES.classic).rows,mid=(rows.length-1)/2,vk={},ek={};
+ const rows=rw||(SHAPES[shape]||SHAPES.classic).rows,mid=(rows.length-1)/2,vk={},ek={};
  const addV=(x,y)=>{const k=Math.round(x)+','+Math.round(y);if(vk[k]==null){vk[k]=V.length;V.push({x,y,h:[],n:[],e:[]})}return vk[k]};
  rows.forEach((len,ri)=>{for(let q=0;q<len;q++){
   const x=S*SQ*(q-(len-1)/2),y=S*1.5*(ri-mid),h={x,y,v:[],e:[]},hi=H.length;H.push(h);HN.push([]);
@@ -321,12 +327,12 @@ function buildGeo(shape){
   stone:rock(-28,-28,1.6,'#8a7fd6')+rock(4,-38,1.2,'#a79cf0')+rock(28,-22,1.4,'#7a70c4')+rock(-34,22,1.1,'#9b90e6')+rock(32,26,1.3,'#8a7fd6')+`<path d="M-50 0 Q0 -14 50 0" stroke="#b9b2ff55" stroke-width="2" fill="none"/>`,
   wheat:`<ellipse cx="0" cy="-30" rx="32" ry="7" fill="none" stroke="#f2c552" stroke-width="3" opacity=".8"/>`+planet(0,-30,16,'#c99a2e','#7a5a12',`<path d="M-15 -34h30M-15 -26h30" stroke="#f7dd8a" stroke-width="2"/>`)+`<path d="M-32 -30 A32 7 0 0 0 32 -30" stroke="#f2c552" stroke-width="3" fill="none"/><path d="M-40 30 a8 8 0 0 1 16 0z M24 30 a8 8 0 0 1 16 0z" fill="#9fe7ff88" stroke="#f2c552" stroke-width="1.5"/>`,
   wool:planet(-2,-30,19,'#2b8fd6','#155a92',`<path d="M-14 -36 q6 -6 12 0 t10 2 M-12 -24 q8 4 16 -2" stroke="#ff8ac4" stroke-width="3" fill="none" stroke-linecap="round"/>`)+`<circle cx="-34" cy="26" r="5" fill="#ff8ac4aa"/><circle cx="-27" cy="31" r="3" fill="#ff8ac4aa"/><circle cx="32" cy="22" r="4" fill="#ff8ac4aa"/>`,
-  dunes:`<circle cx="0" cy="0" r="46" fill="url(#bh)"/><ellipse cx="0" cy="0" rx="44" ry="11" fill="none" stroke="#ff9a4d" stroke-width="3" opacity=".8" transform="rotate(-18)"/><circle cx="0" cy="0" r="20" fill="#000"/><path d="M-44 -1 A44 11 0 0 1 44 1" stroke="#ffd27a" stroke-width="2" fill="none" transform="rotate(-18)"/>`
+  dunes:`<circle cx="0" cy="0" r="46" fill="url(#bh)"/><ellipse cx="0" cy="0" rx="44" ry="11" fill="none" stroke="#ff1fd1" stroke-width="3" opacity=".9" transform="rotate(-18)"/><circle cx="0" cy="0" r="20" fill="#000"/><path d="M-44 -1 A44 11 0 0 1 44 1" stroke="#00f0ff" stroke-width="2" fill="none" transform="rotate(-18)"/>`
  };
- const grad={clay:['#c4553a','#7a2a1a'],timber:['#2a9a56','#0f5530'],stone:['#6b5ad6','#33287e'],wheat:['#d9a326','#7e5a08'],wool:['#d0488e','#6e1a48'],dunes:['#0c0a16','#000']};
+ const grad={clay:['#ff6a1f','#9e2a00'],timber:['#39ff14','#0e7a00'],stone:['#a36bff','#3d0fa0'],wheat:['#ffe600','#a37a00'],wool:['#ff1fd1','#8a0070'],dunes:['#0a0020','#000']};
  $('bdefs').innerHTML=Object.entries(grad).map(([k,[a,b]])=>`<linearGradient id="g-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('')
   +Object.entries(art).map(([k,v])=>`<symbol id="a-${k}" viewBox="-60 -60 120 120">${v}</symbol>`).join('')
-  +`<radialGradient id="bh"><stop offset=".4" stop-color="#ff7a3d55"/><stop offset="1" stop-color="#ff7a3d00"/></radialGradient><symbol id="squall" viewBox="0 0 60 50"><ellipse cx="30" cy="47" rx="16" ry="2.5" fill="#0006"/><path d="M4 30 L14 24 L26 22 L50 14 L56 22 L50 30 L26 32 L14 32Z" fill="#3a3f52" stroke="#ff4d6d" stroke-width="2" stroke-linejoin="round"/><path d="M26 22 L34 8 L42 17Z" fill="#2a2e3e" stroke="#ff4d6d" stroke-width="2" stroke-linejoin="round"/><path d="M26 32 L34 42 L42 30Z" fill="#2a2e3e" stroke="#ff4d6d" stroke-width="2" stroke-linejoin="round"/><path d="M4 30 L-2 27 L-2 33Z" fill="#ff8a3d"/><circle cx="46" cy="21" r="3" fill="#ff4d6d"/><path d="M14 27 h10" stroke="#ff4d6d" stroke-width="2"/></symbol>`;
+  +`<radialGradient id="bh"><stop offset=".4" stop-color="#ff7a3d55"/><stop offset="1" stop-color="#ff7a3d00"/></radialGradient><symbol id="squall" viewBox="0 0 80 80"><path d="M28 40 L52 40 L66 78 L14 78Z" fill="#39ff14" opacity=".28"/><path d="M28 40 L14 78 M52 40 L66 78" stroke="#39ff14" stroke-width="2" opacity=".8"/><ellipse cx="40" cy="36" rx="36" ry="12" fill="#39ff14" opacity=".18"/><path d="M26 28 A14 14 0 0 1 54 28Z" fill="#00f0ff" stroke="#fff" stroke-width="2.5"/><path d="M31 24 A8 8 0 0 1 40 18" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="40" cy="33" rx="32" ry="9" fill="#ff1fd1" stroke="#fff" stroke-width="2.8"/><ellipse cx="40" cy="31" rx="20" ry="4" fill="#ff8af0"/>${[14,27,40,53,66].map(x=>`<circle cx="${x}" cy="35" r="2.8" fill="#ffe600" stroke="#04000c"/>`).join('')}<path d="M36 12 L40 4 L44 12" stroke="#fff" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="40" cy="4" r="2.5" fill="#ff2d55"/></symbol>`;
  $('icons').innerHTML=`<symbol id="u-log" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
 <symbol id="u-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.8.4-1 .9-1 1.8" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="12" cy="17" r="1.3" fill="currentColor"/></symbol>
 <symbol id="u-new" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
@@ -361,17 +367,18 @@ const hsize=p=>R.reduce((a,r)=>a+p.hand[r],0);
 const D=()=>G.opts.fast?110:650;
 const humans=()=>G.players.filter(p=>!p.bot).length;
 const viewer=()=>!isBot(G.cur)?G.cur:G.lastHuman;
-function log(m,i){G.log.push({m,i:i??-1});if(G.log.length>80)G.log.shift()}
+function log(m,i){G.log.push({m,i:i??-1});if(G.log.length>1500)G.log.shift()}
 function give(i,r,k){P(i).hand[r]+=k;G.bank[r]-=k}
 function xfer(a,b,r,k){P(a).hand[r]-=k;P(b).hand[r]+=k}
 function pay(i,c){for(const[r,k]of Object.entries(COST[c]))give(i,r,-k)}
 const afford=(p,c)=>Object.entries(COST[c]).every(([r,k])=>p.hand[r]>=k);
 const missing=(hand,g)=>g?Object.entries(COST[g]).reduce((a,[r,k])=>a+Math.max(0,k-hand[r]),0):0;
 function newGame(o){
- const shape=o.map==='starter'?'classic':(SHAPES[o.shape]?o.shape:shuffle(Object.keys(SHAPES))[0]);buildGeo(shape);
+ const shape=o.map==='starter'?'classic':(SHAPES[o.shape]?o.shape:'gen'),rows=shape==='gen'?genRows(Math.random):SHAPES[shape].rows;buildGeo(shape,rows);
  const rnd=o.map==='starter'?mulberry(20261217):Math.random,N=H.length,holes=N>=28?2:1;
  const cyc=['timber','wheat','wool','clay','stone'];
  const terr=o.map==='starter'?shuffle(['clay','clay','clay','timber','timber','timber','timber','stone','stone','stone','wheat','wheat','wheat','wheat','wool','wool','wool','wool','dunes'],rnd):shuffle([...Array(holes).fill('dunes'),...[...Array(N-holes)].map((_,k)=>cyc[k%18%5])],rnd);
+ if(o.map!=='starter')for(let k=0;k<2;k++){const x=Math.floor(rnd()*N);if(terr[x]!=='dunes')terr[x]=R[Math.floor(rnd()*5)]}
  let tiles;
  for(let t=0;t<2000;t++){
   const M=N-holes,nums=[...Array(Math.ceil(M/18))].flatMap(()=>shuffle([2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12],rnd)).slice(0,M);let k=0;
@@ -388,11 +395,11 @@ function newGame(o){
  const players=[...Array(o.n)].map((_,i)=>({name:o.humans[i]?(nh>1?PNAME[i]:'You'):PNAME[i],col:i,bot:!o.humans[i],style:(STY[(o.styles||[])[i]]?o.styles[i]:st[i%st.length]),hand:Object.fromEntries(R.map(r=>[r,0])),dev:[],knights:0,pieces:{road:15,village:5,town:4},rl:0}));
  const order=[...Array(o.n).keys()];
  G={v:1,id:Math.random().toString(36).slice(2),opts:o,n:o.n,tiles,ports,robber:tiles.findIndex(t=>t.t==='dunes'),players,
-  verts:V.map(()=>({o:null,k:0})),edges:E.map(()=>null),bank:Object.fromEntries(R.map(r=>[r,N>22?24:19])),shape,deck,
+  verts:V.map(()=>({o:null,k:0})),edges:E.map(()=>null),bank:Object.fromEntries(R.map(r=>[r,N>22?24:19])),shape,rows,deck,
   cur:0,phase:'setup',setupOrder:[...order,...order.slice().reverse()],setupIdx:0,setupLast:null,dice:null,rolled:false,devPlayed:false,
   turn:1,longest:null,army:null,log:[],mode:null,freeRoads:0,winner:null,lastHuman:Math.max(0,players.findIndex(p=>!p.bot)),botOffered:false,hl:0};
  lastHand=null;closeSheet();
- log(`New ${o.map==='starter'?'starter':SHAPES[shape].n.toLowerCase()} cluster, ${N} sectors. Place your outposts.`);
+ log(`New ${o.map==='starter'?'starter':(SHAPES[shape]?SHAPES[shape].n.toLowerCase():'uncharted')} cluster, ${N} sectors. Place your outposts.`);
  setupStep();
 }
 
@@ -588,7 +595,7 @@ async function botRobber(i){
  let bh=null,best=-1e9;
  H.forEach((h,hi)=>{
   if(hi===G.robber)return;const t=G.tiles[hi];let s=t.t==='dunes'?-5:0;
-  h.v.forEach(v=>{const b=G.verts[v];if(b.o==null)return;if(b.o===i)s-=8*b.k;else s+=pips(t.n)*b.k*(1+vpPub(b.o)/(sty(i).knights?2:4))+(hsize(P(b.o))?1:0)});
+  h.v.forEach(v=>{const b=G.verts[v];if(b.o==null)return;if(b.o===i)s-=8*b.k;else s+=pips(t.n)*b.k*(1+vpPub(b.o)**2/(sty(i).knights?8:16))+(hsize(P(b.o))?1:0)});
   s+=Math.random();if(s>best){best=s;bh=hi}
  });
  moveRobber(i,bh);render();await sleep(D());
@@ -644,7 +651,12 @@ async function botAct(i){
      G.botOffered=(G.botOffered|0)+1;const g=spare[0],gid=G.id;
      const others=[...Array(G.n).keys()].map(k=>(i+1+k)%G.n).filter(j=>j!==i&&P(j).hand[want]>0);
      for(const j of others){
+      const key=j+':'+i+g+want;G.nope=G.nope||{};
+      G.askT=G.askT||{};
+      if(!isBot(j)&&(G.nope[key]>G.turn-2*G.n||G.askT[i]>G.turn-2*G.n))continue;
+      if(!isBot(j))G.askT[i]=G.turn;
       const ok=isBot(j)?botAccept(j,{[g]:1},{[want]:1},i):await askHuman(j,i,g,want);
+      if(!ok&&!isBot(j))G.nope[key]=G.turn;
       if(G.id!==gid)return false;
       if(ok){xfer(i,j,g,1);xfer(j,i,want,1);log(`${nm(i)} traded 1 ${RN[g]} with ${nm(j)} for 1 ${RN[want]}`,i);return true}
      }
@@ -861,15 +873,22 @@ function showWin(){
  const order=[...Array(G.n).keys()].sort((a,b)=>vpAll(b)-vpAll(a));
  sheet(`<h2>${G.winner===G.lastHuman&&!isBot(G.winner)?(nm(G.winner)==='You'?'You win!':esc(nm(G.winner))+' wins!'):esc(nm(G.winner))+' wins'}</h2><p>Final scores, relics revealed.</p>
 ${order.map(j=>`<div class="rank"><i class="dot" style="--c:${PCOL[P(j).col]}"></i>${esc(nm(j))}<small style="color:var(--mute)">${P(j).dev.filter(d=>d.t==='vp').length} relics${G.longest===j?' · longest lane':''}${G.army===j?' · biggest fleet':''}</small><b>${vpAll(j)}</b></div>`).join('')}
-<button class="pri" data-a="again">Play again</button><button class="sec" style="width:100%;margin-top:8px" data-a="setup">Change players or map</button>`,
- a=>{if(a==='again')newGame(G.opts);if(a==='setup')openNew()},true);
+<button class="pri" data-a="again">Play again</button><button class="sec" style="width:100%;margin-top:8px" data-a="copy">Copy game log</button><button class="sec" style="width:100%;margin-top:8px" data-a="setup">Change players or map</button>`,
+ a=>{if(a==='again')newGame(G.opts);if(a==='setup')openNew();if(a==='copy')copyLog()},true);
+}
+function copyLog(){
+ const t=['Starcrest game log',`${new Date().toLocaleString()} · ${SHAPES[G.shape]?SHAPES[G.shape].n:'Uncharted'} cluster, ${H.length} sectors`,'',
+  'Final scores:',...[...Array(G.n).keys()].sort((a,b)=>vpAll(b)-vpAll(a)).map(j=>`  ${nm(j)}${isBot(j)?' ('+sty(j).n+')':''}: ${vpAll(j)} points`),'',
+  'Log:',...G.log.map(l=>'  '+l.m)].join('\n');
+ const fallback=()=>{sheet(`${X}<h2>Game log</h2><p>Select all, then copy.</p><textarea id="logtxt" readonly style="width:100%;height:50vh;font:14px/1.4 monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px">${esc(t)}</textarea><button class="sec" style="width:100%;margin-top:8px" data-a="back">Back to results</button>`,a=>{if(a==='back')showWin()});const ta=$('logtxt');ta.focus();ta.select()};
+ try{navigator.clipboard.writeText(t).then(()=>toast('Game log copied'),fallback)}catch(e){fallback()}
 }
 function openNew(){
  const o=JSON.parse(JSON.stringify(G?G.opts:{n:4,humans:[true,false,false,false],map:'random',shape:'random',fast:false}));
  const draw=()=>sheet(`${X}<h2>New game</h2>
 <h3>Players</h3><div class="row">${[3,4].map(n=>`<button class="sec${o.n===n?' sel':''}" data-a="n" data-r="${n}">${n} players</button>`).join('')}</div>
 <h3>Seats</h3><p>Tap a seat to cycle: a person (pass-and-play) or a computer with a play style.</p><div class="col">${[...Array(o.n).keys()].map(i=>`<button class="pbtn" data-a="seat" data-r="${i}" style="--c:${PCOL[i]}"><i></i>${PNAME[i]}: ${o.humans[i]?'Person':'Computer, '+(STY[(o.styles||[])[i]]?STY[o.styles[i]].n+' ('+STY[o.styles[i]].d+')':'surprise style')}</button>`).join('')}</div>
-<h3>Board</h3><div class="row">${['random',...Object.keys(SHAPES)].map(k=>`<button class="sec${o.map!=='starter'&&(o.shape||'random')===k?' sel':''}" data-a="shape" data-r="${k}">${k==='random'?'Surprise me':SHAPES[k].n+' · '+SHAPES[k].rows.reduce((a,b)=>a+b)}</button>`).join('')}<button class="sec${o.map==='starter'?' sel':''}" data-a="map" data-r="starter">Starter (classic, same each time)</button></div>
+<h3>Board</h3><div class="row">${['random',...Object.keys(SHAPES)].map(k=>`<button class="sec${o.map!=='starter'&&(o.shape||'random')===k?' sel':''}" data-a="shape" data-r="${k}">${k==='random'?'Uncharted (random size and shape)':SHAPES[k].n+' · '+SHAPES[k].rows.reduce((a,b)=>a+b)}</button>`).join('')}<button class="sec${o.map==='starter'?' sel':''}" data-a="map" data-r="starter">Starter (classic, same each time)</button></div>
 <h3>Computer speed</h3><div class="row"><button class="sec${!o.fast?' sel':''}" data-a="fast" data-r="0">Relaxed</button><button class="sec${o.fast?' sel':''}" data-a="fast" data-r="1">Quick</button></div>
 <button class="pri" data-a="go">Start game</button>`,
  (a,r)=>{if(a==='n')o.n=+r;if(a==='seat'){const q=['human','random','builder','tycoon','raider','trader'],k=+r;o.styles=o.styles||[];const c=o.humans[k]?'human':(STY[o.styles[k]]?o.styles[k]:'random'),nx=q[(q.indexOf(c)+1)%q.length];o.humans[k]=nx==='human';o.styles[k]=nx==='human'?'random':nx}if(a==='map')o.map=r;if(a==='shape'){o.shape=r;o.map='random'}if(a==='fast')o.fast=r==='1';if(a==='go'){newGame(o);return}draw()});
@@ -887,11 +906,11 @@ function renderBoard(){
  });
  H.forEach((h,i)=>{
   const t=T[i],hi=t.n===6||t.n===8;
-  s+=`<g class="tile${G.hl&&t.n===G.hl?' hot':''}"><polygon points="${hexPts(h.x,h.y,S*.97)}" fill="url(#g-${t.t})"/><use href="#a-${t.t}" x="${h.x-S}" y="${h.y-S}" width="${2*S}" height="${2*S}"/>${t.t!=='dunes'?`<circle cx="${h.x}" cy="${h.y+38}" r="11" fill="#070a1ccc"/><use href="#i-${t.t}" x="${h.x-8}" y="${h.y+30}" width="16" height="16"/>`:''}`;
+  s+=`<g class="tile${G.hl&&t.n===G.hl?' hot':''}"><polygon points="${hexPts(h.x,h.y,S*.97)}" fill="url(#g-${t.t})"/><polygon points="${hexPts(h.x,h.y,S*.88)}" fill="none" stroke="${RIM[t.t]}" stroke-width="3" opacity=".95"/><use href="#a-${t.t}" x="${h.x-S}" y="${h.y-S}" width="${2*S}" height="${2*S}"/>${t.t!=='dunes'?`<circle cx="${h.x}" cy="${h.y+38}" r="11" fill="#070a1ccc"/><use href="#i-${t.t}" x="${h.x-8}" y="${h.y+30}" width="16" height="16"/>`:''}`;
   if(t.n){const p=pips(t.n);s+=`<circle class="tok" cx="${h.x}" cy="${h.y}" r="21"/><text class="num${hi?' hi':''}" x="${h.x}" y="${h.y+6}">${t.n}</text>${[...Array(p)].map((_,k)=>`<circle class="pip${hi?' hi':''}" cx="${h.x+(k-(p-1)/2)*4.6}" cy="${h.y+14}" r="1.8"/>`).join('')}`}
   s+='</g>';
  });
- const r=H[G.robber],np=prevB&&prevB.id===G.id;s+=`<use id="raider" class="${G.mode==='robber'&&myTurn()?'lift':''}" href="#squall" x="${r.x-30}" y="${r.y-58}" width="60" height="50"/>`;
+ const r=H[G.robber],np=prevB&&prevB.id===G.id;s+=`<polygon points="${hexPts(r.x,r.y,S*.9)}" fill="#000" opacity=".45" pointer-events="none"/><polygon points="${hexPts(r.x,r.y,S*.88)}" fill="none" stroke="#39ff14" stroke-width="4" stroke-dasharray="8 6" pointer-events="none"/>`;const rs=`<use id="raider" pointer-events="none" class="${G.mode==='robber'&&myTurn()?'lift':''}" href="#squall" x="${r.x-42}" y="${r.y-70}" width="84" height="84"/>`;
  tg.h.forEach(h=>{s+=`<circle class="ring" cx="${H[h].x}" cy="${H[h].y}" r="30" fill="#8ff3ff22" stroke="#8ff3ff" stroke-width="3" pointer-events="none"/><polygon class="tgth" data-k="h" data-i="${h}" points="${hexPts(H[h].x,H[h].y,S*.9)}"/>`});
  G.edges.forEach((o,e)=>{if(o==null)return;const a=V[E[e].a],b=V[E[e].b],k=.17,x1=a.x+(b.x-a.x)*k,y1=a.y+(b.y-a.y)*k,x2=b.x+(a.x-b.x)*k,y2=b.y+(a.y-b.y)*k;
   s+=`<g class="${np&&prevB.e[e]!==o?'pop':''}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PCOL[P(o).col]}" stroke-opacity=".3" stroke-width="15" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PCOL[P(o).col]}" stroke-width="6" stroke-linecap="round"/></g>`});
@@ -902,7 +921,7 @@ function renderBoard(){
    :`<path d="M${x-16},${y+11} V${y+4} A8,8 0 0 1 ${x-2},${y+1} V${y-14} H${x+5} V${y-1} A9,9 0 0 1 ${x+16},${y+4} V${y+11}Z" fill="${c}" stroke="#05070f" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${x+1.5}" cy="${y-16}" r="3" fill="#fff"/>`)+'</g>'});
  if(pick&&G.mode){const c=PCOL[P(G.cur).col];if(pick.k==='v'){const{x,y}=V[pick.i];s+=`<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#fff" stroke-width="3"/><circle class="ghost" cx="${x}" cy="${y}" r="11" fill="${c}"/>`}else{const a=V[E[pick.i].a],b=V[E[pick.i].b];s+=`<line class="ghost" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`}}
  tg.v.forEach(v=>{const{x,y}=V[v];s+=`<circle class="tgt" cx="${x}" cy="${y}" r="13"/><circle class="hit" data-k="v" data-i="${v}" cx="${x}" cy="${y}" r="22"/>`});
- $('layer').innerHTML=s;
+ $('layer').innerHTML=s+rs;
  if(np&&lastRob!=null&&lastRob!==G.robber&&!calm()){const a=H[lastRob];$('raider').animate([{transform:`translate(${a.x-r.x}px,${a.y-r.y}px)`},{transform:'none'}],{duration:650,easing:'cubic-bezier(.4,0,.2,1)'})}
  lastRob=G.robber;prevB={id:G.id,e:G.edges.slice(),v:G.verts.map(b=>b.o==null?null:b.o*3+b.k)};
 }
@@ -962,11 +981,11 @@ function statusText(){
 }
 
 /* ---------- boot ---------- */
-window.tidecrest={newGame,get state(){return G}};
+window.tidecrest={newGame,get state(){return G},geo:{H,V,E}};
 function boot(d){
  let s=d&&d.G;
  if(!s){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
- if(s&&s.v===1&&s.players&&s.phase!=='over'){buildGeo(s.shape||'classic');G=s;resume()}
+ if(s&&s.v===1&&s.players&&s.phase!=='over'){buildGeo(s.shape||'classic',s.rows);G=s;resume()}
  else newGame({n:4,humans:[true,false,false,false],map:'random',shape:'random',fast:false});
 }
 window.claude?.hot?.snapshot?.(()=>({G}));
