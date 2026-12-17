@@ -32,10 +32,10 @@ Play as many cards as you like (or none), then draw one card to end your turn.
 If a move hits you (it targets you, or a Hot Spud lands on you), you get a full Nah dialog. Everything else shows a quick **Nah!** button on the spotlight card: tap it to block, or ignore it.
 
 ## Reading the pile
-If someone just hid an Eruption and nothing has moved since, the game tells you. It may well be on top. The bots read this too.
+If someone just hid an Eruption, or peeked at the pile and then got out of drawing, and nothing has moved since, the game tells you. The bots read the same clues, including from you.
 
 ## Game log
-**Copy game log** (in the Menu, and at the end of every game) copies the full game record, including everyone's hidden cards, each bot's reasoning, and where Eruptions were hidden. Paste it to Claude to tune the bots.
+**Copy game log** (in the Menu, and at the end of every game) copies the full game record, including everyone's hidden cards, each bot's reasoning, and where Eruptions were hidden. Paste it to Claude to tune the bots. Long games copy in parts; paste them in order.
 
 ## Game length
 Choose **Short** on the start screen for a thinner draw pile (about 40% fewer cards, same number of danger cards).
