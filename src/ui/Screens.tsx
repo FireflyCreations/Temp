@@ -8,7 +8,9 @@ import { GEAR_ART, SCREEN_ART } from './art';
 import { CardView } from './CardView';
 import { Banner } from './Story';
 import { Button, CardListModal } from './widgets';
+import type { Tip } from './Run';
 import { colors, serif } from './theme';
+import { Coach } from './Tutorial';
 
 type Props = { state: GameState; dispatch: (a: GameAction) => void };
 
@@ -17,13 +19,21 @@ function useContentWidth() {
   return Math.min(width, 520);
 }
 
-export function RewardScreen({ state, dispatch }: Props) {
+export function RewardScreen({ state, dispatch, tip }: Props & { tip?: Tip }) {
   const w = useContentWidth();
   const [showDeck, setShowDeck] = useState(false);
   const cardW = Math.min(150, (w - 24 - 16) / 3);
   const gear = state.newGear ? GEAR[state.newGear] : null;
   return (
     <ScrollView contentContainerStyle={styles.page}>
+      {tip ? (
+        <Coach
+          text={'You won! Now pick one card to add to your deck. Tap the one you like, or Skip if none of them look good.\n\nThat is the whole game: win fights, grow your deck, reach the boss.'}
+          nextLabel="Got it"
+          onNext={tip.onDone}
+          onSkip={tip.onSkip}
+        />
+      ) : null}
       <Text style={styles.title2}>Salvage</Text>
       <Text style={styles.tagline}>
         HP {state.hp}/{state.maxHp} · {ROW_NAMES[state.floor]}, leg {state.floor + 1} of {MAP_ROWS}

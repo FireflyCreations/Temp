@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Animated, Image, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { CARDS } from '../game/cards';
 import { ELITE_TRAITS, ENEMIES } from '../game/enemies';
 import { MAP_ROWS, ROW_NAMES } from '../game/map';
 import { canPlay, currentMove, hitDamage, redline } from '../game/engine';
@@ -9,6 +10,7 @@ import { ENEMY_ART, GEAR_ART } from './art';
 import { CardView } from './CardView';
 import { Bar, Button, CardListModal, HeatGauge, StatusChips } from './widgets';
 import { colors, serif } from './theme';
+import { COMBAT_STEPS, Coach, END_TURN_STEP, Glow } from './Tutorial';
 
 function describeIntent(move: EnemyMove, enemy: Statuses, player: Statuses) {
   return move.actions.map((a) => {
@@ -40,8 +42,37 @@ const POWER_NAMES = {
   entrench: 'Dig In',
 } as const;
 
-export function CombatScreen({ state, dispatch }: { state: GameState; dispatch: (a: GameAction) => void }) {
+/** Tutorial hooks for the first fight: the current step, and how to move on or quit. */
+export interface CombatCoach {
+  step: number;
+  goTo: (step: number) => void;
+  skip: () => void;
+}
+
+export function CombatScreen({
+  state,
+  dispatch: rawDispatch,
+  coach,
+}: {
+  state: GameState;
+  dispatch: (a: GameAction) => void;
+  coach?: CombatCoach;
+}) {
   const c = state.combat!;
+  const tip = coach ? COMBAT_STEPS[coach.step] : undefined;
+  const target = tip?.target ?? null;
+
+  // During the tutorial, watch what the player does so steps can wait for it.
+  const dispatch = (a: GameAction) => {
+    if (coach && tip?.until) {
+      if (a.type === 'END_TURN' && coach.step <= END_TURN_STEP) coach.goTo(END_TURN_STEP + 1);
+      if (a.type === 'PLAY_CARD' && canPlay(state, a.uid)) {
+        const card = c.hand.find((h) => h.uid === a.uid);
+        if (card && CARDS[card.defId].type === tip.until) coach.goTo(coach.step + 1);
+      }
+    }
+    rawDispatch(a);
+  };
   const enemyDef = ENEMIES[c.enemy.defId];
   const { width } = useWindowDimensions();
   const contentW = Math.min(width, 520);
@@ -121,6 +152,7 @@ export function CombatScreen({ state, dispatch }: { state: GameState; dispatch: 
         <View style={styles.intent}>
           <Text style={styles.intentLabel}>NEXT: {currentMove(c.enemy).name}</Text>
           <Text style={styles.intentText}>{intent.join('  ')}</Text>
+          <Glow on={target === 'intent'} radius={10} />
         </View>
         {popup ? (
           <Animated.Text
@@ -164,24 +196,31 @@ export function CombatScreen({ state, dispatch }: { state: GameState; dispatch: 
             <StatusChips statuses={c.statuses} block={c.block} />
           </View>
         </View>
-        <HeatGauge heat={c.heat} redline={line} hotAt={c.hotAt} burn={burn} />
+        <View>
+          <HeatGauge heat={c.heat} redline={line} hotAt={c.hotAt} burn={burn} />
+          <Glow on={target === 'heat'} radius={6} />
+        </View>
         {activePowers.length ? <Text style={styles.powers}>{activePowers.join('  ·  ')}</Text> : null}
+        <Glow on={target === 'player'} radius={0} />
       </View>
 
       {/* Hand */}
-      <ScrollView horizontal style={styles.hand} contentContainerStyle={styles.handContent} showsHorizontalScrollIndicator={false}>
-        {c.hand.map((card) => (
-          <CardView
-            key={card.uid}
-            uid={card.uid}
-            defId={card.defId}
-            width={cardW}
-            showQuote
-            disabled={!canPlay(state, card.uid)}
-            onPress={() => dispatch({ type: 'PLAY_CARD', uid: card.uid })}
-          />
-        ))}
-      </ScrollView>
+      <View>
+        <ScrollView horizontal style={styles.hand} contentContainerStyle={styles.handContent} showsHorizontalScrollIndicator={false}>
+          {c.hand.map((card) => (
+            <CardView
+              key={card.uid}
+              uid={card.uid}
+              defId={card.defId}
+              width={cardW}
+              showQuote
+              disabled={!canPlay(state, card.uid)}
+              onPress={() => dispatch({ type: 'PLAY_CARD', uid: card.uid })}
+            />
+          ))}
+        </ScrollView>
+        <Glow on={target === 'hand'} radius={8} />
+      </View>
 
       {/* Footer */}
       <View style={styles.footer}>
@@ -189,6 +228,7 @@ export function CombatScreen({ state, dispatch }: { state: GameState; dispatch: 
         <Button kind="secondary" label={`Discard ${c.discardPile.length}`} onPress={() => setPile({ title: 'Discard pile', cards: c.discardPile })} />
         <View style={{ flex: 1 }}>
           <Button label={c.heat >= line ? `End Turn (−${burn}!)` : 'End Turn'} onPress={() => dispatch({ type: 'END_TURN' })} />
+          <Glow on={target === 'endTurn'} radius={12} />
         </View>
       </View>
       <Text style={styles.log} numberOfLines={1}>
@@ -196,6 +236,17 @@ export function CombatScreen({ state, dispatch }: { state: GameState; dispatch: 
       </Text>
 
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: flashColor, opacity: flash }]} />
+      {coach && tip ? (
+        <Coach
+          text={tip.text.replace('{next}', intent.join(', '))}
+          step={coach.step}
+          total={COMBAT_STEPS.length}
+          pos={tip.pos}
+          nextLabel={tip.until ? undefined : coach.step === COMBAT_STEPS.length - 1 ? "Let's go" : 'Next'}
+          onNext={() => coach.goTo(coach.step + 1)}
+          onSkip={coach.skip}
+        />
+      ) : null}
       <CardListModal title={pile?.title ?? ''} cards={pile?.cards ?? null} onClose={() => setPile(null)} />
     </View>
   );

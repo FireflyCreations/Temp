@@ -27,6 +27,8 @@ export interface Profile {
   /** Date key of the last daily run finished, and the streak of consecutive days. */
   dailyLast?: string;
   dailyStreak?: number;
+  /** True once the first-fight tutorial has been finished or skipped. */
+  tutorialDone?: boolean;
 }
 
 export const newProfile = (): Profile => ({

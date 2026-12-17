@@ -10,10 +10,14 @@ import type { GameAction, GameState, NodeKind } from '../game/types';
 import { GEAR_ART, SCREEN_ART } from './art';
 import { CardView } from './CardView';
 import { Banner } from './Story';
+import { Coach } from './Tutorial';
 import { Bar, Button, CardListModal } from './widgets';
 import { colors, serif } from './theme';
 
 type Props = { state: GameState; dispatch: (a: GameAction) => void };
+
+/** A one-off tutorial tip: what dismissing or skipping it does. */
+export type Tip = { onDone: () => void; onSkip: () => void };
 
 const NODE_COLOR: Record<NodeKind, string> = {
   fight: '#b8432f',
@@ -66,7 +70,7 @@ export function RunHud({ state, onDeck }: { state: GameState; onDeck: () => void
 const ROW_H = 78;
 const NODE = 46;
 
-export function MapScreen({ state, dispatch }: Props) {
+export function MapScreen({ state, dispatch, tip }: Props & { tip?: Tip }) {
   const { width } = useWindowDimensions();
   const w = Math.min(width, 520) - 24;
   const [showDeck, setShowDeck] = useState(false);
@@ -134,6 +138,16 @@ export function MapScreen({ state, dispatch }: Props) {
         ) : null}
       </View>
 
+      {tip ? (
+        <View style={{ paddingHorizontal: 12, paddingTop: 6 }}>
+          <Coach
+            text={'This is the map. You start at the top and work your way down to the boss.\n\nTap a glowing stop to travel there. F is a fight, ? is a surprise, $ is a shop, R is a rest stop.'}
+            nextLabel="Got it"
+            onNext={tip.onDone}
+            onSkip={tip.onSkip}
+          />
+        </View>
+      ) : null}
       <ScrollView ref={scroll} contentContainerStyle={{ paddingHorizontal: 12, paddingVertical: 8 }}>
         <View style={{ width: w, height: MAP_ROWS * ROW_H }}>
           {lines}

@@ -206,7 +206,15 @@ function DailyPanel({ profile, dispatch }: { profile: Profile; dispatch: (a: Gam
   );
 }
 
-export function TitleScreen({ profile, dispatch }: { profile: Profile; dispatch: (a: GameAction) => void }) {
+export function TitleScreen({
+  profile,
+  dispatch,
+  onReplayTutorial,
+}: {
+  profile: Profile;
+  dispatch: (a: GameAction) => void;
+  onReplayTutorial: () => void;
+}) {
   const w = useContentWidth();
   const open = unlockedCrew(profile);
   const [crew, setCrew] = useState(open[0]);
@@ -260,6 +268,11 @@ export function TitleScreen({ profile, dispatch }: { profile: Profile; dispatch:
       {showRules ? (
         <View style={styles.panel}>
           <Text style={styles.h2}>How to play</Text>
+          {profile.tutorialDone ? (
+            <Button kind="secondary" label="Replay the tutorial on your next run" onPress={onReplayTutorial} />
+          ) : (
+            <Text style={styles.small}>Your next run starts with a step-by-step tutorial.</Text>
+          )}
           <Text style={styles.p}>• Each turn you get 3 Energy and draw 5 cards. Tap a card to play it.</Text>
           <Text style={styles.p}>• The enemy shows what it will do next. Use Block to soak its attacks.</Text>
           <Text style={styles.p}>
