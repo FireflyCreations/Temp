@@ -60,12 +60,13 @@ header nav{display:flex;gap:6px}
 #status button{border:0;border-radius:12px;padding:6px 14px;min-height:44px;font-weight:900;font-size:15px;background:var(--line)}
 #status button.ok{background:var(--sand);color:#0a1030}
 #hand{display:flex;gap:10px;align-items:stretch;min-height:48px;padding-top:6px}
-#hand .rc{width:50px;flex:none;padding:6px 2px;position:relative}
-#hand .rc svg{width:30px;height:30px}
-#hand .rc b{position:absolute;top:-6px;right:-6px;background:#070a1c;color:#fff;border:2px solid var(--rc);border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:15px;padding:0 4px}
+#hand .rc{width:48px;height:66px;flex:none;position:relative;align-content:center}
+#hand .rc svg{width:26px;height:26px;padding:5px;box-sizing:content-box;border-radius:50%;background:color-mix(in srgb,var(--rc) 22%,transparent)}
+#hand .rc b{position:absolute;top:-8px;right:-8px;background:#fff;color:#04000c;border:2px solid #04000c;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:15px;padding:0 4px}
 #hand .none{flex:1;display:grid;align-items:center;color:var(--mute);font-weight:800}
 #hand .tot{margin-left:auto}
-.rc{box-shadow:0 0 10px var(--rc),inset 0 -3px 0 #0003!important;border-radius:10px;padding:4px 2px 3px;display:grid;justify-items:center;background:var(--rc);color:#1b1b16;box-shadow:inset 0 -3px 0 #0003;transition:opacity .2s}
+.rc{border-radius:8px;padding:4px 2px 3px;display:grid;justify-items:center;background:linear-gradient(var(--rc) 0 9px,#1c1040 9px,#120830);border:1.5px solid var(--rc);color:var(--ink);box-shadow:0 2px 6px #0008;transition:opacity .2s}
+.rc.stack{box-shadow:4px 4px 0 -1.5px #120830,4px 4px 0 0 var(--rc),0 2px 6px #0008}
 .rc svg{width:28px;height:28px}
 .rc b{font:400 20px/1 'Russo One',sans-serif}
 .rc small{font-size:13px;font-weight:800;opacity:.8}
@@ -978,7 +979,7 @@ function render(){
  $('bank').setAttribute('aria-expanded',bankOpen);
  $('bank').innerHTML=!bankOpen?BI:R.map(r=>`<span title="${RN[r]}"><svg><use href="#i-${r}"/></svg>${G.bank[r]}</span>`).join('')+`<span title="Tech cards"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="#8ff3ff" stroke="#0a1030" stroke-width="1.5"/><path d="M9 12l2 2 4-5" stroke="#0a1030" stroke-width="2" fill="none"/></svg>${G.deck.length}</span>`;
  const vp=P(vw),tot=hsize(vp);
- $('hand').innerHTML=(R.some(r=>vp.hand[r])?'':'<div class="none">No resources yet</div>')+R.filter(r=>vp.hand[r]).map(r=>`<div class="rc${vp.hand[r]?'':' zero'}${lastHand&&lastHand.who===vw&&vp.hand[r]>lastHand.h[r]?' up':''}" style="--rc:${RC[r]}" title="${RN[r]}"><svg><use href="#i-${r}"/></svg><b>${vp.hand[r]}</b></div>`).join('')+(tot>7?`<div class="tot warn" title="More than 7: a 7 costs you half"><b>${tot}</b>cards</div>`:'');
+ $('hand').innerHTML=(R.some(r=>vp.hand[r])?'':'<div class="none">No resources yet</div>')+R.filter(r=>vp.hand[r]).map(r=>`<div class="rc${vp.hand[r]?'':' zero'}${vp.hand[r]>1?' stack':''}${lastHand&&lastHand.who===vw&&vp.hand[r]>lastHand.h[r]?' up':''}" style="--rc:${RC[r]}" title="${RN[r]}"><svg><use href="#i-${r}"/></svg><b>${vp.hand[r]}</b></div>`).join('')+(tot>7?`<div class="tot warn" title="More than 7: a 7 costs you half"><b>${tot}</b>cards</div>`:'');
  lastHand={who:vw,h:{...vp.hand}};
  const main=me&&G.phase==='main'&&!G.mode;
  const can=c=>main&&afford(cp,c);
