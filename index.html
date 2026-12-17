@@ -24,8 +24,8 @@ header nav{display:flex;gap:6px}
 .ghost:hover{color:var(--ink);border-color:var(--mute)}
 #players{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px;padding:10px 12px 4px}
 .turn{position:absolute;top:-9px;right:6px;background:var(--c);color:#070a1c;font-size:13px;font-weight:900;border-radius:999px;padding:0 7px;line-height:18px}
-#bank{position:absolute;top:8px;left:10px;display:flex;gap:3px;align-items:center;background:#070a1ccc;border-radius:10px;padding:4px 6px;font-size:13px;font-weight:900}
-#bank span{display:grid;justify-items:center;line-height:1}
+#bank{position:absolute;top:8px;left:10px;display:flex;flex-direction:column;gap:5px;align-items:center;background:#070a1ccc;border-radius:10px;padding:4px 6px;font-size:13px;font-weight:900}
+#bank span{display:flex;align-items:center;gap:4px;line-height:1}
 #bank svg{width:18px;height:18px}
 #bank em{font-style:normal;color:var(--mute);margin-right:3px}
 .pl{background:var(--panel);border-radius:12px;padding:6px 8px;border:2px solid transparent;position:relative}
@@ -169,7 +169,7 @@ header nav{display:flex;gap:6px}
  <section id="players" aria-label="Players"></section>
  <div id="board-wrap">
   <svg id="board" viewBox="-305 -282 610 564" role="img" aria-label="Star cluster board"><defs id="bdefs"></defs><g id="sea"></g><g id="layer"></g></svg>
-  <div id="dice"></div><div id="bank" aria-label="Bank supply"></div>
+  <div id="dice"></div><div id="bank" aria-label="Bank supply" title="Bank supply"></div>
  </div>
  <section id="panel">
   <div id="status"></div>
@@ -847,7 +847,7 @@ function render(){
  if(pick&&!(me&&G.mode))pick=null;
  $('status').hidden=!(me&&(G.mode||pick));
  $('status').innerHTML=`<div><b>${esc(txt[0])}</b><small>${esc(pick?'Tap Confirm, or tap another glowing spot.':txt[1])}</small></div>${me&&['road','village','town'].includes(G.mode)?'<button>Cancel</button>':''}${me&&G.mode==='freeRoad'?'<button>Skip</button>':''}${pick?'<button class="ok" id="s-ok">Confirm</button>':''}`;
- $('bank').innerHTML='<em>Bank</em>'+R.map(r=>`<span title="${RN[r]}"><svg><use href="#i-${r}"/></svg>${G.bank[r]}</span>`).join('')+`<span title="Tech cards"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="#8ff3ff" stroke="#0a1030" stroke-width="1.5"/><path d="M9 12l2 2 4-5" stroke="#0a1030" stroke-width="2" fill="none"/></svg>${G.deck.length}</span>`;
+ $('bank').innerHTML=R.map(r=>`<span title="${RN[r]}"><svg><use href="#i-${r}"/></svg>${G.bank[r]}</span>`).join('')+`<span title="Tech cards"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="#8ff3ff" stroke="#0a1030" stroke-width="1.5"/><path d="M9 12l2 2 4-5" stroke="#0a1030" stroke-width="2" fill="none"/></svg>${G.deck.length}</span>`;
  const vp=P(vw),tot=hsize(vp);
  $('hand').innerHTML=(R.some(r=>vp.hand[r])?'':'<div class="none">No resources yet</div>')+R.filter(r=>vp.hand[r]).map(r=>`<div class="rc${vp.hand[r]?'':' zero'}${lastHand&&lastHand.who===vw&&vp.hand[r]>lastHand.h[r]?' up':''}" style="--rc:${RC[r]}" title="${RN[r]}"><svg><use href="#i-${r}"/></svg><b>${vp.hand[r]}</b><small>${RN[r]}</small></div>`).join('')+`<div class="tot${tot>7?' warn':''}"><b>${tot}</b>cards</div>`;
  lastHand={who:vw,h:{...vp.hand}};
