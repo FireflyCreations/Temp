@@ -323,6 +323,8 @@ const pick1=a=>a[Math.random()*a.length|0];
 const persona=k=>({k,w:{...STYLES[k].w}});
 function styleMult(p,t){
   const c=cat(t);let m=(p.sty&&p.sty.w[c])||1;
+  /* a waiting wasabi with squid or salmon in hand: cash it in on plain value, whatever the habit */
+  if(freeW(p)&&p.hand.some(x=>x==='squid'||x==='salmon'))return 1;
   /* a comfortable pudding lead satisfies even a sweet tooth */
   if(c==='pudding'&&m>1&&pudNow(p)-Math.max(...P().filter(q=>q!==p).map(pudNow))>=3)m=1;
   const n=S.n,up=P()[(P().indexOf(p)-dir()+n)%n];
