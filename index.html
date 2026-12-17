@@ -33,6 +33,8 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
 #spot .card svg{width:84px;height:84px}
 #spot .sc.many .card{width:92px;height:132px}#spot .sc.many .card svg{width:60px;height:60px}#spot .sc.many small{display:none}
 #spot p{font:400 24px/1.2 'Lilita One',sans-serif;margin:18px auto 6px;max-width:20ch}
+#spotNah{background:#ff4d6d;color:#fff;margin-top:12px;min-width:160px}
+#spotNah[hidden]{display:none}
 #spot small{color:var(--dim);font-size:13px;display:block;margin-top:8px}
 #spot em{display:block;color:var(--ember);font-size:16px;max-width:28ch;margin:0 auto}
 #hint i{color:#ffd9a8}
@@ -40,7 +42,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
 #spot.in .sc{animation:deal .35s ease-out}#spot.in p{animation:up .3s ease-out}
 @keyframes deal{from{transform:scale(.5) translateY(40px);opacity:0}}
 .card.back{padding:0;overflow:hidden;background:var(--lava)}.card.back svg{width:100%!important;height:100%!important;margin:0}
-#paceSeg button,#expSeg button{width:auto;padding:0 14px}
+#paceSeg button,#expSeg button,#lenSeg button{width:auto;padding:0 14px}
 
 #opps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:6px var(--pad)}
 .opp{width:72px;text-align:center;padding:4px 4px 3px;border-radius:14px;background:var(--rock);box-shadow:inset 0 0 0 2px transparent;position:relative;transition:box-shadow .2s,opacity .3s}
@@ -51,7 +53,6 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
 .opp .ct{font-size:13px;color:var(--dim)}
 .opp .bdg,#seen .bdg{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin-top:2px}
 .bdg i{font-style:normal;font-size:11px;font-weight:800;line-height:1.3;background:var(--paper);color:#2a1d18;border-radius:6px;padding:0 4px;box-shadow:inset 0 -2px 0 var(--c)}
-#playBtn.hold{background:#d94f3a;color:#fff}
 .opp .x2{position:absolute;top:-6px;right:-4px;background:var(--lava);color:#fff;border-radius:10px;font-size:13px;padding:0 6px;font-weight:800}
 #table{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:4px;overflow:hidden;padding:0 12px}
 .scene{position:absolute;left:0;right:0;bottom:0;width:100%;height:78%;z-index:0;pointer-events:none}
@@ -171,6 +172,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
   <p>Draw cards, dodge the eruption, and be the last bean standing.</p>
   <div class="seg" id="opN"><span>Opponents</span><button aria-pressed="false">1</button><button aria-pressed="false">2</button><button aria-pressed="true">3</button><button aria-pressed="false">4</button></div>
   <div class="seg" id="expSeg"><span>Expansions</span><button data-x="exp">Aftershock</button><button data-x="roy">Royal Beans</button></div>
+  <div class="seg" id="lenSeg"><span>Game length</span><button data-l="0">Full</button><button data-l="1">Short</button></div>
   <div class="seg" id="paceSeg"><span>Pace</span><button data-p="relaxed">Relaxed</button><button data-p="normal">Normal</button><button data-p="quick">Quick</button></div>
   <div class="stack">
     <button id="go">Start game</button>
@@ -179,7 +181,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
   </div>
 </div>
 <div id="modal" hidden><div class="sheet" role="dialog" aria-modal="true"></div></div>
-<div id="spot" hidden role="status" aria-live="assertive"><div><div class="sc"></div><p></p><em></em><small>Tap to skip</small></div></div>
+<div id="spot" hidden role="status" aria-live="assertive"><div><div class="sc"></div><p></p><em></em><button id="spotNah" hidden>Nah!</button><small>Tap to skip</small></div></div>
 <div id="flash"></div>
 <script>
 {
@@ -209,10 +211,10 @@ const T={
   mystery:{n:'Mystery',pl:'Mystery beans',k:'pet',c:'#5a5a6a',s:'Wild bean',d:'Wild card: counts as any bean card in a pair or three of a kind.',f:'Could be anyone. Probably a pinto.'},
   showdown:{n:'Showdown',k:'act',c:'#c8873a',s:'Game of chicken',d:'If another player has the other Showdown — in their hand or face-up in front of them — they must use a Bucket or they’re out. Otherwise this one sits face-up in front of you, and you’re the target when the other is played.',f:'This pile ain’t big enough for the two of us.'},
   dibs:{n:'Dibs',pl:'Dibs cards',k:'act',c:'#e86a9a',s:'Take their next draw',d:'Put this in front of another player. The next card they draw goes to you instead — even if it’s an Eruption.',f:'Licked it. It’s mine now.'},
-  overtime:{n:'Overtime',k:'act',c:'#6a7a8a',s:'You take 2 more turns',d:'You take 2 extra turns. Handy when you know the next cards are safe.',f:'Unpaid, obviously.'},
-  holdup:{n:'Hold Up!',pl:'Hold Ups',k:'act',c:'#d94f3a',s:'Rearrange top 3, any time',d:'Look at the top 3 cards and put them back in any order. You can play it at any time — even on someone else’s turn, right before they draw.',f:'Hold up. Hold up. HOLD UP.'},
+  overtime:{n:'Overtime',k:'act',c:'#6a7a8a',s:'Their next turn is double',d:'Pick a player. Their next turn becomes a double shift: they take 2 turns in a row. Your own turn carries on as normal.',f:'Unpaid, obviously.'},
+  holdup:{n:'Hold Up!',pl:'Hold Ups',k:'act',c:'#d94f3a',s:'Rearrange top 3, any time',d:'Look at the top 3 cards and put them back in any order. You can also play it on someone else’s turn: if you know something about the top 3 when they go to draw, you’ll be asked if you want to Hold Up! first.',f:'Hold up. Hold up. HOLD UP.'},
   tuck:{n:'Tuck In',k:'act',c:'#5a6ac8',s:'End turn, rehide top card',d:'End your turn: take the top card, look at it, and secretly tuck it back anywhere in the pile. If it’s an Eruption, you don’t need a Bucket.',f:'Goodnight, little disaster.'},
-  groupchat:{n:'Group Chat',k:'act',c:'#3aa86a',s:'Rearrange top 3, share',d:'Rearrange the top 3 cards, then the next player gets to see them too.',f:'Screenshotted. Forwarded. You’re welcome.'},
+  groupchat:{n:'Group Chat',k:'act',c:'#3aa86a',s:'Rearrange top 3, show all',d:'Rearrange the top 3 cards, then show everyone the new order. Put an Eruption on top, dodge, and watch the next player sweat.',f:'Screenshotted. Forwarded. You’re welcome.'},
   beandip:{n:'Bean Dip',k:'act',c:'#b5793a',s:'Everyone adds a card',d:'Starting with you, every player puts a card from their hand on top of the pile. No one can add an Eruption, so those cards are safe.',f:'Everyone brings something. Nobody brings napkins.'},
   megaduck:{n:'Mega Duck',k:'act',c:'#ffb000',s:'End ALL your turns',d:'End your turn without drawing — and skip every extra turn you were stuck with too.',f:'Not today. Not tomorrow either.'},
   crown:{n:'Bean Crown',k:'act',c:'#e8c23a',s:'Stash up to 6 cards',d:'Put on the crown and stash up to 6 cards from your hand in it. Stashed cards are out of play, but anyone who steals or bribes from you has to take from the stash first.',f:'Heavy is the head. Mostly with junk.'}
@@ -395,8 +397,10 @@ const sorted=h=>h.slice().sort((a,b)=>ORD.indexOf(a.t)-ORD.indexOf(b.t));
 
 function say(m){G.log.push(m);if(G.log.length>30)G.log.shift();renderLog()}
 let BACK='';
-async function spot(cards,text,ms=1500){
+let preNah=false;
+async function spot(cards,text,ms=1500,offer=false){
   const s=$('spot'),list=cards||[];
+  $('spotNah').hidden=!offer;if(offer){ms+=1100;$('spotNah').textContent=`Nah! (${cnt(me(),'nah')} left)`}
   s.querySelector('.sc').className='sc'+(list.length>3?' many':'');
   s.querySelector('.sc').innerHTML=list.map(c=>c==='back'?`<div class="card big back">${BACK}</div>`:cardHTML(c,true)).join('');
   s.querySelector('p').textContent=text;
@@ -404,7 +408,7 @@ async function spot(cards,text,ms=1500){
   s.hidden=false;s.classList.remove('in');void s.offsetWidth;s.classList.add('in');
   try{await sleep(ms)}finally{s.hidden=true}
 }
-async function tell(text,cards,ms=1400){say(text);render();await spot(cards,text,ms)}
+async function tell(text,cards,ms=1400,offer=false){say(text);render();await spot(cards,text,ms,offer)}
 function fly(p){
   if(turbo||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const from=$('deck'),to=p.human?$('hand'):document.querySelectorAll('.opp')[G.players.filter(q=>!q.human).indexOf(p)];
@@ -418,7 +422,7 @@ function fly(p){
 }
 
 /* ---------- setup ---------- */
-function build(nBots,exp,roy){
+function build(nBots,exp,roy,short){
   let id=0;const vc={};const mk=t=>({id:id++,t,v:(vc[t]=(vc[t]??-1)+1)%(1+(ALT[t]?ALT[t].length:0))});
   const base=[];const add=(t,n)=>{for(let i=0;i<n;i++)base.push(mk(t))};
   add('nah',5);add('potato',4);add('duck',4);add('quake',4);add('spyglass',5);add('bribe',4);PETS.forEach(p=>add(p,4));
@@ -430,6 +434,7 @@ function build(nBots,exp,roy){
   const players=[{name:simAll?'Bot0':'You',col:'#f2c14e',human:!simAll},...bots].map(p=>({...p,human:!!p.human,hand:[],alive:true,know:[],dibs:[],stash:null,show:null}));
   players.forEach(p=>{p.hand.push(mk('bucket'));for(let i=0;i<7;i++)p.hand.push(base.pop())});
   const deck=base;
+  if(short)deck.splice(0,Math.round(deck.length*.4));                   // short game: a thinner pile, same danger cards
   for(let i=exp?2:1;i<players.length;i++)deck.push(mk('eruption'));
   if(exp)deck.push(mk('rumble'));
   for(let i=0;i<Math.min(2,6-players.length);i++)deck.push(mk('bucket'));
@@ -437,7 +442,7 @@ function build(nBots,exp,roy){
   return {players,deck,discard:[],cur:rnd(players.length),dir:1,exp:!!exp,roy:!!roy,safe:[],turns:1,log:[],phase:'wait',fast:false};
 }
 function newGame(n){
-  runToken++;resume();G=build(n,expOn,royOn);endHuman=null;busy=false;sel=[];lastHandIds=new Set(me().hand.map(c=>c.id));
+  runToken++;resume();G=build(n,expOn,royOn,shortOn);endHuman=null;busy=false;sel=[];lastHandIds=new Set(me().hand.map(c=>c.id));
   $('start').hidden=true;$('modal').hidden=true;
   say(`You and ${others(me()).map(p=>p.name).join(', ')} wash up on the island. Each of you holds a Bucket.`);
   say(`${G.players[G.cur].human?'You go':G.players[G.cur].name+' goes'} first.`);
@@ -455,6 +460,8 @@ async function run(){
       if(live.length<2)return gameOver(live[0]);
       const p=G.players[G.cur];
       if(!p.alive){advance();G.turns=1;continue}
+      if(p.ot){G.turns+=p.ot;p.ot=0;await tell(`Overtime! ${p.human?'You have':p.name+' has'} ${G.turns} turns to take.`,null,1200)}
+      if(G.roy&&!p.human)hum(p);
       G.phase=p.human?'you':'bot';save();render();
       const r=p.human?await humanTurn():await botTurn(p);
       if(token!==runToken)return;
@@ -484,7 +491,7 @@ async function gameOver(w){
 /* ---------- drawing ---------- */
 function bust(q,extra){
   q.alive=false;G.discard.push(...q.hand,...(q.stash||[]),...q.dibs.map(d=>d.c),...(q.show?[q.show]:[]),...(extra||[]));
-  q.hand=[];q.stash=q.stash&&[];q.dibs=[];q.show=null;
+  q.hand=[];q.stash=q.stash&&[];q.dibs=[];q.show=null;q.ot=0;q.hum=false;
 }
 async function draw(drawer,bottom){
   const c=bottom?G.deck.shift():G.deck.pop();
@@ -520,7 +527,7 @@ async function take(p,c,bottom){
     fly(p);
     if(!p.human)await sleep(350);
     p.hand.push(c);
-    say(p.human?`You drew ${T[c.t].n}.`:`${p.name} drew a card.`);
+    say(p.human?dot(`You drew ${T[c.t].n}`):`${p.name} drew a card.`);
     render();if(!p.human)await sleep(500);return 'ok';
   }
   boomFx();
@@ -564,30 +571,31 @@ function combo(cards){
 const COMBO={pair:'Steal a random card from a player.',triple:'Name a card. If the player you pick has one, they must give it to you.',five:'Take any card you like from the played pile.'};
 const descOf=k=>COMBO[k]||T[k].d;
 function label(cards){const t=(cards.find(c=>c.t!=='mystery')||cards[0]).t,k=combo(cards),n=T[t].n,pl=T[t].pl||(t==='potato'?'Hot Spuds':n+'s');return k==='pair'?`a pair of ${pl}`:k==='triple'?`three ${pl}`:k==='five'?'five different cards':n}
+const dot=t=>/[.!?]$/.test(t)?t:t+'.';
 const srcOf=q=>q.stash&&q.stash.length?q.stash:q.hand;
 const sdVictim=p=>others(p).find(q=>q.show||q.hand.some(c=>c.t==='showdown'))||null;
 function pool(exclude){const ids=new Set(exclude.map(c=>c.id));return [...new Map(G.discard.filter(c=>T[c.t].k!=='boom'&&!ids.has(c.id)).map(c=>[c.t,c])).values()]}
 async function act(p,cards,target,named){
   cards.forEach(c=>{p.hand.splice(p.hand.indexOf(c),1);G.discard.push(c)});
   const t=combo(cards);
-  const msg=`${who(p)} play${p.human?'':'s'} ${label(cards)}${target?` on ${obj(target)}`:''}${named?`, asking for ${T[named].n}`:''}.`;
-  if(p.human){say(msg);render();await sleep(250)}else await tell(msg,cards,1700);
+  let msg=`${who(p)} play${p.human?'':'s'} ${label(cards)}${target?` on ${obj(target)}`:''}${named?`, asking for ${T[named].n}`:''}`;msg=dot(msg);
+  if(p.human){say(msg);render();await sleep(250)}else{preNah=false;await tell(msg,cards,1700,quickNah(p,t,t==='showdown'?sdVictim(p):target))}
   const ok=await nahChain(p,t,t==='showdown'?sdVictim(p):target,cards);
   render();
   if(!ok)return null;
   switch(t){
     case 'megaduck':say(`${who(p)} ride${p.human?'':'s'} the Mega Duck out of every turn.`);render();return {kind:'mega'};
-    case 'overtime':G.turns+=2;say(`${who(p)} clock${p.human?'':'s'} in for 2 extra turns.`);render();return null;
+    case 'overtime':target.ot=(target.ot||0)+1;say(`${who(p)} sign${p.human?'':'s'} ${obj(target)} up for Overtime. ${target.human?'Your':whose(target)[0].toUpperCase()+whose(target).slice(1)} next turn is a double.`);render();return null;
     case 'holdup':case 'groupchat':{
       const top=G.deck.slice(-3).reverse();if(!top.length)return null;
-      const order=p.human?await reorder(top,T[t].n):top.slice().sort((a,b)=>deadly(a)-deadly(b));
+      const order=p.human?await reorder(top,T[t].n):botOrder(p,top,t);
       G.deck.splice(G.deck.length-top.length,top.length,...order.slice().reverse());
       {const ids=top.map(c=>c.id);G.players.forEach(q=>{if(q!==p)q.know=q.know.filter(id=>!ids.includes(id))})}learn(p,order);
       say(`${who(p)} rearranged the top of the pile.`);render();
       if(t==='groupchat'){
-        const nx=nextAlive(p);learn(nx,order);
-        if(nx.human)await peek(order,`${p.name} shared the top of the pile with you. Only you two saw it.`,'Group Chat');
-        else await tell(`${who(p)} show${p.human?'':'s'} ${nx.name} the new order.`,null,1100);
+        alive().forEach(q=>learn(q,order));
+        if(!p.human&&me().alive&&!simAll)await peek(order,`${p.name} posted the top of the pile to the group chat. Everyone saw it.`,'Group Chat');
+        else await tell(`${who(p)} post${p.human?'':'s'} the new order for everyone to see.`,order,1600);
       }
       return null}
     case 'tuck':{
@@ -631,7 +639,7 @@ async function act(p,cards,target,named){
       await tell(`${who(p)} put${p.human?'':'s'} on the Bean Crown and stash${p.human?'':'es'} ${p.stash.length} card${p.stash.length===1?'':'s'} in it.`,[c],1500);
       return null}
     case 'showdown':{
-      const c=cards[0],v=sdVictim(p);
+      const c=cards[0],v=sdVictim(p);p.hum=false;if(v)v.hum=false;
       if(!v){
         G.discard.splice(G.discard.indexOf(c),1);
         if(p.show){G.discard.push(c);say(`${who(p)} had both Showdowns. Nothing happens.`);render();return null}
@@ -689,15 +697,20 @@ async function act(p,cards,target,named){
   return null;
 }
 
+// Does this move hit you? Then you always get the full Nah dialog. Otherwise just a quick Nah! button on the spotlight.
+const hitsMe=(actor,t,target)=>actor.human||!!(target&&target.human)||(t==='potato'&&nextAlive(actor).human);
+const quickNah=(actor,t,target)=>!simAll&&me().alive&&!actor.human&&!!has(me(),'nah')&&!hitsMe(actor,t,target);
 async function nahChain(actor,t,target,cards){
-  let blocked=false,last=actor;const whim={};
+  let blocked=false,last=actor;const whim={},imp=hitsMe(actor,t,target);
   for(let g=0;g<12;g++){
     const can=G.players.filter(q=>q.alive&&q!==last&&has(q,'nah'));
     if(!can.length)break;
-    let r=null;
-    for(const q of shuffle(can.filter(q=>!q.human)))if(botNah(q,actor,t,target,blocked,whim)){r=q;break}
-    if(!r){
-      const h=can.find(q=>q.human);
+    let r=null;const hh=can.find(q=>q.human);
+    if(hh&&preNah)r=hh;
+    preNah=false;
+    if(!r)for(const q of shuffle(can.filter(q=>!q.human)))if(botNah(q,actor,t,target,blocked,whim)){r=q;break}
+    if(!r&&imp){
+      const h=hh;
       if(h){
         const n=h.hand.filter(c=>c.t==='nah').length;
         const title=!blocked?`${actor.name} plays ${label(cards)}${target?` on ${obj(target)}`:''}`:`${last.human?'You':last.name} said Nah to ${whose(actor)} ${label(cards)}`;
@@ -708,8 +721,9 @@ async function nahChain(actor,t,target,cards){
     if(!r)break;
     const nc=r.hand.splice(r.hand.findIndex(c=>c.t==='nah'),1)[0];G.discard.push(nc);
     blocked=!blocked;last=r;
-    {const m=blocked?`${who(r)} play${r.human?'':'s'} Nah and block${r.human?'':'s'} ${actor===r?'it':whose(actor)+' '+label(cards).replace(/^a /,'')}.`:`${who(r)} play${r.human?'':'s'} Nah right back. It’s on again!`;if(r.human){say(m);render();await sleep(400)}else await tell(m,[nc],1500)}
+    {const m=blocked?`${who(r)} play${r.human?'':'s'} Nah and block${r.human?'':'s'} ${actor===r?'it':whose(actor)+' '+label(cards).replace(/^a /,'')}.`:`${who(r)} play${r.human?'':'s'} Nah right back. It’s on again!`;if(r.human){say(m);render();await sleep(400)}else{preNah=false;await tell(m,[nc],1500,!simAll&&me().alive&&!!has(me(),'nah')&&!imp)}}
   }
+  preNah=false;
   return !blocked;
 }
 const AVOID=['duck','uturn','potato','sniper','backdoor','tuck','megaduck'];
@@ -719,6 +733,7 @@ function botNah(b,actor,t,target,blocked,whim){
   if(b===actor){want='go';keen=AVOID.includes(t)&&topP>.5?.95:.5}
   else if(target===b&&t==='showdown'){want='stop';keen=bucket?.8:.97}
   else if(target===b&&t==='dibs'){want='stop';keen=.45}
+  else if(target===b&&t==='overtime'){want='stop';keen=!bucket?.75:.3}
   else if(target===b){want='stop';keen=t==='sniper'?(!bucket||topP>.25?.9:.5):has(b,'bucket')?.7:.3}
   else if(t==='potato'&&nextAlive(actor)===b){want='stop';keen=!bucket||topP>.25?.85:.4}
   else if(AVOID.includes(t)&&topP>.9){want='stop';keen=.8}            // I know they're dodging an Eruption: make them draw it
@@ -741,11 +756,42 @@ function findFive(p){
 function richest(p){const o=others(p).filter(q=>q.hand.length);if(!o.length)return null;const m=Math.max(...o.map(q=>q.hand.length));const top=o.filter(q=>q.hand.length>=m-1);return top[rnd(top.length)]}
 
 /* ---------- Hold Up! from you, on someone else's turn ---------- */
-let holdReq=false;
-async function checkHold(){
-  if(!holdReq)return;holdReq=false;
-  const h=me(),c=h.alive&&has(h,'holdup');render();
-  if(c){await act(h,[c]);render();await sleep(300)}
+let hostile=false,skipHold='';
+const ENDS=['duck','uturn','potato','sniper','tuck','megaduck'];
+// How a bot puts the top 3 back: safe first, unless it's setting a trap.
+function botOrder(p,top,t){
+  let trap=hostile;
+  if(!trap&&t==='groupchat'&&G.players[G.cur]===p&&top.some(deadly)&&ENDS.some(x=>has(p,x))){trap=true;p.plan=true}  // bury the next player, then dodge
+  return top.slice().sort((a,b)=>trap?deadly(b)-deadly(a):deadly(a)-deadly(b));
+}
+// Right before someone draws, anyone holding Hold Up! who knows something about the top 3 may jump in.
+async function interject(drawer){
+  if(!G.roy||!G.deck.length)return;
+  let q=drawer;
+  for(let i=0;i<G.players.length;i++){
+    q=nextAlive(q);if(q===drawer)break;
+    const c=has(q,'holdup');if(!c)continue;
+    const top=G.deck.slice(-3).reverse(),seen=top.map((x,j)=>[x,j]).filter(([x])=>x.up||q.know.includes(x.id));
+    if(!seen.length)continue;
+    if(q.human){
+      const key=top.map(x=>x.id).join();
+      if(simAll||key===skipHold)continue;
+      const v=await ask({title:`${drawer.name} is about to draw`,text:`You know: ${seen.map(([x,j])=>`${T[x.t].n} (${['top','2nd','3rd'][j]})`).join(', ')}. Play Hold Up! and rearrange the top 3 first?`,buttons:[{label:'Hold Up!',value:1},{label:'Let them draw',value:0,cls:'ghost'}]});
+      if(v){await act(q,[c]);render()}else skipHold=key;
+    }else{
+      const dz=seen.find(([x])=>deadly(x));
+      if(!dz||dz[1]===0)continue;                               // nothing nasty to move, or it's already on top
+      const keen=(drawer.human?.15:0)+(likelyBucket(drawer)<.5?.6:.25)+agOf(q);
+      if(Math.random()<keen){hostile=true;try{await act(q,[c])}finally{hostile=false}render()}
+    }
+  }
+}
+// Showdown tells: holders sometimes hum; a few bluff.
+function hum(p){
+  const out=G.discard.filter(c=>c.t==='showdown').length+G.players.filter(q=>q.show).length;
+  const was=p.hum;
+  p.hum=out<2&&(has(p,'showdown')&&!p.show?Math.random()<.4:Math.random()<agOf(p)*.5);
+  if(p.hum&&!was)say(`${p.name} is humming a western tune…`);
 }
 /* ---------- bots ---------- */
 function pickVictim(b){
@@ -759,9 +805,8 @@ function pickMark(b,wantBucket){
   return L.slice().sort((x,y)=>(wantBucket?likelyBucket(y)-likelyBucket(x):0)||y.hand.length-x.hand.length+Math.random()-.5)[0];
 }
 async function botTurn(b){
-  await sleep(800);
+  await sleep(800);b.plan=false;
   for(let s=0;s<7;s++){
-    await checkHold();
     const H=t=>has(b,t),bucket=!!H('bucket'),multi=G.turns>1,ag=agOf(b);
     const topC=G.deck[G.deck.length-1],p=belief(b,topC),knownTop=topC&&(topC.up||b.know.includes(topC.id));
     const botC=G.deck[0],bottomP=G.deck.length>1?belief(b,botC):1;
@@ -773,16 +818,18 @@ async function botTurn(b){
       const order=multi?['megaduck','warp','holdup','groupchat','beandip','potato','sniper','tuck','backdoor','duck','uturn']:nb?['potato','duck','uturn','sniper','tuck','beandip','backdoor','warp','holdup','groupchat','megaduck']:['duck','uturn','tuck','warp','holdup','beandip','groupchat','backdoor','potato','sniper','megaduck'];
       for(const t of order){
         if(t==='backdoor'&&bottomP>=Math.min(.5,p))continue;
+        if(b.plan&&!ENDS.includes(t))continue;                     // don't undo my own trap
         const c=H(t);if(c){if(t==='sniper')target=pickVictim(b);return c}
       }
       return p>.9&&(doomed||!bucket)?H('quake'):null;
     };
     const sd=H('showdown');
     if(sd&&!b.show&&others(b).some(q=>q.show)&&Math.random()<.9)play=sd;                          // someone else's Showdown is face-up: call it
-    else if(sd&&!b.show&&cnt(b,'showdown')===1&&Math.random()<.2+ag*.5)play=sd;                   // gamble that someone holds the other one
+    else if(sd&&!b.show&&cnt(b,'showdown')===1&&Math.random()<.08+ag*.3+(others(b).some(q=>q.hum)?.5:0))play=sd;   // gamble — far more likely if someone's humming
     else if(H('crown')&&!b.stash&&b.hand.filter(x=>(VAL[x.t]||1)<=3).length>=4&&Math.random()<.6)play=H('crown');
+    else if(p>.9&&H('groupchat')&&!b.plan&&ENDS.some(t=>H(t))&&Math.random()<.7)play=H('groupchat');   // show everyone, then dodge
     else if(p>.9){                                   // I know the top card is deadly
-      play=doomed||Math.random()<.65?dodge():null;
+      play=doomed||b.plan||Math.random()<.65?dodge():null;
     }else if(knownTop){                         // I know the top card is safe: grab value, then draw
       const st=!bucket&&(steal(3)||steal(2));
       if(st&&Math.random()<.6){play=st.play;target=st.target;if(st.play.length===3)named='bucket'}
@@ -791,7 +838,8 @@ async function botTurn(b){
       const wp=H('warp')||H('holdup');
       if(p>=.08&&H('spyglass')&&Math.random()<.85)play=H('spyglass');
       else if(p>=.1&&wp&&Math.random()<.7)play=wp;
-      else if(p>=.15&&H('groupchat')&&Math.random()<.4)play=H('groupchat');
+      else if(p>=.12&&H('groupchat')&&Math.random()<(ENDS.some(t=>H(t))?.7:.35))play=H('groupchat');
+      else if(H('overtime')&&Math.random()<.3+ag){play=H('overtime');target=pickVictim(b)}
       else if(H('dibs')&&bucket&&Math.random()<.25+ag){play=H('dibs');target=pickMark(b,false)}
       else if(!bucket&&five&&Math.random()<.9)play=five;
       else if(!bucket&&st3&&Math.random()<.85){play=st3.play;target=st3.target;named='bucket'}
@@ -806,13 +854,13 @@ async function botTurn(b){
     }
     if(!play)break;
     const cards=Array.isArray(play)?play:[play];
-    if(['pair','triple','bribe','sniper','dibs'].includes(combo(cards))&&!target)break;
+    if(['pair','triple','bribe','sniper','dibs','overtime'].includes(combo(cards))&&!target)break;
     const r=await act(b,cards,target,named);
     if(r)return r;
     await sleep(650);
   }
   await sleep(450);
-  await checkHold();
+  await interject(b);
   return {kind:await draw(b)==='dead'?'dead':'draw'};
 }
 
@@ -829,7 +877,7 @@ function validPlay(cards){
     return {ok:false,msg:'Combos are 2 or 3 cards with the same name, or 5 cards with different names. Tap a card again to unselect it.'};
   }
   const k=T[t].k;
-  if(k==='act')return {ok:true,target:t==='bribe'||t==='sniper'||t==='dibs',label:`Play ${T[t].n}`};
+  if(k==='act')return {ok:true,target:['bribe','sniper','dibs','overtime'].includes(t),label:`Play ${T[t].n}`};
   if(k==='pet')return {ok:false,msg:'Bean cards only work in combos.'};
   if(k==='nah')return {ok:false,msg:'Save it — you’ll be asked when someone else acts.'};
   return {ok:false,msg:'It works on its own when you draw an Eruption.'};
@@ -837,19 +885,18 @@ function validPlay(cards){
 async function onDraw(){
   if(!G||G.phase!=='you'||busy)return;
   busy=true;render();
-  try{const d=await draw(me());busy=false;finishHuman({kind:d==='dead'?'dead':'draw'})}catch(e){busy=false}
+  try{await interject(me());const d=await draw(me());busy=false;finishHuman({kind:d==='dead'?'dead':'draw'})}catch(e){busy=false}
 }
 async function onPlay(){
-  if(G&&G.phase==='bot'&&G.roy&&me().alive&&has(me(),'holdup')){holdReq=true;render();return}
   if(!G||G.phase!=='you'||busy)return;
   const cards=sel.map(id=>me().hand.find(c=>c.id===id)).filter(Boolean);
   const v=validPlay(cards);if(!v.ok)return;
   let target=null;
   if(v.target){
     const ck=combo(cards);
-    const opts=others(me()).filter(q=>ck==='sniper'||ck==='dibs'||srcOf(q).length);
+    const opts=others(me()).filter(q=>['sniper','dibs','overtime'].includes(ck)||srcOf(q).length);
     if(!opts.length){say('Nobody has any cards to take.');return}
-    target=opts.length===1?opts[0]:await ask({title:'Pick a player',text:ck==='sniper'?'Who has to take 2 turns?':ck==='dibs'?'Whose next draw do you want?':ck==='pair'?'Steal a random card from…':ck==='triple'?'Who do you want to ask for a card?':'Who has to hand you a card?',buttons:[...opts.map(q=>({label:`${q.name} · ${q.hand.length} cards${q.stash&&q.stash.length?` · ${q.stash.length} in crown`:''}`,value:q})),{label:'Cancel',value:null,cls:'ghost'}]});
+    target=opts.length===1?opts[0]:await ask({title:'Pick a player',text:ck==='sniper'?'Who has to take 2 turns?':ck==='overtime'?'Whose next turn becomes a double?':ck==='dibs'?'Whose next draw do you want?':ck==='pair'?'Steal a random card from…':ck==='triple'?'Who do you want to ask for a card?':'Who has to hand you a card?',buttons:[...opts.map(q=>({label:`${q.name} · ${q.hand.length} cards${q.stash&&q.stash.length?` · ${q.stash.length} in crown`:''}`,value:q})),{label:'Cancel',value:null,cls:'ghost'}]});
     if(!target)return;
   }
   let named=null;
@@ -900,7 +947,7 @@ function ask({title,text='',html='',buttons=[],cards=null}){
 
 /* ---------- render ---------- */
 function renderLog(){$('log').innerHTML=G.log.slice(-2).map(m=>`<div>${m}</div>`).join('')}
-const badges=p=>{const b=[];if(p.stash)b.push(`<i style="--c:#e8c23a">Crown ${p.stash.length}</i>`);if(p.show)b.push('<i style="--c:#c8873a">Showdown</i>');if(p.dibs&&p.dibs.length)b.push(`<i style="--c:#e86a9a">Dibs: ${p.dibs.map(d=>G.players[d.by].human?'you':G.players[d.by].name).join(', ')}</i>`);return b.length?`<div class="bdg">${b.join('')}</div>`:''};
+const badges=p=>{const b=[];if(p.stash)b.push(`<i style="--c:#e8c23a">Crown ${p.stash.length}</i>`);if(p.show)b.push('<i style="--c:#c8873a">Showdown</i>');if(p.hum)b.push('<i style="--c:#c8873a">Humming</i>');if(p.ot)b.push('<i style="--c:#6a7a8a">Overtime</i>');if(p.dibs&&p.dibs.length)b.push(`<i style="--c:#e86a9a">Dibs: ${p.dibs.map(d=>G.players[d.by].human?'you':G.players[d.by].name).join(', ')}</i>`);return b.length?`<div class="bdg">${b.join('')}</div>`:''};
 function render(){
   if(!G)return;
   const h=me();
@@ -908,7 +955,7 @@ function render(){
   const cur=G.players[G.cur];
   $('turn').textContent=G.phase==='over'?'Game over':cur.human?(G.turns>1?`Your turn · ${G.turns} to go`:'Your turn'):`${cur.name}’s turn${G.turns>1?` · ${G.turns} to go`:''}`;
   $('deckN').textContent=G.deck.length;
-  const yours=G.phase==='you'&&!busy,hb=G.roy&&G.phase==='bot'&&h.alive&&has(h,'holdup');
+  const yours=G.phase==='you'&&!busy;
   $('deck').classList.toggle('go',yours);
   const top=G.discard[G.discard.length-1];
   $('discard').outerHTML=top?`<div id="discard">${cardHTML(top,true)}</div>`:'<div id="discard" class="slot">Empty</div>';
@@ -924,23 +971,22 @@ function render(){
   lastHandIds=new Set(h.hand.map(c=>c.id));
   const cards=sel.map(id=>h.hand.find(c=>c.id===id)).filter(Boolean);
   const v=validPlay(cards);
-  $('playBtn').disabled=hb?holdReq:!(yours&&v.ok);
-  $('playBtn').textContent=hb?(holdReq?'Holding…':'Hold Up!'):v.ok?v.label:'Play';
-  $('playBtn').classList.toggle('hold',!!hb);
+  $('playBtn').disabled=!(yours&&v.ok);
+  $('playBtn').textContent=v.ok?v.label:'Play';
   $('drawBtn').disabled=!yours;
   let hint;
   if(!h.alive)hint=G.phase==='over'?'':'You’re out. Watching the others…';
   else if(cards.length>1){const l=label(cards);hint=v.ok?`<b>${l[0].toUpperCase()+l.slice(1)}:</b> ${COMBO[combo(cards)]}`:v.msg}
   else if(cards.length){const t=T[cards[0].t];hint=`<b>${t.n}:</b> ${t.d} <i>“${flav(cards[0])}”</i>`}
   else if(yours)hint='Play cards if you like, then <b>draw</b> to end your turn. Tap a card to see what it does.';
-  else hint=G.phase==='over'?'':hb?(holdReq?'You’ll rearrange the pile right before the next move.':'Tap <b>Hold Up!</b> to rearrange the top of the pile before they draw.'):'Waiting for the others…';
+  else hint=G.phase==='over'?'':'Waiting for the others…';
   $('hint').innerHTML=hint;
 }
 function boomFx(){document.body.classList.remove('boom');void document.body.offsetWidth;document.body.classList.add('boom');try{navigator.vibrate&&navigator.vibrate([120,60,200])}catch(e){}}
 function quakeFx(){$('app').animate?.([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:350,iterations:2})}
 
 /* ---------- menus ---------- */
-const RULES=`<ol><li>On your turn, play as many cards as you like — or none.</li><li>Then <b>draw one card</b> to end your turn.</li><li>Draw an <b>Eruption</b> without a <b>Bucket</b> and your bean is toast. With one, you douse it and secretly hide it back in the pile anywhere.</li><li>Last bean standing wins.</li></ol><div class="rules">${['eruption','bucket','duck','potato','quake','spyglass','bribe','nah'].map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div><h2>Combos</h2><ul><li><b>2 matching cards</b> (any two with the same name): steal a random card from a player.</li><li><b>3 matching cards</b>: name a card. If that player has one, they must hand it over.</li><li><b>5 different cards</b>: take any card from the played pile.</li></ul><div class="rules">${PETS.map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div><p>Human Bean, Has-Bean, Gassy Bean, Jitter Bean and Refried do nothing on their own — save them for combos. Any action or combo can be cancelled with a Nah.</p><h2>Aftershock expansion</h2><p>Optional — switch it on from the start screen. Adds 20 cards. The Rumble replaces one Eruption, so there’s still one fewer danger card than players.</p><div class="rules">${EXP.map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div><h2>Royal Beans expansion</h2><p>Optional — switch it on from the start screen. Adds 20 cards: 2 Showdown, 4 Dibs, 4 Overtime, 2 Hold Up!, 2 Tuck In, 2 Group Chat, 2 Bean Dip, 1 Mega Duck and the one and only Bean Crown.</p><ul><li><b>Showdown:</b> a game of chicken. If someone holds the other one — or has it face-up — they burn a Bucket or they’re out. If nobody does, yours waits face-up in front of you.</li><li><b>Hold Up!</b> works on anyone’s turn: tap the red Hold Up! button and you’ll rearrange the pile right before the next draw.</li><li><b>Bean Crown:</b> stashed cards are decoys. Thieves have to take from the stash until it’s empty.</li></ul><div class="rules">${ROY.map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div>`;
+const RULES=`<ol><li>On your turn, play as many cards as you like — or none.</li><li>Then <b>draw one card</b> to end your turn.</li><li>Draw an <b>Eruption</b> without a <b>Bucket</b> and your bean is toast. With one, you douse it and secretly hide it back in the pile anywhere.</li><li>Last bean standing wins.</li></ol><div class="rules">${['eruption','bucket','duck','potato','quake','spyglass','bribe','nah'].map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div><h2>Combos</h2><ul><li><b>2 matching cards</b> (any two with the same name): steal a random card from a player.</li><li><b>3 matching cards</b>: name a card. If that player has one, they must hand it over.</li><li><b>5 different cards</b>: take any card from the played pile.</li></ul><div class="rules">${PETS.map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div><p>Human Bean, Has-Bean, Gassy Bean, Jitter Bean and Refried do nothing on their own — save them for combos. Any action or combo can be cancelled with a Nah. If a move hits you, you’ll be asked; otherwise tap the quick <b>Nah!</b> button on the card spotlight before it goes away.</p><h2>Aftershock expansion</h2><p>Optional — switch it on from the start screen. Adds 20 cards. The Rumble replaces one Eruption, so there’s still one fewer danger card than players.</p><div class="rules">${EXP.map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div><h2>Royal Beans expansion</h2><p>Optional — switch it on from the start screen. Adds 20 cards: 2 Showdown, 4 Dibs, 4 Overtime, 2 Hold Up!, 2 Tuck In, 2 Group Chat, 2 Bean Dip, 1 Mega Duck and the one and only Bean Crown.</p><ul><li><b>Showdown:</b> a game of chicken. If someone holds the other one — or has it face-up — they burn a Bucket or they’re out. If nobody does, yours waits face-up in front of you.</li><li><b>Hold Up!</b> also works on other players’ turns: if you know something about the top 3 when someone goes to draw, you’ll be asked if you want to jump in. The bots can do it to you too.</li><li><b>Humming:</b> a bean humming a western tune might be holding a Showdown… or bluffing.</li><li><b>Bean Crown:</b> stashed cards are decoys. Thieves have to take from the stash until it’s empty.</li></ul><div class="rules">${ROY.map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div>`;
 function rules(){return ask({title:'How to play',html:RULES,buttons:[{label:'Got it',value:1}]})}
 function showStart(){
   runToken++;resume();
@@ -968,12 +1014,17 @@ $('hand').onclick=e=>{const c=e.target.closest('.card');if(c)onCard(+c.dataset.i
 $('hand').onkeydown=e=>{const c=e.target.closest('.card');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();onCard(+c.dataset.id)}};
 BACK=$('deck').querySelector('svg').outerHTML;
 $('spot').onclick=()=>skipFn&&skipFn();
+$('spotNah').onclick=e=>{e.stopPropagation();preNah=true;skipFn&&skipFn()};
 function setPace(v){pace=v;try{localStorage.setItem('lavaBeansPace',v)}catch(e){}document.querySelectorAll('#paceSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===v))}
 setPace(pace);
 let expOn=false,royOn=false;try{expOn=localStorage.getItem('lavaBeansExp')==='1';royOn=localStorage.getItem('lavaBeansRoy')==='1'}catch(e){}
 function setExp(e,r){expOn=e;royOn=r;try{localStorage.setItem('lavaBeansExp',e?'1':'0');localStorage.setItem('lavaBeansRoy',r?'1':'0')}catch(x){}document.querySelectorAll('#expSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x==='exp'?e:r))}
 setExp(expOn,royOn);
 $('expSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.x==='exp'?setExp(!expOn,royOn):setExp(expOn,!royOn)};
+let shortOn=false;try{shortOn=localStorage.getItem('lavaBeansLen')==='1'}catch(e){}
+function setLen(v){shortOn=v;try{localStorage.setItem('lavaBeansLen',v?'1':'0')}catch(e){}document.querySelectorAll('#lenSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.l==='1')===v))}
+setLen(shortOn);
+$('lenSeg').onclick=e=>{const b=e.target.closest('button');if(b)setLen(b.dataset.l==='1')};
 $('paceSeg').onclick=e=>{const b=e.target.closest('button');if(b)setPace(b.dataset.p)};
 $('menu').onclick=async()=>{
   if(!G||!$('modal').hidden)return;
@@ -988,7 +1039,7 @@ $('menu').onclick=async()=>{
 window.claude?.hot?.snapshot(()=>savedSnap?{g:savedSnap}:{});
 const start=d=>{if(d&&d.g)savedSnap=d.g;showStart()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-window.__lava={get G(){return G},render:()=>render(),sim:(n,e,r)=>{turbo=true;simAll=true;expOn=!!e;royOn=!!r;newGame(n)},gallery:()=>ORD.flatMap(t=>[0,1,2].map(v=>cardHTML({id:-1,t,v},true))).join('')};
+window.__lava={get G(){return G},render:()=>render(),spot:(c,t,o)=>spot(c,t,9000,o),sim:(n,e,r,sh)=>{turbo=true;simAll=true;expOn=!!e;royOn=!!r;shortOn=!!sh;newGame(n)},gallery:()=>ORD.flatMap(t=>[0,1,2].map(v=>cardHTML({id:-1,t,v},true))).join('')};
 }
 </script>
 </body>
