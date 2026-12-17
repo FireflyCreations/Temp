@@ -30,3 +30,17 @@ Play as many cards as you like (or none), then draw one card to end your turn.
 
 ## Pace
 Opponents' plays pop up in a spotlight so you can follow them (tap to skip). Choose Relaxed, Normal or Quick on the start screen or in the Menu.
+
+## Aftershock expansion (optional)
+Switch it on from the start screen. Adds 20 cards; the Rumble replaces one Eruption, so there's still one fewer danger card than players.
+
+| Card | Effect |
+|---|---|
+| Rumble (1) | First draw: goes back face-up wherever you choose, visible to all. Second draw: you're out, no Bucket can save you |
+| U-Turn (4) | Reverse turn order and end your turn without drawing |
+| Back Door (4) | End your turn by drawing from the bottom of the pile |
+| Time Warp (4) | Look at the top 3 cards and rearrange them |
+| Sniper Spud (3) | End your turn without drawing; pick any player to take 2 turns |
+| Mystery (4) | Wild bean: counts as any bean card in a pair or three of a kind |
+
+Every card comes in up to three versions with different jokes. The starting player is random.
