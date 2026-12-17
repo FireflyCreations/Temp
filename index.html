@@ -855,14 +855,14 @@ function openTrade(){
   const gs=R.reduce((a,r)=>a+st.give[r],0),ws=R.reduce((a,r)=>a+st.want[r],0);
   const resp=st.resp?`<div>${st.resp.map(o=>`<div class="resp"><span style="--c:${PCOL[P(o.j).col]}"><i class="dot" style="display:inline-block;--c:${PCOL[P(o.j).col]}"></i> ${esc(nm(o.j))}</span>${o.ok?`<button class="sec" data-a="deal" data-r="${o.j}">${isBot(o.j)?'Accept deal':'They accept'}</button>`:'<em>Declines</em>'}</div>`).join('')}</div>`:'';
   sheet(`${X}<h2>Trade</h2>
-<h3>With the bank</h3><p>Pick what you give, then what you get.</p>
-<div class="row5">${R.map(r=>{const rt=rate(i,r);return `<button class="sec${st.bg===r?' sel':''}" data-a="bg" data-r="${r}" ${p.hand[r]>=rt?'':'disabled'}><svg><use href="#i-${r}"/></svg>${rt}:1</button>`}).join('')}</div>
-<div class="row5" style="margin-top:6px">${R.map(r=>`<button class="sec${st.bw===r?' sel':''}" data-a="bw" data-r="${r}" ${G.bank[r]>0&&r!==st.bg?'':'disabled'}><svg><use href="#i-${r}"/></svg>Get</button>`).join('')}</div>
-<button class="pri" data-a="bank" ${st.bg&&st.bw?'':'disabled'}>${st.bg&&st.bw?`Give ${rate(i,st.bg)} ${RN[st.bg]}, get 1 ${RN[st.bw]}`:'Bank trade'}</button>
+<h3>With the bank</h3><p>Top row: what you get. Bottom row: what you give.</p>
+<div class="row5">${R.map(r=>`<button class="sec${st.bw===r?' sel':''}" data-a="bw" data-r="${r}" ${G.bank[r]>0&&r!==st.bg?'':'disabled'}><svg><use href="#i-${r}"/></svg>Get</button>`).join('')}</div>
+<div class="row5" style="margin-top:6px">${R.map(r=>{const rt=rate(i,r);return `<button class="sec${st.bg===r?' sel':''}" data-a="bg" data-r="${r}" ${p.hand[r]>=rt?'':'disabled'}><svg><use href="#i-${r}"/></svg>${rt}:1</button>`}).join('')}</div>
+<button class="pri" data-a="bank" ${st.bg&&st.bw?'':'disabled'}>${st.bg&&st.bw?`Get 1 ${RN[st.bw]} for ${rate(i,st.bg)} ${RN[st.bg]}`:'Bank trade'}</button>
 <h3>With players</h3>
-<div class="two"><div><p>You give</p>${R.map(r=>stepper(r,'',st.give[r],p.hand[r],'gm','gp')).join('')}</div>
-<div><p>You ask for</p>${R.map(r=>stepper(r,'',st.want[r],null,'wm','wp')).join('')}</div></div>
-<button class="pri" data-a="offer" ${gs&&ws?'':'disabled'}>Offer ${gs} for ${ws}</button>${resp}`,
+<div class="two"><div><p>You ask for</p>${R.map(r=>stepper(r,'',st.want[r],null,'wm','wp')).join('')}</div>
+<div><p>You give</p>${R.map(r=>stepper(r,'',st.give[r],p.hand[r],'gm','gp')).join('')}</div></div>
+<button class="pri" data-a="offer" ${gs&&ws?'':'disabled'}>Ask for ${ws}, give ${gs}</button>${resp}`,
   (a,r)=>{
    if(a==='bg'){st.bg=r;if(st.bw===r)st.bw=null}
    if(a==='bw')st.bw=r;
