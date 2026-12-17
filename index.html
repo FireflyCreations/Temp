@@ -165,6 +165,23 @@ header nav{display:flex;gap:6px}
 .help li{margin:4px 0}
 .ic{display:inline-flex;align-items:center;gap:2px;vertical-align:middle}
 .ic svg{width:18px;height:18px}
+@media(prefers-reduced-motion:no-preference){
+ .pop{animation:pop2 .5s cubic-bezier(.3,1.7,.5,1);transform-box:fill-box;transform-origin:center}
+ @keyframes pop2{from{transform:scale(0)}}
+ .ring{animation:ring 1.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+ @keyframes ring{to{transform:scale(.8);opacity:.4}}
+ #sheet-bg.top #sheet{animation:slide .35s cubic-bezier(.2,1,.4,1)}
+ @keyframes slide{from{transform:translateY(-130%)}}
+}
+.lift{transform:translateY(-10px) scale(1.25);transform-box:fill-box;transform-origin:center bottom}
+.fly{position:fixed;z-index:30;width:34px;height:42px;border-radius:7px;background:var(--rc);display:grid;place-items:center;box-shadow:0 4px 10px #0008;pointer-events:none;left:0;top:0}
+.fly svg{width:24px;height:24px}
+#sheet-bg.top{place-items:start center;background:#03051066;padding-top:calc(8px + env(safe-area-inset-top,0px))}
+.offer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.orow{display:flex;align-items:center;gap:10px;font-weight:900;margin:4px 0}
+.orow .arr{width:22px;height:22px}
+.oc{width:38px;height:46px;border-radius:8px;background:var(--rc);display:grid;place-items:center}.oc svg{width:26px;height:26px}
+.obtn{display:flex;gap:8px}.obtn button{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;padding:0}.obtn svg{width:26px;height:26px}
 #toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--sand);color:#0a1030;font-weight:900;padding:8px 16px;border-radius:999px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 </style>
@@ -327,7 +344,16 @@ function buildGeo(shape){
 }
 
 /* ---------- state ---------- */
-let G=null,busyId=null,sheetH=null,lastHand=null;
+let G=null,busyId=null,sheetH=null,lastHand=null,fx=[],prevB=null,lastRob=null;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function hexXY(h){const bd=$('board'),pt=bd.createSVGPoint();pt.x=H[h].x;pt.y=H[h].y;const q=pt.matrixTransform(bd.getScreenCTM());return{x:q.x,y:q.y}}
+const elXY=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}};
+const tgtEl=j=>j===viewer()?$('hand'):$('players').children[j];
+function fly(a,toEl,r,delay){
+ if(calm()||!toEl)return;const b=elXY(toEl),d=document.createElement('div');d.className='fly';
+ d.style.setProperty('--rc',r?RC[r]:'#8c96c8');d.innerHTML=r?`<svg><use href="#i-${r}"/></svg>`:'';document.body.appendChild(d);
+ d.animate([{transform:`translate(${a.x-17}px,${a.y-21}px) scale(.3)`,opacity:0},{transform:`translate(${a.x-17}px,${a.y-40}px) scale(1.15)`,opacity:1,offset:.3},{transform:`translate(${b.x-17}px,${b.y-21}px) scale(.6)`,opacity:.8}],{duration:950,delay,easing:'cubic-bezier(.5,0,.3,1)',fill:'both'}).onfinish=()=>d.remove();
+}
 const P=i=>G.players[i];
 const nm=i=>P(i).name;
 const isBot=i=>P(i).bot;
@@ -412,14 +438,16 @@ function checkWin(){
  return false;
 }
 function produce(sum){
+ const fl=[],okR=new Set();
  const claims=Object.fromEntries(R.map(r=>[r,{}]));
  H.forEach((h,hi)=>{const t=G.tiles[hi];if(t.n!==sum)return;if(hi===G.robber){log(`The raider blocks ${RN[t.t].toLowerCase()} on ${sum}`);return}
-  h.v.forEach(v=>{const b=G.verts[v];if(b.o!=null)claims[t.t][b.o]=(claims[t.t][b.o]||0)+b.k})});
+  h.v.forEach(v=>{const b=G.verts[v];if(b.o!=null){claims[t.t][b.o]=(claims[t.t][b.o]||0)+b.k;fl.push([hi,b.o,t.t,b.k])}})});
  const got={};
  R.forEach(r=>{const c=claims[r],ks=Object.keys(c),tot=ks.reduce((a,k)=>a+c[k],0);if(!tot)return;
-  if(tot<=G.bank[r])ks.forEach(k=>{give(+k,r,c[k]);(got[k]=got[k]||[]).push(`+${c[k]} ${RN[r]}`)});
-  else if(ks.length===1&&G.bank[r]>0){const k=ks[0],n=G.bank[r];give(+k,r,n);(got[k]=got[k]||[]).push(`+${n} ${RN[r]}`)}
+  if(tot<=G.bank[r])ks.forEach(k=>{give(+k,r,c[k]);okR.add(r);(got[k]=got[k]||[]).push(`+${c[k]} ${RN[r]}`)});
+  else if(ks.length===1&&G.bank[r]>0){const k=ks[0],n=G.bank[r];give(+k,r,n);okR.add(r);(got[k]=got[k]||[]).push(`+${n} ${RN[r]}`)}
   else log(`The bank is short of ${RN[r].toLowerCase()}: nobody collects it`)});
+ fx.push(()=>fl.filter(f=>okR.has(f[2])).forEach((f,n)=>{for(let k=0;k<f[3];k++)fly(hexXY(f[0]),tgtEl(f[1]),f[2],n*110+k*80)}));
  const parts=Object.keys(got).map(k=>`${nm(+k)} ${got[k].join(' ')}`);
  log(parts.length?parts.join(' · '):'Nobody collects anything',-1);
  const me=String(viewer());if(got[me])toast(got[me].join('  '));
@@ -428,6 +456,7 @@ const victims=(i,h)=>[...new Set(H[h].v.map(v=>G.verts[v].o).filter(o=>o!=null&&
 function steal(i,j){
  const pool=R.flatMap(r=>Array(P(j).hand[r]).fill(r));if(!pool.length)return;
  const r=pool[Math.floor(Math.random()*pool.length)];xfer(j,i,r,1);
+ const show=i===viewer()||j===viewer()?r:null;fx.push(()=>fly(elXY(tgtEl(j)),tgtEl(i),show,0));
  log(`${nm(i)} took a card from ${nm(j)}`,i);
  if(i===viewer())toast(`You took 1 ${RN[r]}`);else if(j===viewer())toast(`${nm(i)} took your ${RN[r]}`);
 }
@@ -749,7 +778,7 @@ $('status').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 
 /* ---------- sheets ---------- */
 function sheet(html,h,lock,cover){$('sheet').innerHTML=html;const bg=$('sheet-bg');bg.hidden=false;bg.dataset.lock=lock?'1':'';bg.classList.toggle('cover',!!cover);sheetH=h;const f=$('sheet').querySelector('button:not(:disabled)');if(f)f.focus({preventScroll:true})}
-function closeSheet(){$('sheet-bg').hidden=true;sheetH=null;$('sheet').innerHTML=''}
+function closeSheet(){$('sheet-bg').hidden=true;$('sheet-bg').classList.remove('top');sheetH=null;$('sheet').innerHTML=''}
 $('sheet').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.dataset.a==='close'){closeSheet();render();return}if(sheetH)sheetH(b.dataset.a,b.dataset.r,b)});
 $('sheet-bg').addEventListener('click',e=>{if(e.target===$('sheet-bg')&&!$('sheet-bg').dataset.lock){closeSheet();render()}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet-bg').hidden&&!$('sheet-bg').dataset.lock){closeSheet();render()}});
@@ -767,7 +796,10 @@ function humanDiscard(i,n){
 }
 function chooseVictim(vs){return new Promise(res=>sheet(`<h2>Take a card from…</h2><div class="col">${vs.map(j=>`<button class="pbtn" data-a="v" data-r="${j}" style="--c:${PCOL[P(j).col]}"><i></i>${esc(nm(j))}: ${hsize(P(j))} cards</button>`).join('')}</div>`,(a,r)=>{closeSheet();res(+r)},true))}
 function askHuman(j,from,g,want){
- return new Promise(res=>sheet(`<h2>${esc(nm(from))} wants to trade</h2><p>${humans()>1?esc(nm(j))+', ':''}${esc(nm(from))} offers ${ic(g,1)} ${RN[g]} for your ${ic(want,1)} ${RN[want]}.</p><div class="two"><button class="sec" data-a="no">Decline</button><button class="pri" style="margin:0" data-a="yes">Accept</button></div>`,(a)=>{closeSheet();res(a==='yes')},true));
+ const card=r=>`<span class="oc" style="--rc:${RC[r]}" title="${RN[r]}"><svg><use href="#i-${r}"/></svg></span>`;
+ const arr=(up,c)=>`<svg class="arr" viewBox="0 0 24 24"><path d="${up?'M12 3l8 9h-5v9H9v-9H4z':'M12 21l8-9h-5V3H9v9H4z'}" fill="${c}"/></svg>`;
+ return new Promise(res=>{sheet(`<div class="offer"><div><div class="orow"><i class="dot" style="--c:${PCOL[P(from).col]}"></i>${esc(nm(from))} offers ${arr(0,'#5fd39a')}${card(g)}</div><div class="orow"><i class="dot" style="--c:${PCOL[P(j).col]}"></i>${humans()>1?esc(nm(j))+' gives':'You give'} ${arr(1,'#ff4d6d')}${card(want)}</div></div>
+<div class="obtn"><button class="sec" data-a="no" aria-label="Decline"><svg><use href="#u-x"/></svg></button><button class="pri" style="margin:0" data-a="yes" aria-label="Accept"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`,(a)=>{closeSheet();res(a==='yes')},true);$('sheet-bg').classList.add('top')});
 }
 function openTrade(){
  const i=G.cur,p=P(i),st={bg:null,bw:null,give:{},want:{},resp:null};
@@ -859,18 +891,20 @@ function renderBoard(){
   if(t.n){const p=pips(t.n);s+=`<circle class="tok" cx="${h.x}" cy="${h.y}" r="21"/><text class="num${hi?' hi':''}" x="${h.x}" y="${h.y+6}">${t.n}</text>${[...Array(p)].map((_,k)=>`<circle class="pip${hi?' hi':''}" cx="${h.x+(k-(p-1)/2)*4.6}" cy="${h.y+14}" r="1.8"/>`).join('')}`}
   s+='</g>';
  });
- const r=H[G.robber];s+=`<use href="#squall" x="${r.x-30}" y="${r.y-58}" width="60" height="50"/>`;
- tg.h.forEach(h=>{s+=`<polygon class="tgth" data-k="h" data-i="${h}" points="${hexPts(H[h].x,H[h].y,S*.9)}"/>`});
+ const r=H[G.robber],np=prevB&&prevB.id===G.id;s+=`<use id="raider" class="${G.mode==='robber'&&myTurn()?'lift':''}" href="#squall" x="${r.x-30}" y="${r.y-58}" width="60" height="50"/>`;
+ tg.h.forEach(h=>{s+=`<circle class="ring" cx="${H[h].x}" cy="${H[h].y}" r="30" fill="#8ff3ff22" stroke="#8ff3ff" stroke-width="3" pointer-events="none"/><polygon class="tgth" data-k="h" data-i="${h}" points="${hexPts(H[h].x,H[h].y,S*.9)}"/>`});
  G.edges.forEach((o,e)=>{if(o==null)return;const a=V[E[e].a],b=V[E[e].b],k=.17,x1=a.x+(b.x-a.x)*k,y1=a.y+(b.y-a.y)*k,x2=b.x+(a.x-b.x)*k,y2=b.y+(a.y-b.y)*k;
-  s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PCOL[P(o).col]}" stroke-opacity=".3" stroke-width="15" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PCOL[P(o).col]}" stroke-width="6" stroke-linecap="round"/>`});
+  s+=`<g class="${np&&prevB.e[e]!==o?'pop':''}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PCOL[P(o).col]}" stroke-opacity=".3" stroke-width="15" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PCOL[P(o).col]}" stroke-width="6" stroke-linecap="round"/></g>`});
  tg.e.forEach(e=>{const a=V[E[e].a],b=V[E[e].b],k=.2,x1=a.x+(b.x-a.x)*k,y1=a.y+(b.y-a.y)*k,x2=b.x+(a.x-b.x)*k,y2=b.y+(a.y-b.y)*k;
   s+=`<line class="tgte" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="hit" data-k="e" data-i="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="26"/>`});
  G.verts.forEach((b,v)=>{if(b.o==null)return;const{x,y}=V[v],c=PCOL[P(b.o).col];
-  s+=b.k===1?`<path d="M${x-11},${y+8} V${y+2} A11,11 0 0 1 ${x+11},${y+2} V${y+8}Z" fill="${c}" stroke="#05070f" stroke-width="2.2" stroke-linejoin="round"/><path d="M${x-5},${y-3} A6,6 0 0 1 ${x+1},${y-7}" stroke="#fff9" stroke-width="2" fill="none"/>`
-   :`<path d="M${x-16},${y+11} V${y+4} A8,8 0 0 1 ${x-2},${y+1} V${y-14} H${x+5} V${y-1} A9,9 0 0 1 ${x+16},${y+4} V${y+11}Z" fill="${c}" stroke="#05070f" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${x+1.5}" cy="${y-16}" r="3" fill="#fff"/>`});
+  s+=`<g class="${np&&prevB.v[v]!==b.o*3+b.k?'pop':''}">`+(b.k===1?`<path d="M${x-11},${y+8} V${y+2} A11,11 0 0 1 ${x+11},${y+2} V${y+8}Z" fill="${c}" stroke="#05070f" stroke-width="2.2" stroke-linejoin="round"/><path d="M${x-5},${y-3} A6,6 0 0 1 ${x+1},${y-7}" stroke="#fff9" stroke-width="2" fill="none"/>`
+   :`<path d="M${x-16},${y+11} V${y+4} A8,8 0 0 1 ${x-2},${y+1} V${y-14} H${x+5} V${y-1} A9,9 0 0 1 ${x+16},${y+4} V${y+11}Z" fill="${c}" stroke="#05070f" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${x+1.5}" cy="${y-16}" r="3" fill="#fff"/>`)+'</g>'});
  if(pick&&G.mode){const c=PCOL[P(G.cur).col];if(pick.k==='v'){const{x,y}=V[pick.i];s+=`<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#fff" stroke-width="3"/><circle class="ghost" cx="${x}" cy="${y}" r="11" fill="${c}"/>`}else{const a=V[E[pick.i].a],b=V[E[pick.i].b];s+=`<line class="ghost" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`}}
  tg.v.forEach(v=>{const{x,y}=V[v];s+=`<circle class="tgt" cx="${x}" cy="${y}" r="13"/><circle class="hit" data-k="v" data-i="${v}" cx="${x}" cy="${y}" r="22"/>`});
  $('layer').innerHTML=s;
+ if(np&&lastRob!=null&&lastRob!==G.robber&&!calm()){const a=H[lastRob];$('raider').animate([{transform:`translate(${a.x-r.x}px,${a.y-r.y}px)`},{transform:'none'}],{duration:650,easing:'cubic-bezier(.4,0,.2,1)'})}
+ lastRob=G.robber;prevB={id:G.id,e:G.edges.slice(),v:G.verts.map(b=>b.o==null?null:b.o*3+b.k)};
 }
 const FACES={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function render(){
@@ -905,6 +939,7 @@ function render(){
  am.textContent=me&&G.phase==='roll'?'Roll':'End turn';
  am.disabled=!(me&&(G.phase==='roll'||(G.phase==='main'&&!G.mode)));
  $('log').innerHTML=G.log.slice(-6).map(l=>`<div>${l.i>=0?`<i class="dot" style="display:inline-block;width:9px;height:9px;margin-right:5px;--c:${PCOL[P(l.i).col]}"></i>`:''}${esc(l.m)}</div>`).join('');
+ const q=fx.splice(0);if(q.length)requestAnimationFrame(()=>q.forEach(f=>f()));
  try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}
 }
 function statusText(){
