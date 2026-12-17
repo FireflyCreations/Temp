@@ -242,6 +242,10 @@ function makiEV(arr,i,left){
   let t=0;for(const z of ZS)t+=makiPts(arr.map((a,j)=>Math.max(0,a+.35*left+1.1*Math.sqrt(left)*z[j])))[i];
   return t/ZS.length;
 }
+function pudEV(arr,i,turns){
+  let t=0;for(const z of ZS)t+=puddingPts(arr.map((a,j)=>Math.max(0,Math.round(a+.09*turns+.3*Math.sqrt(turns)*z[j]))))[i];
+  return t/ZS.length;
+}
 const atLeast=(e,m)=>m===1?1-Math.exp(-e):1-Math.exp(-e)*(1+e);
 function val(p,t,left,i){
   const c=count(p.tray),k=c[t]||0,w=freeW(p);
@@ -255,10 +259,12 @@ function val(p,t,left,i){
     case'wasabi':return w?.3:3.7*atLeast(avail(p,['squid','salmon'],left),1);
     case'chop':return c.chop?.1:left>=4?2*Math.min(1,(left-3)/3):0;
     case'pudding':{
-      const arr=P().map(pudNow);arr[i]=pudNow(p);
-      if(S.round<3)return 2+(arr[i]===Math.min(...arr)?1.8:0);
-      const before=puddingPts(arr)[i];arr[i]++;const after=puddingPts(arr)[i];
-      return .8+(after-before)*(left>=2?.75:.95);
+      /* project everyone's end-of-game pudding count (more uncertain with more turns
+         left in the game) and average the +6/-6 payout, so a turn-1 pudding is not
+         mistaken for escaping last place */
+      const arr=P().map(pudNow);arr[i]=pudNow(p);const turns=left+(3-S.round)*HS[S.n];
+      const before=pudEV(arr,i,turns);arr[i]++;
+      return 1.6*(pudEV(arr,i,turns)-before)+.8;
     }
     default:{
       const arr=P().map(q=>icons(q.tray));arr[i]=icons(p.tray);
