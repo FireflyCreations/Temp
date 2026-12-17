@@ -78,6 +78,7 @@ h2 span{font:700 14px Nunito,sans-serif;color:var(--mut)}
 .win{background:var(--red);color:#fff8ec;border-radius:16px;padding:14px 16px;margin-bottom:6px}
 .win h3{margin:0}
 .log{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}.log summary{font-weight:900;cursor:pointer;min-height:44px;display:flex;align-items:center}.log p{font-size:14px;color:var(--mut);margin:0 0 8px}.log textarea{width:100%;margin-top:10px;font:13px/1.4 ui-monospace,Menlo,monospace;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)}
+.talk{margin:10px 0 0;font-size:15px}.talk b{font-weight:900}
 .rules h4{margin:16px 0 4px;font-size:16px;font-weight:900}
 .rules p,.rules li{font-size:15px;margin:0 0 6px}
 .rules ul{padding-left:20px;margin:0}
@@ -135,7 +136,7 @@ const T={
 const ORDER=Object.keys(T);
 const MIX={tempura:14,sashimi:14,dumpling:14,maki2:12,maki3:8,maki1:6,salmon:10,squid:5,egg:5,pudding:10,wasabi:6,chop:4};
 const DUMP=[0,1,3,6,10,15],HS={2:10,3:9,4:8,5:7};
-const NAMES=['You','Hana','Kenji','Momo','Taro'],HUE=['#b3261e','#2f7fb3','#4f8a2a','#d9822b','#7b5ea7'];
+const HUE=['#b3261e','#2f7fb3','#4f8a2a','#d9822b','#7b5ea7'];
 
 const rice='<ellipse cx="50" cy="47" rx="31" ry="11" fill="#fff" stroke="#e2d8c6" stroke-width="1.5"/>';
 const slab=(f,s)=>`<path d="M17 40Q19 22 50 21Q81 22 83 40Q81 47 50 45Q19 47 17 40Z" fill="${f}" stroke="${s}" stroke-width="1.5"/>`;
@@ -174,11 +175,15 @@ const pudNow=p=>p.pud+(S.phase==='pick'||S.phase==='reveal'?(count(p.tray).puddi
 
 function newGame(){
   const deck=[];for(const k in MIX)for(let i=0;i<MIX[k];i++)deck.push(k);
-  S={n:cfg.n,both:cfg.both,round:1,log:[],deck:shuffle(deck),phase:'pick',sel:[],reveal:null,res:null,
-     players:NAMES.slice(0,cfg.n).map((name,i)=>({name,bot:i>0,hue:HUE[i],hand:[],tray:[],pud:0,score:0,rounds:[],pudPts:0}))};
+  const names=['You',...shuffle(POOL.slice())],styles=shuffle(Object.keys(STYLES));
+  S={n:cfg.n,both:cfg.both,round:1,log:[],sty:{},talk:[],deck:shuffle(deck),phase:'pick',sel:[],reveal:null,res:null,
+     players:names.slice(0,cfg.n).map((name,i)=>({name,bot:i>0,hue:HUE[i],hand:[],tray:[],pud:0,score:0,rounds:[],pudPts:0,
+       sty:i?persona(styles[i-1]):null,noise:i?.4+Math.random()*1.2:0}))};
   deal();
 }
-function deal(){for(const p of P()){p.hand=S.deck.splice(0,HS[S.n]);p.tray=[]}S.sel=[];S.reveal=null;S.phase='pick';autoSel()}
+function deal(){for(const p of P()){p.hand=S.deck.splice(0,HS[S.n]);p.tray=[]}
+  if(S.sty)S.sty[S.round]=P().slice(1).map(p=>`${p.name} ${p.sty?STYLES[p.sty.k].n:''}`).join(', ');
+ S.sel=[];S.reveal=null;S.phase='pick';autoSel()}
 function autoSel(){if(me().hand.length===1)S.sel=[0]}
 
 function place(p,t){
@@ -284,7 +289,8 @@ function denial(p,t,left){
 }
 function botPick(p){
   const left=p.hand.length-1,me=P().indexOf(p);
-  const score=(q,i,l)=>val(q,q.hand[i],l,me)+.45*denial(p,q.hand[i],left)+Math.random()*.6;
+  const dn=.45*((p.sty&&STYLES[p.sty.k].deny)||1),nz=p.noise||.6;
+  const score=(q,i,l)=>val(q,q.hand[i],l,me)*styleMult(p,q.hand[i])+dn*denial(p,q.hand[i],left)+Math.random()*nz;
   const rank=(q,skip,l)=>q.hand.map((_,i)=>[i,i===skip?-99:score(q,i,l)]).sort((a,b)=>b[1]-a[1]);
   const first=rank(p,-1,left)[0][0];
   if(hasChop(p)&&p.hand.length>=2){
@@ -295,6 +301,46 @@ function botPick(p){
     if(v2>=1.5||left<=2)return[first,i2];
   }
   return[first];
+}
+
+/* ---------- personalities ----------
+   Each bot plays like a different person: a hidden play style (how much they like
+   each kind of card), their own sloppiness, and a taste for blocking. During a round
+   they steer away from whatever the player passing to them is collecting; between
+   rounds they learn from wasted cards and sometimes switch style (more often when
+   behind), saying so at the table. */
+const POOL=['Hana','Kenji','Momo','Taro','Yuki','Sora','Ren','Aiko','Mei','Daichi','Emi','Kaito','Nana','Riku'];
+const STYLES={
+  sets:{n:'set builder',w:{sashimi:1.3,tempura:1.25,dumpling:1.1,maki:.75,nigiri:.85,wasabi:.85,pudding:.9},say:['Time to build some proper sets.','Sashimi trio or bust.']},
+  nigiri:{n:'nigiri fan',w:{nigiri:1.25,wasabi:1.35,sashimi:.8,tempura:.9,maki:.8,dumpling:.9},say:['Wasabi on everything from now on.','I\'m sticking to nigiri.']},
+  maki:{n:'roll hunter',w:{maki:1.5,sashimi:.85,pudding:.9},say:['Those rolls are mine this round.','Watch me win the maki.']},
+  dumpling:{n:'dumpling hoarder',w:{dumpling:1.45,sashimi:.85,maki:.8},say:['Dumplings. Lots of dumplings.','Going all in on dumplings.']},
+  sweet:{n:'sweet tooth',w:{pudding:2.3,maki:.85},say:['Saving room for dessert.','Nobody\'s beating me on puddings.']},
+  open:{n:'opportunist',w:{},deny:1.6,say:['I\'ll just take whatever\'s best.','Keeping my options open.']}
+};
+const cat=t=>T[t].ic?'maki':T[t].v?'nigiri':t;
+const pick1=a=>a[Math.random()*a.length|0];
+const persona=k=>({k,w:{...STYLES[k].w}});
+function styleMult(p,t){
+  const c=cat(t);let m=(p.sty&&p.sty.w[c])||1;
+  const n=S.n,up=P()[(P().indexOf(p)-dir()+n)%n];
+  if(up&&up!==p&&['sashimi','tempura','dumpling','maki'].includes(c)){
+    const have=c==='maki'?icons(up.tray)/2:(count(up.tray)[t]||0);
+    if(have>=2)m*=.85; /* they're collecting it: don't fight them for it */
+  }
+  return m;
+}
+function adapt(i,res){
+  const p=P()[i];if(!p.sty)return null;
+  const w=p.sty.w,c=count(p.tray),r=res[i],nudge=(k,f)=>{w[k]=Math.min(1.7,Math.max(.5,(w[k]||1)*f))};
+  if((c.sashimi||0)%3)nudge('sashimi',.85);else if(c.sashimi)nudge('sashimi',1.08);
+  if((c.tempura||0)%2)nudge('tempura',.9);
+  if((c.maki1||0)+(c.maki2||0)+(c.maki3||0)>=2&&!r.maki)nudge('maki',.75);else if(r.maki===6)nudge('maki',1.1);
+  if((c.dumpling||0)>=4)nudge('dumpling',1.1);
+  if(p.tray.some(x=>x.t==='wasabi'&&!x.used))nudge('wasabi',.85);else if(p.tray.some(x=>x.w))nudge('wasabi',1.05);
+  const behind=P().filter(q=>q.score>p.score).length;
+  if(Math.random()<.15+.12*behind){const k=pick1(Object.keys(STYLES).filter(x=>x!==p.sty.k));p.sty=persona(k);return pick1(STYLES[k].say)}
+  return null;
 }
 
 /* ---------- flow ---------- */
@@ -315,6 +361,7 @@ function endRound(){
   const res=scoreRound();
   P().forEach((p,i)=>{p.rounds.push(res[i]);p.score+=res[i].total;p.pud+=count(p.tray).pudding||0});
   S.res=res;
+  S.talk=S.round<3?P().map((p,i)=>i?{i,text:adapt(i,res)}:null).filter(x=>x&&x.text):[];
   if(S.round===3){const pp=puddingPts();P().forEach((p,i)=>{p.pudPts=pp[i];p.score+=pp[i]});S.phase='end'}
   else S.phase='round';
 }
@@ -402,6 +449,7 @@ const brk=r=>Object.keys(LAB).filter(k=>r[k]).map(k=>`${LAB[k]} ${r[k]}`).join('
 function roundSheet(){
   const order=P().map((q,i)=>i).sort((a,b)=>S.res[b].total-S.res[a].total);
   return `<h3>Round ${S.round} scored</h3>${order.map(i=>{const q=P()[i];return`<div class="row">${av(q)}<b>${esc(q.name)}</b><span class="pts">+${S.res[i].total}<small>${q.score} total</small></span><p>${brk(S.res[i])}</p></div>`}).join('')}
+  ${(S.talk||[]).map(x=>`<p class="talk"><b>${esc(P()[x.i].name)}:</b> “${esc(x.text)}”</p>`).join('')}
   <div class="acts"><button class="go" data-a="next">Deal round ${S.round+1}</button></div>`;
 }
 function endSheet(){
@@ -419,7 +467,7 @@ function logText(){
   const nm=t=>T[t].n,L=[`Kaiten match log · ${S.n} players · pass both ways ${S.both?'on':'off'}`];
   let r=0,turn=0;
   for(const e of S.log){
-    if(e.r!==r){r=e.r;turn=0;L.push('',`Round ${r} (passing ${S.both&&r===2?'right':'left'})`)}
+    if(e.r!==r){r=e.r;turn=0;L.push('',`Round ${r} (passing ${S.both&&r===2?'right':'left'})`);if(S.sty&&S.sty[r])L.push(`Styles: ${S.sty[r]}`)}
     L.push(`Turn ${++turn}`);
     P().forEach((p,i)=>L.push(`  ${p.name}: took ${e.k[i].map(nm).join(' + ')}${e.k[i].length>1?' (chopsticks)':''} from [${e.h[i].map(nm).join(', ')}]`));
   }
@@ -448,7 +496,7 @@ function rulesSheet(){
   <li><b>Don't join a maki war.</b> Take just enough to win cheaply, or let others burn turns on it.</li>
   <li><b>Avoid last place in puddings</b> — one or two usually dodges the −6.</li>
   <li><b>Late in a round, watch your neighbour.</b> If the player you pass to needs one card to finish a set, taking it can be your best move.</li></ul>
-  <p>The bots play by these tips, with a little randomness.</p></div>
+  <p>The bots know these tips too, but each plays like a different person with their own habits, and they change plans as the game goes.</p></div>
   <div class="acts"><button class="go" data-a="close">Got it</button></div>`;
 }
 function peekSheet(i){
