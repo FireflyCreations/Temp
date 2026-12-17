@@ -52,7 +52,7 @@ h2 span{font:700 14px Nunito,sans-serif;color:var(--mut)}
 /* action bar */
 .bar{position:sticky;bottom:0;margin:6px calc(-1*max(16px,env(safe-area-inset-right))) 0;background:var(--panel);border-top:2px solid var(--line);padding:10px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
 .bar p{margin:0;flex:1;font-size:15px;line-height:1.35}
-.bar p b{font-weight:900}.bar p em{font-style:normal;color:var(--red);font-weight:800}
+.bar p b{font-weight:900}.bar .dk{color:var(--mut);font-weight:700}.bar p em{font-style:normal;color:var(--red);font-weight:800}
 .go{background:var(--red);color:#fff8ec;border:0;border-radius:14px;min-height:48px;padding:0 22px;font:17px "Mochiy Pop One",sans-serif;box-shadow:0 3px 0 #6e1410}
 .go:disabled{opacity:.45;box-shadow:none}
 .go.alt{background:var(--nori);box-shadow:0 3px 0 #000}
@@ -321,6 +321,12 @@ function setupView(){
   </div>`;
 }
 
+/* how many of this card the 108-card deck holds */
+function deckNote(t){
+  const n=MIX[t],name=`${T[t].n} cards`;
+  const maki=T[t].ic?` (${MIX.maki1+MIX.maki2+MIX.maki3} maki in all)`:'';
+  return `<span class="dk">There are ${n} ${name} in the 108-card deck${maki}.</span>`;
+}
 /* plain-language help for a card, given what is already on plate q */
 function help(q,t){
   const c=count(q.tray),k=c[t]||0,w=freeW(q),pl=(n,a)=>n+' '+a+(n===1?'':'s');
@@ -346,7 +352,7 @@ function gameView(){
   const opps=P().slice(1).map((q,i)=>`<button class="opp" data-a="peek" data-i="${i+1}" aria-label="See ${esc(q.name)}'s plate">${av(q)}<b>${esc(q.name)}</b><span class="sc">${q.score}</span><span class="mini">${minis(q)||'—'}${pudNow(q)?`<span>${art('pudding')}${pudNow(q)}</span>`:''}</span></button>`).join('');
   const cards=hand.map((t,i)=>{const k=S.sel.indexOf(i);return`<button class="card" style="--c:${T[t].c}" data-a="card" data-i="${i}" aria-pressed="${k>=0}">${k>=0&&S.sel.length>1?`<span class="n">${k+1}</span>`:''}${art(t)}<b>${T[t].n}</b><small>${T[t].h}</small></button>`}).join('');
   let msg;
-  const tip=i=>{const t=hand[i],q={tray:p.tray.map(x=>({...x})),pud:p.pud};if(S.sel.length===2&&i===S.sel[1])place(q,hand[S.sel[0]]);return `<b>${T[t].n}</b> ${help(q,t)}`};
+  const tip=i=>{const t=hand[i],q={tray:p.tray.map(x=>({...x})),pud:p.pud};if(S.sel.length===2&&i===S.sel[1])place(q,hand[S.sel[0]]);return `<b>${T[t].n}</b> ${help(q,t)} ${deckNote(t)}`};
   if(hand.length===1)msg=`Last card — it comes to you automatically. ${tip(0)}`;
   else if(!S.sel.length)msg=chop?'Tap a dish to see what it does. Your chopsticks let you take two.':'Tap a dish to see what it does, then keep it.';
   else if(S.sel.length===1)msg=tip(S.sel[0])+(chop?' <em>Tap another card to use chopsticks.</em>':'');
