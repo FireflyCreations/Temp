@@ -206,29 +206,23 @@ const T={
   rumble:{n:'Rumble',k:'boom',c:'#8a2a0a',s:'2nd draw: out!',d:'The first time it’s drawn, it goes back in the pile face-up where everyone can see it. The second time, you’re out — a Bucket can’t save you.',f:'It’s fine. It’s just rumbling. It’s fine.'},
   uturn:{n:'U-Turn',k:'act',c:'#5ec4a8',s:'Reverse, no draw',d:'Reverse the turn order and end your turn without drawing.',f:'Nope. Backing out of this whole thing.'},
   backdoor:{n:'Back Door',k:'act',c:'#9a7a5a',s:'Draw from bottom',d:'End your turn by drawing the bottom card of the pile instead of the top.',f:'Left without saying goodbye. Classic.'},
-  warp:{n:'Time Warp',k:'act',c:'#b7a2e8',s:'Rearrange top 3',d:'Look at the top 3 cards and put them back in any order you like.',f:'Fixed the timeline. Broke three others.'},
   sniper:{n:'Sniper Spud',k:'act',c:'#e05a3a',s:'Pick who takes 2',d:'End your turn without drawing. Pick any player — they take 2 turns.',f:'Nothing personal. Okay, a little personal.'},
-  mystery:{n:'Mystery',pl:'Mystery beans',k:'pet',c:'#5a5a6a',s:'Wild bean',d:'Wild card: counts as any bean card in a pair or three of a kind.',f:'Could be anyone. Probably a pinto.'},
   showdown:{n:'Showdown',k:'act',c:'#c8873a',s:'Make someone draw now',d:'Pick a player. They have to draw the top card right now, on your turn. Know there’s an Eruption on top? This is how you serve it.',f:'This pile ain’t big enough for the two of us.'},
   dibs:{n:'Dibs',pl:'Dibs cards',k:'act',c:'#e86a9a',s:'Take their next draw',d:'Put this in front of another player. The next card they draw goes to you instead — even if it’s an Eruption.',f:'Licked it. It’s mine now.'},
   overtime:{n:'Overtime',k:'act',c:'#6a7a8a',s:'Their next turn is double',d:'Pick a player. Their next turn becomes a double shift: they take 2 turns in a row. Your own turn carries on as normal.',f:'Unpaid, obviously.'},
   holdup:{n:'Hold Up!',pl:'Hold Ups',k:'act',c:'#d94f3a',s:'Rearrange top 3, any time',d:'Look at the top 3 cards and put them back in any order. You can also play it on someone else’s turn: if you know something about the top 3 when they go to draw, you’ll be asked if you want to Hold Up! first.',f:'Hold up. Hold up. HOLD UP.'},
-  tuck:{n:'Tuck In',k:'act',c:'#5a6ac8',s:'End turn, rehide top card',d:'End your turn: take the top card, look at it, and secretly tuck it back anywhere in the pile. If it’s an Eruption, you don’t need a Bucket.',f:'Goodnight, little disaster.'},
-  groupchat:{n:'Group Chat',k:'act',c:'#3aa86a',s:'Rearrange top 3, show all',d:'Rearrange the top 3 cards, then show everyone the new order. Put an Eruption on top, dodge, and watch the next player sweat.',f:'Screenshotted. Forwarded. You’re welcome.'},
-  beandip:{n:'Bean Dip',k:'act',c:'#b5793a',s:'Everyone adds a card',d:'Starting with you, every player puts a card from their hand on top of the pile. No one can add an Eruption, so those cards are safe.',f:'Everyone brings something. Nobody brings napkins.'},
   megaduck:{n:'Mega Duck',k:'act',c:'#ffb000',s:'End ALL your turns',d:'End your turn without drawing — and skip every extra turn you were stuck with too.',f:'Not today. Not tomorrow either.'},
   seedling:{n:'Seedling',k:'seed',c:'#5bbf4a',s:'Revives a fallen bean',d:'Shows itself as soon as it’s drawn, and your turn ends. If anyone is out, the last bean knocked out sprouts back into the game with 3 cards from the compost and a Sniper Spud for revenge. If nobody is out, it’s buried back in the pile at random.',f:'Back from the dirt. Slightly mulchier.'},
   compost:{n:'Compost Dig',k:'act',c:'#7a5a3a',s:'Take 2 from the dead',d:'Take 2 random cards from the compost — the cards knocked-out beans left behind.',f:'One bean’s trash is another bean’s Bucket.'},
   lastwords:{n:'Last Words',pl:'Last Words cards',k:'keep',c:'#9a8ac8',s:'Revenge if you go out',d:'Keep it in your hand. If you get knocked out while holding it, pick a player: their next turn becomes a double.',f:'My final wish: you. Twice.'},
   uproot:{n:'Uproot',k:'act',c:'#4a8a3a',s:'Kill a Seedling, shuffle',d:'Dig through the pile and throw out one Seedling if there is one. Then the pile is shuffled.',f:'Nothing grows here. Nothing.'},
-  crown:{n:'Bean Crown',k:'act',c:'#e8c23a',s:'Stash up to 6 cards',d:'Put on the crown and stash up to 6 cards from your hand in it. Stashed cards are out of play, but anyone who steals or bribes from you has to take from the stash first.',f:'Heavy is the head. Mostly with junk.'}
 };
-const EXP=['rumble','uturn','backdoor','warp','sniper','mystery'];
+const EXP=['rumble','uturn','backdoor','sniper'];
 const SPR=['seedling','compost','lastwords','uproot'];
-const ROY=['showdown','dibs','overtime','holdup','tuck','groupchat','beandip','megaduck','crown'];
+const ROY=['showdown','dibs','overtime','holdup','megaduck'];
 const ORD=Object.keys(T);
 const PETS=['human','has','gassy','jitter','refried'];
-const VAL={bucket:10,nah:7,potato:6,sniper:6,megaduck:7,duck:5,uturn:5,backdoor:5,holdup:5,tuck:5,beandip:5,spyglass:4,warp:4,groupchat:4,bribe:3,quake:3,mystery:3,dibs:3,crown:3,showdown:5,overtime:3,compost:4,lastwords:4,uproot:3};
+const VAL={bucket:10,nah:7,potato:6,sniper:6,megaduck:7,duck:5,uturn:5,backdoor:5,holdup:5,spyglass:4,bribe:3,quake:3,dibs:3,showdown:5,overtime:3,compost:4,lastwords:4,uproot:3};
 const BOTS=[{name:'Pinto',col:'#d9a77a',face:'smug',ag:.3},{name:'Lima',col:'#b9d77e',face:'deadpan',ag:.1},{name:'Navy',col:'#efe6d2',face:'wired',ag:.22},{name:'Adzuki',col:'#a8323e',face:'cool',ag:.16}];
 const K='#2a1d18';
 const DK='stroke="#2a1d18" stroke-linecap="round" stroke-linejoin="round" fill="none"';
@@ -271,24 +265,18 @@ Object.assign(ART,{
   rumble:`<path d="M2 14 l3 3 M2 24 h4 M58 14 l-3 3 M58 24 h-4" stroke="#e89a10" stroke-width="2" stroke-linecap="round"/><path d="M5 50 L22 14 L38 14 L55 50Z" fill="#4a3027"/><path d="M22 14 L38 14 L34 20 L30 16 L26 21Z" fill="#ff5a1f"/><path d="M27 23 l3 5 l-2 4 l3 5 M41 31 l-3 4 l2 3 M18 38 l3 2" stroke="#ff5a1f" stroke-width="1.5" fill="none"/><path d="M26 10 q-2 -4 1 -7 M33 10 q2 -4 -1 -7" stroke="#8a8078" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="0" y="50" width="60" height="10" fill="#6b4434"/>${bean({x:46,y:42,s:.5,c:'#f2c14e',face:'shock',arms:'M-10 3 L0 8 M12 0 L3 8'})}${DROP(54,30,.7)}`,
   uturn:`<path d="M44 26 V18 a11 11 0 0 0 -22 0 v6" stroke="#5ec4a8" stroke-width="4.5" fill="none"/><path d="M15 22 l7 8 l7 -8Z" fill="#5ec4a8"/>${bean({x:32,y:38,s:.85,c:'#efe6d2',face:'deadpan',arms:'M-10 3 L-16 -2 M12 0 L18 -5',legs:'M-4 16 L-9 21 M5 16 L1 22'})}<path d="M48 44 h7 M50 49 h7" stroke="#c9a27e" stroke-width="1.6" stroke-linecap="round"/>`,
   backdoor:`<rect x="32" y="2" width="18" height="6" fill="#2f8f3a"/>${T6(41,6.6,'EXIT',5,'#fff')}<rect x="30" y="9" width="24" height="47" fill="${K}"/><path d="M54 9 L45 13 V52 L54 56Z" fill="#9a7a5a"/><circle cx="47" cy="34" r="1.3" fill="#ffd23f"/>${bean({x:30,y:34,c:'#d9a77a',face:'smug',arms:'M-10 3 L-16 -3 M12 0 L16 8',legs:'M-4 16 L-10 21 M5 16 L10 22'})}`,
-  warp:`<circle cx="30" cy="30" r="25" fill="none" stroke="#b7a2e8" stroke-width="2" stroke-dasharray="5 4"/><circle cx="30" cy="30" r="19" fill="none" stroke="#d8cbf5" stroke-width="1.5" stroke-dasharray="3 3"/>${bean({x:27,y:34,c:'#9fd3ff',face:'wired',arms:'M-10 3 L-16 9 M12 0 L18 -3',on:'<path d="M-7 -15 l-4 -6 M-2 -17 l-1 -8 M3 -17 l2 -7 M8 -15 l5 -5" stroke="#2a1d18" stroke-width="1.6" stroke-linecap="round"/>'})}<path d="M44 23 h10 l-5 6.5 l5 6.5 h-10 l5 -6.5Z" fill="#ffd23f" stroke="${K}" stroke-width=".9"/>`,
   sniper:`${bean({x:20,y:34,c:'#b9d77e',face:'smug',arms:'M-10 3 L-3 1 M12 0 L22 8',on:'<rect x="-12" y="-12.5" width="26" height="4" fill="#2f8f3a"/><path d="M-12 -10.5 l-4 3 M-12 -10.5 l-5 -1" stroke="#2f8f3a" stroke-width="1.6"/>'})}<path d="M44 52 V40 M44 40 L39 29 M44 40 L50 29" stroke="#6b4a2f" stroke-width="2.6" stroke-linecap="round"/><path d="M39 29 Q33 33 27 35 M50 29 Q38 37 27 35" stroke="#c0392b" stroke-width="1"/><ellipse cx="27" cy="35" rx="4.5" ry="3.2" fill="#c98b4f"/>`,
-  mystery:`${T6(9,18,'?',13,'#8a7aa8')}${T6(52,14,'?',10,'#8a7aa8')}${T6(50,48,'?',12,'#8a7aa8')}${bean({c:'#8a7aa8',face:'<circle cx="-1" cy="-5" r="1.3" fill="#2a1d18"/><circle cx="6.5" cy="-5" r="1.3" fill="#2a1d18"/>',arms:'M-10 3 L-17 6 M12 0 L18 6',on:'<circle cx="-1" cy="-5" r="3.2" fill="none" stroke="#2a1d18" stroke-width="1.4"/><circle cx="6.5" cy="-5" r="3.2" fill="none" stroke="#2a1d18" stroke-width="1.4"/><path d="M2.2 -5 h1.1 M-4.2 -5 l-3 -1" stroke="#2a1d18" stroke-width="1.2"/><path d="M-3.5 -9.5 h5 M3.8 -9.5 h5" stroke="#2a1d18" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="3" cy="-.6" rx="2.4" ry="3" fill="#e8a08a"/><path d="M-2.5 3 q2.7 -2 5.5 0 q2.7 -2 5.5 0 q-2.7 3 -5.5 1 q-2.8 2 -5.5 -1Z" fill="#2a1d18"/>'})}`
 });
 Object.assign(ART,{
   showdown:`<rect x="0" y="50" width="60" height="10" fill="#e0b070"/><path d="M50 50 V28 M50 40 h-5 v-7 M50 35 h5 v-8" stroke="#4c9a4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="8" cy="46" r="5" fill="none" stroke="#a8804a" stroke-width="1.3" stroke-dasharray="2.5 1.5"/><path d="M4 43 l8 6 M5 49 l7 -6" stroke="#a8804a" stroke-width=".9"/>${bean({x:27,y:32,c:'#c98b4f',face:'smug',arms:'M-10 3 L-14 13 M12 0 L15 13',on:`<ellipse cx="2" cy="-14.5" rx="15" ry="2.6" fill="#7a4a2a"/><path d="M-6 -14.5 Q-7 -25 -1 -23 Q2 -21 5 -23 Q11 -25 10 -14.5Z" fill="#8a5a3a"/><rect x="-6.4" y="-17.5" width="16.6" height="2" fill="${K}"/><rect x="-17" y="11" width="5" height="7" rx="1.5" fill="#6b4a2f"/><rect x="13" y="11" width="5" height="7" rx="1.5" fill="#6b4a2f"/>`})}${T6(47,15,'DRAW.',9,'#c0392b')}`,
   dibs:`<g transform="rotate(14 44 32)"><rect x="36" y="20" width="15" height="21" rx="2" fill="#fff" stroke="${K}" stroke-width="1.1"/>${T6(43.5,34,'MINE',5.5,'#e86a9a')}<path d="M38 24 q2 3 0 6" stroke="#9fd3ff" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>${bean({x:22,y:34,c:'#d9a77a',face:`<path d="M-3 -5 q1.8 -2.2 3.6 0 M4.6 -5 q1.8 -2.2 3.6 0" ${DK} stroke-width="1.5"/><path d="M1 1.4 h7" ${DK} stroke-width="1.6"/><path d="M6.5 1.6 q5.5 -.6 6 4 q-3.5 1.6 -6 -2.4Z" fill="#ff7eb6" stroke="${K}" stroke-width=".7"/>`,arms:'M-10 3 L-15 10 M12 2 L20 2'})}${DROP(52,46,.8)}${DROP(33,48,.6)}`,
   overtime:`<rect x="34" y="3" width="22" height="17" fill="#1e2a4a" stroke="#8a8f99" stroke-width="1.4"/><circle cx="49" cy="10" r="4" fill="#fbefe6"/><circle cx="51" cy="8.6" r="3.6" fill="#1e2a4a"/><circle cx="39" cy="7" r=".7" fill="#fff"/><circle cx="43" cy="15" r=".6" fill="#fff"/>${bean({x:20,y:30,c:'#c9c2b0',face:'deadpan',arms:'M-10 3 L-12 12 M12 0 L16 12',on:TIE})}${[0,1,2,3,4].map(i=>`<rect x="${38+(i%2)}" y="${41-i*3.3}" width="15" height="3.3" fill="#fff" stroke="#8a8f99" stroke-width=".6"/>`).join('')}<rect x="25" y="38" width="6" height="6" rx="1" fill="#fff" stroke="${K}" stroke-width=".9"/><path d="M27 36 q1 -2 0 -3.5" stroke="#9a8f86" stroke-width=".9" fill="none"/><rect x="0" y="44" width="60" height="4" fill="#6b4a2f"/><rect x="4" y="48" width="3.5" height="12" fill="#6b4a2f"/><rect x="52" y="48" width="3.5" height="12" fill="#6b4a2f"/>${T6(30,57,'11:58 PM',6,'#ff4d6d')}`,
   holdup:`<path d="M30 2 h27 a2.5 2.5 0 0 1 2.5 2.5 v11 a2.5 2.5 0 0 1 -2.5 2.5 h-17 l-5 5 v-5 h-5 a2.5 2.5 0 0 1 -2.5 -2.5 v-11 a2.5 2.5 0 0 1 2.5 -2.5Z" fill="#fff" stroke="${K}" stroke-width="1.1"/>${T6(43.5,14,'HOLD UP',7.5,'#d94f3a')}${bean({x:23,y:38,c:'#a8323e',face:'shock',arms:'M-10 3 L-17 10 M12 0 L15 -17',on:'<circle cx="15.5" cy="-19" r="3" fill="#a8323e" stroke="#2a1d18" stroke-width="1.4"/>'})}<path d="M43 26 l3 -3 M45 31 h4 M43 36 l3 3" stroke="#e89a10" stroke-width="1.6" stroke-linecap="round"/>`,
-  tuck:`<rect x="50" y="24" width="7" height="32" rx="2" fill="#6b4a2f"/><rect x="16" y="44" width="40" height="8" fill="#8a6a50"/><rect x="18" y="52" width="3.5" height="6" fill="#6b4a2f"/><ellipse cx="44" cy="38" rx="7.5" ry="4.5" fill="#fff" stroke="${K}" stroke-width=".8"/><g transform="rotate(-8 41 33)"><rect x="35" y="25" width="11" height="15" rx="1.5" fill="#ff5a1f" stroke="${K}" stroke-width=".8"/><path d="M37 37 L40.5 30 L43.5 37Z" fill="#4a3027"/></g><path d="M18 40 Q30 34 47 40 L50 46 H16Z" fill="#5a6ac8"/><path d="M22 41 l4 4 M30 39 l4 5 M38 39 l4 5" stroke="#7a8ad8" stroke-width="1.2"/>${bean({x:13,y:30,s:.85,r:12,c:'#efe6d2',face:'smug',arms:'M-10 3 L-14 10 M12 0 L18 8'})}${T6(44,17,'z',7,'#2f6fd6')}${T6(50,11,'Z',9,'#2f6fd6')}`,
-  groupchat:`${bean({x:19,y:36,c:'#9bbf3a',face:'smug',arms:'M-10 3 L-15 10 M12 0 L14 -5',on:'<rect x="11" y="-14" width="7" height="12" rx="1.5" fill="#2a1d18"/><rect x="12" y="-12.5" width="5" height="8" fill="#9fd3ff"/>'})}<rect x="34" y="4" width="22" height="9" rx="4" fill="#3aa86a"/>${T6(45,10.8,'omg',6,'#fff')}<rect x="27" y="16" width="31" height="9" rx="4" fill="#fff" stroke="${K}" stroke-width=".7"/>${T6(42.5,22.4,'WHO DREW IT',4.4,K)}<rect x="38" y="28" width="18" height="9" rx="4" fill="#3aa86a"/>${T6(47,34.6,'lmao',6,'#fff')}<rect x="34" y="40" width="22" height="9" rx="4" fill="#fff" stroke="${K}" stroke-width=".7"/>${T6(45,46.6,'+3 seen',5.4,'#8a8078')}`,
-  beandip:`${bean({x:20,y:34,s:.5,c:'#f2c14e',face:'happy',arms:'M-10 3 L-18 -6 M12 0 L20 -8'})}${bean({x:40,y:35,s:.5,c:'#a8323e',face:'cool'})}<ellipse cx="30" cy="38" rx="25" ry="5" fill="#8a5a2a"/><path d="M41 39 L46 21 L54 29Z" fill="#ffd23f" stroke="#c99a10" stroke-width="1"/><path d="M5 38 Q5 58 30 58 Q55 58 55 38 Q55 43 30 43 Q5 43 5 38Z" fill="#e8e4dc" stroke="${K}" stroke-width="1"/><path d="M10 47 q20 6 40 0" stroke="#b5793a" stroke-width="2" fill="none"/>${bean({x:30,y:37,s:.42,c:'#9bbf3a',face:'deadpan',arms:'',legs:''})}<ellipse cx="30" cy="40" rx="6" ry="1.6" fill="#8a5a2a"/>`,
   megaduck:`<path d="M50 52 q6 -2 8 -8" stroke="#e8b400" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="30" cy="45" rx="24" ry="12" fill="#ffd23f"/><path d="M14 42 q12 -8 24 0" stroke="#e8b400" stroke-width="2" fill="none"/><circle cx="12" cy="28" r="10" fill="#ffd23f"/><path d="M3 27 l-6 3 l6 3Z" fill="#ff8a3d"/><circle cx="9" cy="25" r="1.7" fill="${K}"/><rect x="6" y="21" width="8" height="2.6" rx="1" fill="${K}"/>${bean({x:34,y:20,s:.7,c:'#d9a77a',face:'cool',arms:'M-10 3 L-17 -8 M12 0 L18 -10',legs:'M-4 16 L-10 20 M5 16 L11 20'})}<path d="M53 14 h5 M52 20 h6 M54 26 h4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>`,
   seedling:`<rect x="0" y="46" width="60" height="14" fill="#6b4434"/><path d="M0 46 q10 -4 20 0 t20 0 t20 0" fill="#8a5a40"/>${bean({x:30,y:36,s:.85,c:'#b9d77e',face:'happy',arms:'M-10 3 L-18 -6 M12 0 L19 -8',legs:'',on:'<path d="M2 -17 q0 -8 -6 -11 M2 -17 q1 -9 8 -11" stroke="#3a8a3a" stroke-width="1.6" fill="none"/><ellipse cx="-5" cy="-28" rx="5" ry="2.6" fill="#5bbf4a" transform="rotate(-25 -5 -28)"/><ellipse cx="10" cy="-28" rx="5" ry="2.6" fill="#5bbf4a" transform="rotate(25 10 -28)"/>'})}<circle cx="10" cy="52" r="1.4" fill="#4a3027"/><circle cx="50" cy="54" r="1.6" fill="#4a3027"/><path d="M44 50 q3 -2 6 0" stroke="#e8a08a" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
   compost:`<path d="M4 58 Q12 34 30 36 Q48 34 56 58Z" fill="#6b4434"/>${[[14,50],[24,44],[38,46],[46,52]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="6" height="8" rx="1" fill="#fff" stroke="${K}" stroke-width=".7" transform="rotate(${i*30-40} ${x+3} ${y+4})"/>`).join('')}<path d="M30 40 c2 -2 4 -1 4 1" stroke="#9bbf3a" stroke-width="1.2" fill="none"/>${bean({x:22,y:22,s:.75,c:'#c9a27e',face:'wired',arms:'M-10 3 L-16 10 M12 0 L22 10'})}<path d="M38 30 L48 46" stroke="#8a6a40" stroke-width="2.2" stroke-linecap="round"/><path d="M45 43 l6 6 l3 -5Z" fill="#9a9a9a"/>${T6(50,14,'?!',9,'#c0392b')}`,
   lastwords:`<ellipse cx="30" cy="57" rx="14" ry="2.5" fill="#6b4434"/>${bean({x:28,y:32,c:'#e8e4f4',face:'deadpan',arms:'M-10 3 L-16 -4 M12 0 L18 -8',legs:'',on:'<ellipse cx="2" cy="-21" rx="8" ry="2.2" fill="none" stroke="#ffd23f" stroke-width="1.8"/><path d="M-12 8 q4 8 0 14 M13 6 q-4 8 0 14" stroke="#e8e4f4" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>'})}<rect x="38" y="8" width="20" height="12" rx="1.5" fill="#fff" stroke="${K}" stroke-width="1"/>${T6(48,16.5,'YOU. x2',5.6,'#9a3ac8')}<path d="M46 20 v6" stroke="${K}" stroke-width="1"/>`,
   uproot:`<rect x="0" y="48" width="60" height="12" fill="#6b4434"/>${bean({x:22,y:30,c:'#efe6d2',face:'smug',arms:'M-10 3 L4 -1 M12 0 L18 -2',on:'<rect x="-6" y="-17.5" width="16" height="4" rx="2" fill="#4a8a3a"/>'})}<path d="M42 28 v16" stroke="#3a8a3a" stroke-width="2"/><ellipse cx="38" cy="24" rx="5" ry="2.6" fill="#5bbf4a" transform="rotate(-25 38 24)"/><ellipse cx="46" cy="24" rx="5" ry="2.6" fill="#5bbf4a" transform="rotate(25 46 24)"/><path d="M42 44 l-3 6 M42 44 l2 7 M42 44 l5 4" stroke="#c9a27e" stroke-width="1.2"/><circle cx="41" cy="31" r="2.2" fill="#e8c23a"/><circle cx="43" cy="31" r="2.2" fill="#e8c23a"/>`,
-  crown:`${bean({x:28,y:34,c:'#7a4a2a',face:'smug',arms:'M-10 3 L-16 9 M12 0 L19 -2',back:'<path d="M-9 -6 Q-22 14 -18 22 H18 Q24 12 10 -6Z" fill="#c0392b"/><path d="M-18 22 H18" stroke="#fff" stroke-width="3" stroke-dasharray="1.5 2"/>',on:'<path d="M-6 -15.5 L-7 -25 L-2 -20 L2 -27 L6 -20 L11 -25 L10 -15.5Z" fill="#e8c23a" stroke="#2a1d18" stroke-width=".9" stroke-linejoin="round"/><circle cx="2" cy="-18.5" r="1.4" fill="#ff4d6d"/><circle cx="-3" cy="-18" r="1" fill="#2ec4d6"/><circle cx="7" cy="-18" r="1" fill="#2ec4d6"/>'})}<path d="M47 50 V18" stroke="#c99a10" stroke-width="2.4" stroke-linecap="round"/><circle cx="47" cy="16" r="3.6" fill="#e8c23a" stroke="${K}" stroke-width=".8"/>${SPARK(53,10,.6)}${[[6,52],[11,55],[8,48]].map(([x,y],i)=>`<rect x="${x}" y="${y-5}" width="6" height="8" rx="1" fill="#fff" stroke="${K}" stroke-width=".7" transform="rotate(${i*25-20} ${x+3} ${y})"/>`).join('')}`
 });
 const ALT={
   eruption:[
@@ -444,9 +432,9 @@ function build(nBots,exp,roy,short,spr){
   let id=0;const vc={};const mk=t=>({id:id++,t,v:(vc[t]=(vc[t]??-1)+1)%(1+(ALT[t]?ALT[t].length:0))});
   const base=[];const add=(t,n)=>{for(let i=0;i<n;i++)base.push(mk(t))};
   add('nah',5);add('potato',4);add('duck',4);add('quake',4);add('spyglass',5);add('bribe',4);PETS.forEach(p=>add(p,4));
-  if(exp){add('uturn',4);add('backdoor',4);add('warp',4);add('sniper',3);add('mystery',4)}
+  if(exp){add('uturn',5);add('backdoor',5);add('sniper',4);add('nah',1);add('spyglass',2);add('duck',2)}   // 19 cards, same as before the trim
   if(spr){add('compost',4);add('lastwords',4);add('uproot',2)}
-  if(roy){add('showdown',2);add('dibs',4);add('overtime',4);add('holdup',2);add('tuck',2);add('groupchat',2);add('beandip',2);add('megaduck',1);add('crown',1)}
+  if(roy){add('showdown',3);add('dibs',4);add('overtime',4);add('holdup',5);add('megaduck',2);add('nah',1);add('spyglass',1)}   // 20 cards
   shuffle(base);
   shuffle(base);
   const bots=shuffle(BOTS.slice()).slice(0,nBots);
@@ -639,7 +627,7 @@ async function take(p,c,bottom){
 function combo(cards){
   const n=cards.length,k=new Set(cards.map(c=>c.t)).size;
   if(n===1)return cards[0].t;
-  const nw=cards.filter(c=>c.t!=='mystery'),kt=new Set(nw.map(c=>c.t)).size;
+  const nw=cards,kt=new Set(nw.map(c=>c.t)).size;
   const ok=kt<=1&&(nw.length===n||nw.every(c=>T[c.t].k==='pet'));
   if(ok&&n===2)return 'pair';
   if(ok&&n===3)return 'triple';
@@ -648,7 +636,7 @@ function combo(cards){
 }
 const COMBO={pair:'Steal a random card from a player.',triple:'Name a card. If the player you pick has one, they must give it to you.',five:'Take any card you like from the played pile.'};
 const descOf=k=>COMBO[k]||T[k].d;
-function label(cards){const t=(cards.find(c=>c.t!=='mystery')||cards[0]).t,k=combo(cards),n=T[t].n,pl=T[t].pl||(t==='potato'?'Hot Spuds':n+'s');return k==='pair'?`a pair of ${pl}`:k==='triple'?`three ${pl}`:k==='five'?'five different cards':n}
+function label(cards){const t=cards[0].t,k=combo(cards),n=T[t].n,pl=T[t].pl||(t==='potato'?'Hot Spuds':n+'s');return k==='pair'?`a pair of ${pl}`:k==='triple'?`three ${pl}`:k==='five'?'five different cards':n}
 const dot=t=>/[.!?]$/.test(t)?t:t+'.';
 const srcOf=q=>q.stash&&q.stash.length?q.stash:q.hand;
 function pool(exclude){const ids=new Set(exclude.map(c=>c.id));return [...new Map(G.discard.filter(c=>T[c.t].k!=='boom'&&T[c.t].k!=='seed'&&!ids.has(c.id)).map(c=>[c.t,c])).values()]}
@@ -660,7 +648,7 @@ async function act(p,cards,target,named){
   const ok=await nahChain(p,t,target,cards);
   render();
   if(!ok)return null;
-  if(['warp','holdup','groupchat','quake','tuck','beandip','uproot'].includes(t))G.hint=null;
+  if(['holdup','quake','uproot'].includes(t))G.hint=null;
   if(['duck','uturn','potato','sniper','megaduck','backdoor'].includes(t)&&G.peeked===p.name&&G.deck.length){G.hint={n:G.deck.length,by:p.name,lvl:.75,why:'dodge'};trace(`tell: ${p.name} peeked, then dodged`)}
   switch(t){
     case 'compost':{
@@ -676,58 +664,17 @@ async function act(p,cards,target,named){
       return null}
     case 'megaduck':say(`${who(p)} ride${p.human?'':'s'} the Mega Duck out of every turn.`);render();return {kind:'mega'};
     case 'overtime':target.ot=(target.ot||0)+1;say(`${who(p)} sign${p.human?'':'s'} ${obj(target)} up for Overtime. ${target.human?'Your':whose(target)[0].toUpperCase()+whose(target).slice(1)} next turn is a double.`);render();return null;
-    case 'holdup':case 'groupchat':{if(G.players[G.cur]===p)G.peeked=p.name;
+    case 'holdup':{if(G.players[G.cur]===p)G.peeked=p.name;
       const top=G.deck.slice(-3).reverse();if(!top.length)return null;
       const order=p.human?await reorder(top,T[t].n):botOrder(p,top,t);trace(`${nm(p)} set top: ${order.map(c=>T[c.t].n).join(', ')}`);
       G.deck.splice(G.deck.length-top.length,top.length,...order.slice().reverse());
       {const ids=top.map(c=>c.id);G.players.forEach(q=>{if(q!==p)q.know=q.know.filter(id=>!ids.includes(id))})}learn(p,order);
       say(`${who(p)} rearranged the top of the pile.`);render();
-      if(t==='groupchat'){
-        alive().forEach(q=>learn(q,order));
-        await tell(`${who(p)} post${p.human?'':'s'} the top of the pile for everyone (left = top).`,order,2400);
-      }
-      return null}
-    case 'tuck':{
-      const c=G.deck.pop();if(!c)return {kind:'duck'};
-      G.players.forEach(q=>{if(q!==p)q.know=q.know.filter(id=>id!==c.id)});G.safe=(G.safe||[]).filter(id=>id!==c.id);learn(p,[c]);
-      const n=G.deck.length;let pos;
-      if(p.human){
-        pos=await ask({title:'Tuck In',text:`You took the top card${c.up?' — the face-up Rumble. Everyone will see where it goes':'. Nobody else saw it'}. Where does it go?`,html:`<div class="pick">${cardHTML(c,true)}</div>`,buttons:[{label:'On top',value:0},{label:'2nd from top',value:1},{label:'3rd from top',value:2},{label:'Middle',value:Math.floor(n/2)},{label:'Bottom',value:n},{label:'Random',value:-1}].filter(o=>o.value<=n)});
-        if(pos<0)pos=rnd(n+1);
-      }else pos=T[c.t].k==='boom'?botPos(p,n,c.up):rnd(n+1);
-      trace(`${nm(p)} tucked ${T[c.t].n} ${posText(pos,n+1)}`);
-      G.deck.splice(G.deck.length-pos,0,c);
-      if(c.up)await tell(`${who(p)} tuck${p.human?'':'s'} the face-up Rumble back ${posText(pos,n+1)}.`,[c],1400);
-      else await tell(`${who(p)} took the top card and tucked it back in secret.`,['back'],1300);
-      return {kind:'duck'}}
-    case 'beandip':{
-      const ring=[];let q=p;do{ring.push(q);q=nextAlive(q)}while(q!==p);
-      let n=0;
-      for(const q of ring){
-        if(!q.hand.length)continue;
-        const c=q.human?await ask({title:'Bean Dip',text:'Pick a card to put on top of the pile. Nobody else sees which.',cards:sorted(q.hand)}):worst(q);
-        q.hand.splice(q.hand.indexOf(c),1);G.deck.push(c);G.safe=(G.safe||[]).concat(c.id);learn(q,[c]);n++;render();
-      }
-      await tell(`Everyone tossed a card on the pile. The top ${n} card${n===1?' is':'s are'} safe.`,null,1500);
       return null}
     case 'dibs':{
       const c=cards[0];G.discard.splice(G.discard.indexOf(c),1);
       target.dibs.push({by:G.players.indexOf(p),c});
       say(`${who(p)} called Dibs on ${whose(target)} next draw.`);render();return null}
-    case 'crown':{
-      const c=cards[0];G.discard.splice(G.discard.indexOf(c),1);
-      p.crown=c;p.stash=p.stash||[];
-      if(p.human){
-        while(p.stash.length<6&&p.hand.length){
-          const k=await ask({title:'Bean Crown',text:`Stash cards in your crown (${p.stash.length}/6). Stashed cards can’t be played, but thieves have to take from the stash first.`,cards:sorted(p.hand),buttons:[{label:'Done',value:'done',cls:'ghost'}]});
-          if(k==='done')break;p.hand.splice(p.hand.indexOf(k),1);p.stash.push(k);render();
-        }
-      }else{
-        const junk=p.hand.filter(x=>(VAL[x.t]||1)<=3&&!(T[x.t].k==='pet'&&cnt(p,x.t)>1)).sort((a,b)=>(VAL[a.t]||1)-(VAL[b.t]||1));
-        for(const x of junk.slice(0,6)){p.hand.splice(p.hand.indexOf(x),1);p.stash.push(x)}
-      }
-      await tell(`${who(p)} put${p.human?'':'s'} on the Bean Crown and stash${p.human?'':'es'} ${p.stash.length} card${p.stash.length===1?'':'s'} in it.`,[c],1500);
-      return null}
     case 'showdown':{
       if(!G.deck.length||!target.alive)return null;
       await tell(`Showdown! ${target.human?'You have':target.name+' has'} to draw right now.`,null,1200);
@@ -742,12 +689,6 @@ async function act(p,cards,target,named){
     case 'uturn':G.dir=-(G.dir||1);say('Turn order reversed!');render();return {kind:'duck'};
     case 'sniper':return {kind:'potato',target};
     case 'backdoor':{const d=await draw(p,true);return {kind:d==='dead'?'dead':'draw'}}
-    case 'warp':{G.peeked=p.name;
-      const top=G.deck.slice(-3).reverse();
-      const order=p.human?await reorder(top):top.slice().sort((a,b)=>deadly(a)-deadly(b));
-      G.deck.splice(G.deck.length-top.length,top.length,...order.slice().reverse());
-      {const ids=top.map(c=>c.id);G.players.forEach(q=>{if(q!==p)q.know=q.know.filter(id=>!ids.includes(id))})}learn(p,order);
-      say(`${who(p)} rearranged the top of the pile.`);render();return null}
     case 'quake':shuffle(G.deck);G.players.forEach(q=>q.know=[]);G.safe=[];say('The ground rumbles. The pile is shuffled.');quakeFx();render();return null;
     case 'spyglass':{G.peeked=p.name;const top=G.deck.slice(-3).reverse();learn(p,top);if(p.human)await peek(top);render();return null}
     case 'bribe':{
@@ -810,7 +751,7 @@ async function nahChain(actor,t,target,cards){
   preNah=false;
   return !blocked;
 }
-const AVOID=['duck','uturn','potato','sniper','backdoor','tuck','megaduck'];
+const AVOID=['duck','uturn','potato','sniper','backdoor','megaduck'];
 function botNah(b,actor,t,target,blocked,whim){
   const topC=G.deck[G.deck.length-1]||{},topP=belief(b,G.deck[G.deck.length-1]),nahs=cnt(b,'nah'),bucket=!!has(b,'bucket');
   let want=null,keen=0;
@@ -834,7 +775,7 @@ function worst(p){
   const v=c=>VAL[c.t]??(p.hand.filter(x=>x.t===c.t).length>1?2:1);
   return p.hand.slice().sort((a,b)=>v(a)-v(b)+Math.random()*.1)[0];
 }
-function findSet(p,n){const w=p.hand.filter(c=>c.t==='mystery');for(const t of PETS){const m=p.hand.filter(c=>c.t===t);if(m.length&&m.length+w.length>=n)return m.concat(w).slice(0,n)}return null}
+function findSet(p,n){for(const t of PETS){const m=p.hand.filter(c=>c.t===t);if(m.length>=n)return m.slice(0,n)}return null}
 function findFive(p){
   if(has(p,'bucket')||!pool([]).some(c=>c.t==='bucket'))return null;
   const one=[...new Map(p.hand.map(c=>[c.t,c])).values()].sort((a,b)=>(VAL[a.t]||1)-(VAL[b.t]||1));
@@ -844,11 +785,11 @@ function richest(p){const o=others(p).filter(q=>q.hand.length);if(!o.length)retu
 
 /* ---------- Hold Up! from you, on someone else's turn ---------- */
 let hostile=false,skipHold='';
-const ENDS=['duck','uturn','potato','sniper','tuck','megaduck'];
+const ENDS=['duck','uturn','potato','sniper','megaduck'];
 // How a bot puts the top 3 back: safe first, unless it's setting a trap.
 function botOrder(p,top,t){
   let trap=hostile;
-  if(!trap&&t==='groupchat'&&G.players[G.cur]===p&&top.some(deadly)&&ENDS.some(x=>has(p,x))){trap=true;p.plan=true}  // bury the next player, then dodge
+  if(!trap&&!p.human&&G.players[G.cur]===p&&top.some(deadly)&&ENDS.some(x=>has(p,x))&&Math.random()<.5){trap=true;p.plan=true}  // bury the next player, then dodge
   return top.slice().sort((a,b)=>trap?deadly(b)-deadly(a):deadly(a)-deadly(b));
 }
 // Right before someone draws, anyone holding Hold Up! who knows something about the top 3 may jump in.
@@ -897,7 +838,7 @@ async function botTurn(b){
     let play=null,target=null,named=null;
     const dodge=()=>{
       const nb=likelyBucket(nextAlive(b))<.5;
-      const order=multi?['megaduck','warp','holdup','groupchat','beandip','potato','sniper','tuck','backdoor','duck','uturn']:nb?['potato','duck','uturn','sniper','tuck','beandip','backdoor','warp','holdup','groupchat','megaduck']:['duck','uturn','tuck','warp','holdup','beandip','groupchat','backdoor','potato','sniper','megaduck'];
+      const order=multi?['megaduck','holdup','potato','sniper','backdoor','duck','uturn']:nb?['potato','duck','uturn','sniper','backdoor','holdup','megaduck']:['duck','uturn','holdup','backdoor','potato','sniper','megaduck'];
       for(const t of order){
         if(t==='backdoor'&&bottomP>=Math.min(.5,p))continue;
         if(b.plan&&!ENDS.includes(t))continue;                     // don't undo my own trap
@@ -911,8 +852,6 @@ async function botTurn(b){
     else if(sd&&p>=.1&&others(b).some(q=>q.revived)&&Math.random()<.5){play=sd;target=others(b).find(q=>q.revived)}   // hit them before they rebuild
     else if(H('uproot')&&longHaul&&!(knownTop&&p<.05)&&Math.random()<(alive().length<=2?.9:.45+ag)){play=H('uproot')}   // stop the dead coming back
     else if(H('compost')&&G.compost.length&&Math.random()<(!bucket?.8:.25+ag)){play=H('compost')}   // the dead pool is a resource
-    else if(H('crown')&&!b.stash&&b.hand.filter(x=>(VAL[x.t]||1)<=3).length>=4&&Math.random()<.6)play=H('crown');
-    else if(p>.9&&H('groupchat')&&!b.plan&&ENDS.some(t=>H(t))&&Math.random()<.7)play=H('groupchat');   // show everyone, then dodge
     else if(p>.9){                                   // I know the top card is deadly
       play=dodge();                               // never burn a Bucket on an Eruption I saw coming
     }else if(knownTop){                         // I know the top card is safe: grab value, then draw
@@ -920,10 +859,9 @@ async function botTurn(b){
       if(st&&Math.random()<.6){play=st.play;target=st.target;if(st.play.length===3)named='bucket'}
     }else{
       const five=findFive(b),st3=steal(3),st2=steal(2);
-      const wp=H('warp')||H('holdup');
+      const wp=H('holdup');
       if(p>=.08&&H('spyglass')&&Math.random()<.85)play=H('spyglass');
       else if(p>=.1&&wp&&Math.random()<.7)play=wp;
-      else if(p>=.12&&H('groupchat')&&Math.random()<(ENDS.some(t=>H(t))?.7:.35))play=H('groupchat');
       else if(H('overtime')&&(p>=.12||likelyBucket(pickVictim(b)||b)<.5)&&Math.random()<.45+ag){play=H('overtime');target=pickVictim(b)}   // only worth it when it can hurt
       else if(H('dibs')&&bucket&&Math.random()<.25+ag){const me=G.players.indexOf(b),pool=others(b).filter(q=>q.hand.length&&!q.dibs.some(d=>d.by===me));const m=pool.length?pool.sort((x,y)=>y.hand.length-x.hand.length)[0]:null;if(m){play=H('dibs');target=m}}
       else if(!bucket&&five&&Math.random()<.9)play=five;
@@ -935,7 +873,7 @@ async function botTurn(b){
       else{
         const spare=b.hand.filter(c=>AVOID.includes(c.t)).length,bk=cnt(b,'bucket');
         const avoidP=bucket?Math.max(0,(p-(bk>1?.3:.18))*3+spare*.06):Math.max(0,(p-.06)*5);
-        const cheap=b.hand.some(c=>['duck','uturn','tuck','megaduck'].includes(c.t));
+        const cheap=b.hand.some(c=>['duck','uturn','megaduck'].includes(c.t));
         if(bucket&&cheap&&p>=.3&&Math.random()<.85)play=dodge();   // spend a cheap dodge before burning a Bucket
         else if(Math.random()<Math.min(.95,avoidP*(longHaul&&alive().length>2&&p<.3?.8:1)))play=dodge();
       }
@@ -1012,7 +950,7 @@ function onCard(id){
   }
   render();
 }
-async function reorder(cards,title='Time Warp'){
+async function reorder(cards,title='Hold Up!'){
   const left=cards.slice(),out=[];
   while(left.length>1){
     const c=await ask({title,text:out.length?`Now pick the card to go ${['','2nd','3rd'][out.length]} from the top.`:'These are the top cards. Pick the one to put on top.',cards:left});

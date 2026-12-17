@@ -49,26 +49,22 @@ Switch it on from the start screen. Adds 20 cards; the Rumble replaces one Erupt
 | Card | Effect |
 |---|---|
 | Rumble (1) | First draw: goes back face-up wherever you choose, visible to all. Second draw: you're out, no Bucket can save you |
-| U-Turn (4) | Reverse turn order and end your turn without drawing |
-| Back Door (4) | End your turn by drawing from the bottom of the pile |
-| Time Warp (4) | Look at the top 3 cards and rearrange them |
-| Sniper Spud (3) | End your turn without drawing; pick any player to take 2 turns |
-| Mystery (4) | Wild bean: counts as any bean card in a pair or three of a kind |
+| U-Turn (5) | Reverse turn order and end your turn without drawing |
+| Back Door (5) | End your turn by drawing from the bottom of the pile |
+| Sniper Spud (4) | End your turn without drawing; pick any player to take 2 turns |
+| + extras | 2 Ducks, 2 Spyglasses and 1 Nah |
 
 ## Royal Beans expansion (optional)
 Switch it on from the start screen (on its own or with Aftershock). Adds 20 cards.
 
 | Card | Effect |
 |---|---|
-| Showdown (2) | Pick a player: they must draw the top card right now. Best when you know an Eruption is on top |
+| Showdown (3) | Pick a player: they must draw the top card right now. Best when you know an Eruption is on top |
 | Dibs (4) | Put it on another player: the next card they draw goes to you, even an Eruption |
 | Overtime (4) | Pick a player: their next turn becomes a double (2 turns in a row). Your turn carries on |
-| Hold Up! (2) | Rearrange the top 3 cards. Also works on someone else's turn: if you know something about the top 3 when they go to draw, you're asked whether to jump in. Bots do this to you too |
-| Tuck In (2) | End your turn: take the top card, look at it, and secretly tuck it back anywhere (no Bucket needed for an Eruption) |
-| Group Chat (2) | Rearrange the top 3 cards, then show everyone the new order. Put an Eruption on top and dodge to trap the next player |
-| Bean Dip (2) | Everyone puts a card from their hand on top of the pile; those cards are known to be safe |
-| Mega Duck (1) | End your turn without drawing, including every stacked extra turn |
-| Bean Crown (1) | Stash up to 6 cards in the crown. They're out of play, but anyone stealing or bribing from you must take from the stash first |
+| Hold Up! (5) | Rearrange the top 3 cards. Also works on someone else's turn: if you know something about the top 3 when they go to draw, you're asked whether to jump in. Bots do this to you too |
+| Mega Duck (2) | End your turn without drawing, including every stacked extra turn |
+| + extras | 1 Spyglass and 1 Nah |
 
 ## Second Sprout expansion (optional)
 Getting knocked out isn't always the end. When a bean is knocked out, their cards go to the **compost** instead of the played pile.
