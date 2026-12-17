@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Lava Lagoon</title>
-<meta name="claude:search" content="Lava Lagoon is a mobile card game where island critters take turns drawing from a pile that hides volcanic eruptions. Play action cards to skip, shuffle, peek, steal or cancel, and be the last critter standing against one to four computer opponents. A push-your-luck party card game in the style of popular bomb-dodging card games, drawn on a night volcano and lagoon.">
+<title>Lava Beans</title>
+<meta name="claude:search" content="Lava Beans is a mobile card game where cartoon bean characters take turns drawing from a pile that hides volcanic eruptions. Play action cards to skip, shuffle, peek, steal or cancel, use pairs, three-of-a-kind and five-card combos, and be the last bean standing against one to four computer opponents. A push-your-luck party card game in the style of Exploding Kittens, drawn on a night volcano.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -86,7 +86,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
 .btns button{flex:1 1 130px}
 .pick{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
 .rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;justify-items:center;margin:10px 0}
-.sheet ol{padding-left:20px;margin:6px 0;color:var(--ink)}
+.sheet ol,.sheet ul{padding-left:20px;margin:6px 0;color:var(--ink)}
 .sheet li{margin:4px 0}
 #start{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:24px 20px calc(28px + env(safe-area-inset-bottom));overflow:hidden}
 #start .scene{height:62%;top:0;bottom:auto}
@@ -110,7 +110,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
 </head>
 <body>
 <div id="app">
-  <header id="top"><span class="disp">Lava Lagoon</span><button id="menu" aria-label="Menu">Menu</button></header>
+  <header id="top"><span class="disp">Lava Beans</span><button id="menu" aria-label="Menu">Menu</button></header>
   <section id="opps" aria-label="Opponents"></section>
   <section id="table">
     <svg class="scene" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -148,8 +148,8 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
     <path d="M0 226 Q100 214 200 226 T400 222 V240 H0Z" fill="#0e4a4f"/>
   </svg>
   <div class="crew" aria-hidden="true"></div>
-  <h1>Lava Lagoon</h1>
-  <p>Draw cards, dodge the eruption, and be the last critter on the island.</p>
+  <h1>Lava Beans</h1>
+  <p>Draw cards, dodge the eruption, and be the last bean standing.</p>
   <div class="seg" id="opN"><span>Opponents</span><button aria-pressed="false">1</button><button aria-pressed="false">2</button><button aria-pressed="true">3</button><button aria-pressed="false">4</button></div>
   <div class="stack">
     <button id="go">Start game</button>
@@ -169,37 +169,49 @@ const T={
   eruption:{n:'Eruption',k:'boom',c:'#e8401c',s:'You’re out!',d:'Draw this and you’re out of the game, unless you have a Bucket.'},
   bucket:{n:'Bucket',k:'defuse',c:'#2ec4d6',s:'Saves you once',d:'Douses an Eruption automatically when you draw one. Then you hide the Eruption back in the pile wherever you like.'},
   duck:{n:'Duck',k:'act',c:'#ffc93c',s:'End turn, no draw',d:'End your turn without drawing a card.'},
-  potato:{n:'Hot Potato',k:'act',c:'#ff8a3d',s:'Next player: 2 turns',d:'End your turn without drawing. The next player has to take 2 turns in a row.'},
+  potato:{n:'Hot Spud',k:'act',c:'#ff8a3d',s:'Next player: 2 turns',d:'End your turn without drawing. The next player has to take 2 turns in a row.'},
   quake:{n:'Quake',k:'act',c:'#c9a27e',s:'Shuffle the pile',d:'Shuffle the draw pile. Whatever anyone peeked at is scrambled.'},
   spyglass:{n:'Spyglass',k:'act',c:'#9fd3ff',s:'See top 3',d:'Secretly look at the top 3 cards of the draw pile.'},
   bribe:{n:'Bribe',k:'act',c:'#f5c842',s:'Take a card',d:'Pick a player. They must hand you a card of their choice.'},
-  nah:{n:'Nah',k:'nah',c:'#ff4d6d',s:'Cancel an action',d:'Cancel someone else’s action card. You can play it at any time, even on another Nah.'},
-  crab:{n:'Crab',k:'pet',c:'#ff6b5a',s:'Pair = steal',d:'No power alone. Play two matching critters to steal a random card from a player.'},
-  toucan:{n:'Toucan',k:'pet',c:'#ff8a3d',s:'Pair = steal',d:'No power alone. Play two matching critters to steal a random card from a player.'},
-  gecko:{n:'Gecko',k:'pet',c:'#4cc46c',s:'Pair = steal',d:'No power alone. Play two matching critters to steal a random card from a player.'},
-  turtle:{n:'Turtle',k:'pet',c:'#2f8f6a',s:'Pair = steal',d:'No power alone. Play two matching critters to steal a random card from a player.'},
-  frog:{n:'Frog',k:'pet',c:'#7bd389',s:'Pair = steal',d:'No power alone. Play two matching critters to steal a random card from a player.'}
+  nah:{n:'Nah',k:'nah',c:'#ff4d6d',s:'Cancel an action',d:'Cancel someone else’s action or combo. You can play it at any time, even on another Nah.'},
+  jelly:{n:'Jelly',c:'#ff7eb6',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.'},
+  coffee:{n:'Coffee',c:'#8a5a3a',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.'},
+  sprout:{n:'Sprout',c:'#4cc46c',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.'},
+  baked:{n:'Baked',c:'#e8833a',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.'},
+  kidney:{n:'Kidney',c:'#c0392b',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.'}
 };
 const ORD=Object.keys(T);
-const PETS=['crab','toucan','gecko','turtle','frog'];
+const PETS=['jelly','coffee','sprout','baked','kidney'];
 const VAL={bucket:10,nah:7,potato:6,duck:5,spyglass:4,bribe:3,quake:3};
-const BOTS=[{name:'Coco',pet:'crab'},{name:'Pip',pet:'frog'},{name:'Mango',pet:'toucan'},{name:'Shelly',pet:'turtle'}];
-const EYE=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.2" fill="#fff"/><circle cx="${x+.6}" cy="${y}" r="1.7" fill="#1b1716"/>`;
-const ART={
-  eruption:`<path d="M6 56 L24 22 L36 22 L54 56Z" fill="#6b4434"/><path d="M24 22 L36 22 L33 29 L30 25 L27 31Z" fill="#ff5a1f"/><path d="M29 26 Q24 40 30 46 Q34 52 30 56" stroke="#ff5a1f" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="30" cy="13" r="7" fill="#ff5a1f"/><circle cx="20" cy="8" r="4" fill="#ffb02e"/><circle cx="41" cy="7" r="4.5" fill="#ffb02e"/><circle cx="31" cy="3" r="2.5" fill="#ffd23f"/>`,
-  bucket:`<path d="M14 24 Q30 2 46 24" stroke="#1d4f7a" stroke-width="2.5" fill="none"/><path d="M13 24 H47 L42 54 H18Z" fill="#3a86c8"/><ellipse cx="30" cy="24" rx="17" ry="5" fill="#9fe6ff"/><rect x="15" y="36" width="30" height="3" fill="#1d4f7a"/><circle cx="22" cy="12" r="3" fill="#9fe6ff"/><circle cx="39" cy="10" r="2.4" fill="#9fe6ff"/>`,
-  duck:`<path d="M4 52 Q30 60 56 52" stroke="#2ec4d6" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="27" cy="40" rx="18" ry="11" fill="#ffd23f"/><circle cx="40" cy="24" r="9" fill="#ffd23f"/><path d="M48 23 L58 26 L48 29Z" fill="#ff8a3d"/><circle cx="42" cy="21" r="1.8" fill="#1b1716"/><path d="M16 38 Q24 31 32 39" stroke="#e8b400" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
-  potato:`<path d="M20 20 q4 -5 0 -10 M30 18 q4 -5 0 -10 M40 20 q4 -5 0 -10" stroke="#ff5a1f" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="30" cy="40" rx="21" ry="14" fill="#c98b4f" transform="rotate(-12 30 40)"/><circle cx="21" cy="38" r="1.8" fill="#7a4f28"/><circle cx="34" cy="45" r="1.8" fill="#7a4f28"/><circle cx="39" cy="34" r="1.5" fill="#7a4f28"/><path d="M22 44 Q28 49 34 44" stroke="#ff5a1f" stroke-width="2" fill="none"/>`,
-  quake:`<path d="M8 22 L14 14 M52 22 L46 14 M30 18 V6" stroke="#e89a10" stroke-width="3" stroke-linecap="round"/><rect x="4" y="30" width="52" height="24" rx="4" fill="#8a6a50"/><path d="M30 30 L25 38 L33 44 L27 54" stroke="#1b1716" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M12 38 H18 M42 46 H50" stroke="#6b4f3a" stroke-width="3" stroke-linecap="round"/>`,
-  spyglass:`<g transform="rotate(-28 30 30)"><rect x="4" y="25" width="18" height="10" rx="2" fill="#6b4a2f"/><rect x="21" y="23" width="16" height="14" rx="2" fill="#c9a27e"/><rect x="36" y="21" width="16" height="18" rx="2" fill="#6b4a2f"/><ellipse cx="53" cy="30" rx="3" ry="9" fill="#9fd3ff"/></g><circle cx="12" cy="12" r="2" fill="#ffb02e"/><circle cx="50" cy="52" r="1.6" fill="#ffb02e"/>`,
-  bribe:`<circle cx="30" cy="32" r="21" fill="#f5c842"/><circle cx="30" cy="32" r="16" fill="none" stroke="#c99a10" stroke-width="2.5"/><path d="M21 39 Q30 16 39 39Z" fill="#c99a10"/><path d="M30 38 V26 M25.5 38 L27.5 28 M34.5 38 L32.5 28" stroke="#f5c842" stroke-width="1.6"/>`,
-  nah:`<circle cx="30" cy="31" r="24" fill="#ff4d6d"/><circle cx="30" cy="31" r="19" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/><rect x="14" y="27" width="32" height="8" rx="3" fill="#fff"/>`,
-  crab:`<path d="M18 31 L11 20 M42 31 L49 20" stroke="#e0503f" stroke-width="3" stroke-linecap="round"/><path d="M4 16 a7 7 0 1 1 12 0 L10 13Z" fill="#ff6b5a"/><path d="M44 16 a7 7 0 1 1 12 0 L50 13Z" fill="#ff6b5a"/><path d="M15 40 L5 46 M16 44 L8 53 M45 40 L55 46 M44 44 L52 53" stroke="#e0503f" stroke-width="3" stroke-linecap="round"/><ellipse cx="30" cy="40" rx="17" ry="11" fill="#ff6b5a"/><path d="M25 31 V25 M35 31 V25" stroke="#1b1716" stroke-width="2"/>${EYE(25,23)}${EYE(35,23)}<path d="M25 44 Q30 48 35 44" stroke="#8a2a1c" stroke-width="2" fill="none" stroke-linecap="round"/>`,
-  toucan:`<ellipse cx="22" cy="38" rx="13" ry="17" fill="#2a2220"/><ellipse cx="22" cy="32" rx="8" ry="9" fill="#fff4d6"/><path d="M29 20 Q54 16 57 30 Q45 27 29 31Z" fill="#ff8a3d"/><path d="M30 21 Q45 19 52 22" stroke="#ffd23f" stroke-width="3" fill="none"/><circle cx="23" cy="22" r="3.6" fill="#2ec4d6"/><circle cx="23.6" cy="22" r="1.6" fill="#1b1716"/><path d="M18 55 V59 M26 55 V59" stroke="#ff8a3d" stroke-width="2.5"/>`,
-  gecko:`<path d="M9 48 Q4 53 9 57" stroke="#4cc46c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M22 37 L15 29 M24 40 L21 50 M38 33 L37 23 M41 35 L48 42" stroke="#3aa358" stroke-width="3" stroke-linecap="round"/><path d="M9 48 Q20 31 34 33 Q46 35 49 22" stroke="#4cc46c" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="51" cy="17" r="7" fill="#4cc46c"/>${EYE(53,15)}<circle cx="30" cy="34" r="1.6" fill="#ffd23f"/><circle cx="20" cy="40" r="1.6" fill="#ffd23f"/>`,
-  turtle:`<circle cx="51" cy="35" r="6.5" fill="#9ccf7a"/><circle cx="53" cy="33" r="1.6" fill="#1b1716"/><ellipse cx="17" cy="48" rx="4.5" ry="3.5" fill="#9ccf7a"/><ellipse cx="41" cy="48" rx="4.5" ry="3.5" fill="#9ccf7a"/><path d="M10 42 Q11 22 30 22 Q49 22 48 42Z" fill="#2f8f6a"/><path d="M22 26 L19 42 M38 26 L41 42 M14 34 H46" stroke="#1f6b4e" stroke-width="2"/><rect x="8" y="40" width="42" height="5" rx="2.5" fill="#c9a27e"/>`,
-  frog:`<ellipse cx="30" cy="40" rx="21" ry="14" fill="#7bd389"/><circle cx="19" cy="24" r="7.5" fill="#7bd389"/><circle cx="41" cy="24" r="7.5" fill="#7bd389"/>${EYE(19,24)}${EYE(41,24)}<path d="M20 41 Q30 49 40 41" stroke="#2c6b3a" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="16" cy="38" r="2.5" fill="#ff8fa3" opacity=".7"/><circle cx="44" cy="38" r="2.5" fill="#ff8fa3" opacity=".7"/>`
+const BOTS=[{name:'Pinto',col:'#d9a77a'},{name:'Lima',col:'#b9d77e'},{name:'Navy',col:'#efe6d2'},{name:'Adzuki',col:'#a8323e'}];
+const K='#2a1d18';
+const FACE={
+  happy:`<circle cx="-1" cy="-5" r="1.8" fill="${K}"/><circle cx="6" cy="-5" r="1.8" fill="${K}"/><path d="M-1 1 Q2.5 5.5 6 1" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+  shock:`<circle cx="-1" cy="-5" r="3" fill="#fff"/><circle cx="6.5" cy="-5" r="3" fill="#fff"/><circle cx="-.5" cy="-5" r="1.5" fill="${K}"/><circle cx="7" cy="-5" r="1.5" fill="${K}"/><ellipse cx="3" cy="4" rx="2.2" ry="3" fill="${K}"/>`,
+  sly:`<path d="M-3.5 -5 h4.5 M4 -5 h4.5" stroke="${K}" stroke-width="2" stroke-linecap="round"/><path d="M-4 -8.5 l4 1.2 M9 -8.5 l-4 1.2" stroke="${K}" stroke-width="1.5" stroke-linecap="round"/><path d="M-1 2 Q3 4.5 7 0" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+  sleep:`<path d="M-3.5 -5 q2.25 2 4.5 0 M4 -5 q2.25 2 4.5 0" stroke="${K}" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="3" cy="3" r="1.6" fill="${K}"/>`,
+  grumpy:`<circle cx="-1" cy="-4.5" r="1.7" fill="${K}"/><circle cx="6" cy="-4.5" r="1.7" fill="${K}"/><path d="M-4 -9 L1 -7 M9 -9 L4 -7" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/><path d="M-1 3 Q2.5 .5 6 3" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+  cool:`<rect x="-4.5" y="-8" width="6.5" height="4.5" rx="1.5" fill="${K}"/><rect x="3.5" y="-8" width="6.5" height="4.5" rx="1.5" fill="${K}"/><path d="M2 -6.5 h1.5" stroke="${K}" stroke-width="1.5"/><path d="M-1 1 Q3 5 7 1" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
 };
+const BODY='M0 -17 C10 -17 14 -8 13 2 C12 12 6 17 -1 17 C-9 17 -13 11 -12 5 C-11 1 -7 0 -7 -3 C-7 -6 -12 -8 -11 -12 C-10 -16 -5 -17 0 -17Z';
+const bean=({x=30,y=34,r=0,s=1,c='#c0392b',face='happy',arms='M-10 3 L-18 9 M12 0 L19 -6',legs='M-4 16 L-6 23 M5 16 L7 23',on=''})=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="${legs} ${arms}" stroke="${K}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${BODY}" fill="${c}"/><ellipse cx="4" cy="-12" rx="4" ry="2" fill="#fff" opacity=".35"/>${FACE[face]}${on}</g>`;
+const SPARK=(x,y,k=1)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0 -5 l1.5 3.5 l3.5 1.5 l-3.5 1.5 l-1.5 3.5 l-1.5 -3.5 l-3.5 -1.5 l3.5 -1.5Z" fill="#ffd23f"/>`;
+const ART={
+  eruption:`<path d="M6 58 L24 24 L36 24 L54 58Z" fill="#6b4434"/><path d="M24 24 L36 24 L33 31 L30 27 L27 33Z" fill="#ff5a1f"/><path d="M29 28 Q24 42 30 48 Q34 54 30 58" stroke="#ff5a1f" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="16" cy="18" r="3.5" fill="#ffb02e"/><circle cx="46" cy="20" r="3" fill="#ffb02e"/><circle cx="30" cy="23" r="5" fill="#ff5a1f"/>${bean({x:31,y:12,s:.5,r:25,face:'shock',c:'#f2c14e',arms:'M-10 -2 L-18 -12 M12 -4 L18 -14'})}`,
+  bucket:`${bean({x:25,y:36,c:'#d9a77a',arms:'M-11 -2 L-11 -19 M12 -4 L12 -19'})}<path d="M13 6 H37 L34 20 H16Z" fill="#3a86c8"/><ellipse cx="25" cy="6" rx="12" ry="3" fill="#9fe6ff"/><rect x="15" y="11" width="20" height="2.5" fill="#1d4f7a"/><circle cx="44" cy="10" r="2" fill="#2ec4d6"/><circle cx="48" cy="17" r="1.6" fill="#2ec4d6"/>`,
+  duck:`<path d="M14 12 L18 6 M30 10 V3 M46 12 L42 6" stroke="#e89a10" stroke-width="2.5" stroke-linecap="round"/>${bean({x:30,y:38,s:.95,c:'#b9d77e',face:'grumpy',arms:'M-9 -4 Q-8 -20 2 -19 M12 -6 Q11 -20 3 -19',legs:'M-4 16 Q-10 18 -8 22 M5 16 Q11 18 9 22'})}`,
+  potato:`${bean({x:26,y:37,c:'#efe6d2',face:'shock',arms:'M-10 -2 L-14 -18 M12 -4 L18 -18'})}<ellipse cx="34" cy="13" rx="8" ry="5.5" fill="#c98b4f" transform="rotate(-15 34 13)"/><circle cx="31" cy="12" r="1.2" fill="#7a4f28"/><circle cx="37" cy="14" r="1.2" fill="#7a4f28"/><path d="M29 6 q2 -3 0 -5.5 M37 5 q2 -3 0 -5" stroke="#ff5a1f" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M13 22 q-2 4 0 5 q2 -1 0 -5" fill="#2ec4d6"/>`,
+  quake:`<rect x="0" y="50" width="60" height="10" fill="#8a6a50"/><path d="M30 50 L27 54 L32 57 L29 60" stroke="${K}" stroke-width="2" fill="none"/><path d="M8 24 L4 20 M8 32 L3 32 M52 24 L56 20 M52 32 L57 32" stroke="#e89a10" stroke-width="2.5" stroke-linecap="round"/>${bean({x:30,y:28,r:-14,c:'#a8323e',face:'shock',arms:'M-10 0 L-18 -6 M12 -2 L19 4'})}`,
+  spyglass:`${bean({x:26,y:34,c:'#f2c14e',face:'sly',arms:'M-10 3 L-17 9 M12 0 L22 -4'})}<g transform="rotate(-22 33 29)"><rect x="32" y="26" width="10" height="6" rx="1.5" fill="#6b4a2f"/><rect x="41" y="25" width="10" height="8" rx="1.5" fill="#c9a27e"/><ellipse cx="51" cy="29" rx="1.5" ry="4" fill="#9fd3ff"/></g>`,
+  bribe:`${bean({x:24,y:34,c:'#d9a77a',face:'sly',arms:'M-10 3 L-17 9 M12 2 L22 4'})}<circle cx="49" cy="38" r="8" fill="#f5c842"/><circle cx="49" cy="38" r="5.5" fill="none" stroke="#c99a10" stroke-width="2"/>${SPARK(54,25)}`,
+  nah:`${bean({x:22,y:36,c:'#b9d77e',face:'grumpy',arms:'M-10 3 L-17 9 M12 -2 L22 -4'})}<rect x="43" y="16" width="3" height="40" rx="1" fill="#6b4a2f"/><rect x="31" y="6" width="27" height="15" rx="3" fill="#ff4d6d"/><text x="44.5" y="17.5" text-anchor="middle" font-size="10" font-family="Lilita One,Impact,sans-serif" fill="#fff">NAH</text>`,
+  jelly:`${bean({c:'#ff7eb6',arms:'M-10 3 L-18 -4 M12 0 L19 -8'})}${SPARK(49,12)}${SPARK(12,20,.7)}`,
+  coffee:`${bean({x:26,c:'#7a4a2a',face:'shock',arms:'M-10 3 L-17 9 M12 2 L17 6'})}<rect x="42" y="34" width="11" height="12" rx="2" fill="#fff"/><path d="M53 37 q4 0 4 4 q0 4 -4 4" stroke="#fff" stroke-width="2" fill="none"/><path d="M45 30 q2 -3 0 -6 M50 30 q2 -3 0 -6" stroke="#8a5a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+  sprout:`${bean({c:'#6fc36a',face:'sleep'})}<path d="M30 18 Q28 9 21 9 Q23 16 30 18Z" fill="#2f8f3a"/><path d="M30 18 Q33 7 41 8 Q38 16 30 18Z" fill="#2f8f3a"/><text x="44" y="24" font-size="9" font-family="Lilita One,sans-serif" fill="#2f6fd6">z</text><text x="49" y="16" font-size="12" font-family="Lilita One,sans-serif" fill="#2f6fd6">Z</text>`,
+  baked:`<ellipse cx="30" cy="53" rx="25" ry="5.5" fill="#d9531e"/>${bean({x:30,y:34,r:-12,c:'#e8833a',face:'cool',arms:'M-10 3 L-18 -2 M12 0 L18 -10',legs:'M-4 16 L-8 21 M5 16 L10 20'})}<circle cx="12" cy="52" r="2" fill="#e8833a"/><circle cx="48" cy="53" r="2.2" fill="#e8833a"/>`,
+  kidney:`${bean({y:36,c:'#c0392b',on:`<path d="M-3 9 L-3 15 L2 12Z M7 9 L7 15 L2 12Z" fill="#ffd23f"/><circle cx="2" cy="12" r="1.5" fill="#ffd23f"/><rect x="-6" y="-26" width="14" height="10" rx="1" fill="${K}"/><rect x="-9" y="-17" width="20" height="2.5" rx="1" fill="${K}"/>`})}`
+};
+const avatar=col=>`<svg class="av" viewBox="0 0 60 60" aria-hidden="true">${bean({x:30,y:29,s:1.1,c:col})}</svg>`;
 const svg=t=>`<svg viewBox="0 0 60 60" aria-hidden="true">${ART[t]}</svg>`;
 const cardHTML=(c,big,extra='')=>{const t=T[c.t];return `<div class="card k-${t.k}${big?' big':''}" style="--c:${t.c}" data-id="${c.id}" ${extra}><b>${t.n}</b>${svg(c.t)}${big?`<small>${t.s}</small>`:''}</div>`};
 
@@ -234,9 +246,9 @@ function build(nBots){
   add('nah',5);add('potato',4);add('duck',4);add('quake',4);add('spyglass',5);add('bribe',4);PETS.forEach(p=>add(p,4));
   shuffle(base);
   const bots=shuffle(BOTS.slice()).slice(0,nBots);
-  const players=[{name:'You',pet:'gecko',human:true},...bots].map(p=>({...p,human:!!p.human,hand:[],alive:true,know:[]}));
+  const players=[{name:'You',col:'#f2c14e',human:true},...bots].map(p=>({...p,human:!!p.human,hand:[],alive:true,know:[]}));
   players.forEach(p=>{p.hand.push(mk('bucket'));for(let i=0;i<7;i++)p.hand.push(base.pop())});
-  const deck=base.slice(0,Math.max(14,7*players.length));
+  const deck=base;
   for(let i=1;i<players.length;i++)deck.push(mk('eruption'));
   for(let i=0;i<Math.min(2,6-players.length);i++)deck.push(mk('bucket'));
   shuffle(deck);
@@ -248,8 +260,8 @@ function newGame(n){
   say(`You and ${others(me()).map(p=>p.name).join(', ')} wash up on the island. Each of you holds a Bucket.`);
   run();
 }
-function save(){savedSnap=JSON.stringify(G);try{localStorage.setItem('lavaLagoon',savedSnap)}catch(e){}}
-function clearSave(){savedSnap=null;try{localStorage.removeItem('lavaLagoon')}catch(e){}}
+function save(){savedSnap=JSON.stringify(G);try{localStorage.setItem('lavaBeans',savedSnap)}catch(e){}}
+function clearSave(){savedSnap=null;try{localStorage.removeItem('lavaBeans')}catch(e){}}
 
 /* ---------- main loop ---------- */
 async function run(){
@@ -284,7 +296,7 @@ function advance(){do{G.cur=(G.cur+1)%G.players.length}while(!G.players[G.cur].a
 async function gameOver(w){
   G.phase='over';clearSave();render();
   const won=w&&w.human;
-  const v=await ask({title:won?'You survived the lagoon!':`${w?w.name:'Nobody'} wins`,text:won?'Every other critter erupted. Last one standing — nicely played.':'The last critter standing takes the island. Try again?',buttons:[{label:'Play again',value:1},{label:'Menu',value:0,cls:'ghost'}]});
+  const v=await ask({title:won?'Your bean survived!':`${w?w.name:'Nobody'} wins`,text:won?'Every other bean got toasted. Last bean standing — nicely played.':'The last bean standing takes the island. Try again?',buttons:[{label:'Play again',value:1},{label:'Menu',value:0,cls:'ghost'}]});
   v?newGame(G.players.length-1):showStart();
 }
 
@@ -326,11 +338,22 @@ async function draw(p){
 }
 
 /* ---------- playing cards ---------- */
-function label(cards){return cards.length===2?`a pair of ${T[cards[0].t].n}s`:T[cards[0].t].n}
-async function act(p,cards,target){
+function combo(cards){
+  const n=cards.length,k=new Set(cards.map(c=>c.t)).size;
+  if(n===1)return cards[0].t;
+  if(k===1&&n===2)return 'pair';
+  if(k===1&&n===3)return 'triple';
+  if(n===5&&k===5)return 'five';
+  return null;
+}
+const COMBO={pair:'Steal a random card from a player.',triple:'Name a card. If the player you pick has one, they must give it to you.',five:'Take any card you like from the played pile.'};
+const descOf=k=>COMBO[k]||T[k].d;
+function label(cards){const t=cards[0].t,k=combo(cards),n=T[t].n,pl=T[t].k==='pet'?n+' beans':t==='potato'?'Hot Spuds':n+'s';return k==='pair'?`a pair of ${pl}`:k==='triple'?`three ${pl}`:k==='five'?'five different cards':n}
+function pool(exclude){const ids=new Set(exclude.map(c=>c.id));return [...new Map(G.discard.filter(c=>c.t!=='eruption'&&!ids.has(c.id)).map(c=>[c.t,c])).values()]}
+async function act(p,cards,target,named){
   cards.forEach(c=>{p.hand.splice(p.hand.indexOf(c),1);G.discard.push(c)});
-  const t=cards.length===2?'pair':cards[0].t;
-  say(`${who(p)} play${p.human?'':'s'} ${label(cards)}${target?` on ${obj(target)}`:''}.`);
+  const t=combo(cards);
+  say(`${who(p)} play${p.human?'':'s'} ${label(cards)}${target?` on ${obj(target)}`:''}${named?`, asking for ${T[named].n}`:''}.`);
   render();await sleep(p.human?250:600);
   const ok=await nahChain(p,t,target,cards);
   render();
@@ -352,6 +375,19 @@ async function act(p,cards,target){
       target.hand.splice(target.hand.indexOf(c),1);p.hand.push(c);
       say(p.human?`You steal ${T[c.t].n} from ${target.name}!`:target.human?`${p.name} steals your ${T[c.t].n}!`:`${p.name} steals a card from ${target.name}.`);
       render();return null}
+    case 'triple':{
+      const c=target.hand.find(x=>x.t===named);
+      if(!c){say(`${target.human?'You don’t':target.name+' doesn’t'} have ${T[named].n}. No luck!`);return null}
+      target.hand.splice(target.hand.indexOf(c),1);p.hand.push(c);
+      say(`${target.human?'You hand':target.name+' hands'} ${obj(p)} ${T[named].n}.`);
+      render();return null}
+    case 'five':{
+      const opts=pool(cards);
+      if(!opts.length){say('There’s nothing worth taking in the played pile.');return null}
+      const c=p.human?await ask({title:'Take a card',text:'Pick any card from the played pile.',cards:sorted(opts)}):opts.slice().sort((a,b)=>(VAL[b.t]||1)-(VAL[a.t]||1))[0];
+      G.discard.splice(G.discard.indexOf(c),1);p.hand.push(c);
+      say(`${who(p)} take${p.human?'':'s'} ${T[c.t].n} from the played pile.`);
+      render();return null}
   }
   return null;
 }
@@ -368,14 +404,14 @@ async function nahChain(actor,t,target,cards){
       if(h){
         const n=h.hand.filter(c=>c.t==='nah').length;
         const title=!blocked?`${actor.name} plays ${label(cards)}${target?` on ${obj(target)}`:''}`:`${last.human?'You':last.name} said Nah to ${whose(actor)} ${label(cards)}`;
-        const text=!blocked?T[t==='pair'?'crab':t].d.replace('No power alone. ',''):'Play a Nah to put it back on?';
+        const text=!blocked?descOf(t):'Play a Nah to put it back on?';
         if(await ask({title,text:`${text} You hold ${n} Nah card${n>1?'s':''}.`,buttons:[{label:'Nah!',value:1},{label:blocked?'Leave it blocked':'Let it happen',value:0,cls:'ghost'}]}))r=h;
       }
     }
     if(!r)break;
     G.discard.push(r.hand.splice(r.hand.findIndex(c=>c.t==='nah'),1)[0]);
     blocked=!blocked;last=r;
-    say(`${who(r)} play${r.human?'':'s'} Nah! ${blocked?`${actor.human?'Your':actor.name+'’s'} ${label(cards)} is blocked.`:'It’s back on.'}`);
+    say(blocked?`${who(r)} play${r.human?'':'s'} Nah and block${r.human?'':'s'} ${actor===r?'it':whose(actor)+' '+label(cards).replace(/^a /,'')}.`:`${who(r)} play${r.human?'':'s'} Nah right back. It’s on again!`);
     render();await sleep(700);
   }
   return !blocked;
@@ -393,7 +429,12 @@ function worst(p){
   const v=c=>VAL[c.t]??(p.hand.filter(x=>x.t===c.t).length>1?2:1);
   return p.hand.slice().sort((a,b)=>v(a)-v(b)+Math.random()*.1)[0];
 }
-function findPair(p){for(const t of PETS){const m=p.hand.filter(c=>c.t===t);if(m.length>1)return m.slice(0,2)}return null}
+function findSet(p,n){for(const t of PETS){const m=p.hand.filter(c=>c.t===t);if(m.length>=n)return m.slice(0,n)}return null}
+function findFive(p){
+  if(has(p,'bucket')||!pool([]).some(c=>c.t==='bucket'))return null;
+  const one=[...new Map(p.hand.map(c=>[c.t,c])).values()].sort((a,b)=>(VAL[a.t]||1)-(VAL[b.t]||1));
+  return one.length>=5?one.slice(0,5):null;
+}
 function richest(p){const o=others(p).filter(q=>q.hand.length);if(!o.length)return null;const m=Math.max(...o.map(q=>q.hand.length));const top=o.filter(q=>q.hand.length>=m-1);return top[rnd(top.length)]}
 
 /* ---------- bots ---------- */
@@ -401,12 +442,14 @@ async function botTurn(b){
   await sleep(800);
   for(let s=0;s<5;s++){
     const k=known(b),top=k[0],bucket=!!has(b,'bucket'),risk=booms()/G.deck.length;
-    let play=null,target=null;
+    let play=null,target=null,named=null;
     if(top&&top.t==='eruption')play=has(b,'potato')||has(b,'duck')||(!bucket&&has(b,'quake'))||null;
     else if(top)play=null;
     else{
-      const pair=findPair(b);
-      if(has(b,'spyglass')&&risk>.1&&Math.random()<.65)play=has(b,'spyglass');
+      const pair=findSet(b,2),triple=findSet(b,3),five=findFive(b);
+      if(five&&Math.random()<.85)play=five;
+      else if(has(b,'spyglass')&&risk>.1&&Math.random()<.65)play=has(b,'spyglass');
+      else if(triple&&Math.random()<.6){play=triple;target=richest(b);named=Math.random()<.75?'bucket':'nah'}
       else if(pair&&Math.random()<.55){play=pair;target=richest(b)}
       else if(has(b,'bribe')&&Math.random()<.35){play=has(b,'bribe');target=richest(b)}
       else if(!bucket&&risk>.18&&Math.random()<.7)play=has(b,'potato')||has(b,'duck')||null;
@@ -414,8 +457,8 @@ async function botTurn(b){
     }
     if(!play)break;
     const cards=Array.isArray(play)?play:[play];
-    if((cards.length===2||cards[0].t==='bribe')&&!target)break;
-    const r=await act(b,cards,target);
+    if(['pair','triple','bribe'].includes(combo(cards))&&!target)break;
+    const r=await act(b,cards,target,named);
     if(r)return r;
     await sleep(650);
   }
@@ -428,11 +471,16 @@ function humanTurn(){sel=[];G.phase='you';render();return new Promise(r=>endHuma
 function finishHuman(r){const f=endHuman;endHuman=null;G.phase='wait';sel=[];render();f&&f(r)}
 function validPlay(cards){
   if(!cards.length)return {ok:false};
-  const t=cards[0].t;
-  if(cards.length===2)return {ok:true,target:true,label:'Play pair'};
+  const t=cards[0].t,c=combo(cards);
+  if(cards.length>1){
+    if(c==='pair')return {ok:true,target:true,label:'Play pair'};
+    if(c==='triple')return {ok:true,target:true,label:'Play three'};
+    if(c==='five')return pool([]).length?{ok:true,label:'Play five'}:{ok:false,msg:'The played pile has nothing to take yet.'};
+    return {ok:false,msg:'Combos are 2 or 3 cards with the same name, or 5 cards with different names. Tap a card again to unselect it.'};
+  }
   const k=T[t].k;
   if(k==='act')return {ok:true,target:t==='bribe',label:`Play ${T[t].n}`};
-  if(k==='pet')return {ok:false,msg:'You need a matching pair to play critters.'};
+  if(k==='pet')return {ok:false,msg:'Bean cards only work in combos.'};
   if(k==='nah')return {ok:false,msg:'Save it — you’ll be asked when someone else acts.'};
   return {ok:false,msg:'It works on its own when you draw an Eruption.'};
 }
@@ -449,18 +497,28 @@ async function onPlay(){
   if(v.target){
     const opts=others(me()).filter(q=>q.hand.length);
     if(!opts.length){say('Nobody has any cards to take.');return}
-    target=opts.length===1?opts[0]:await ask({title:'Pick a player',text:cards.length===2?'Steal a random card from…':'Who has to hand you a card?',buttons:[...opts.map(q=>({label:`${q.name} · ${q.hand.length} cards`,value:q})),{label:'Cancel',value:null,cls:'ghost'}]});
+    const ck=combo(cards);
+    target=opts.length===1?opts[0]:await ask({title:'Pick a player',text:ck==='pair'?'Steal a random card from…':ck==='triple'?'Who do you want to ask for a card?':'Who has to hand you a card?',buttons:[...opts.map(q=>({label:`${q.name} · ${q.hand.length} cards`,value:q})),{label:'Cancel',value:null,cls:'ghost'}]});
     if(!target)return;
   }
+  let named=null;
+  if(combo(cards)==='triple'){
+    named=await ask({title:'Name a card',text:`If ${target.name} has one, they must hand it over.`,buttons:[...ORD.filter(t=>t!=='eruption').map(t=>({label:T[t].n,value:t})),{label:'Cancel',value:null,cls:'ghost'}]});
+    if(!named)return;
+  }
   busy=true;sel=[];
-  try{const r=await act(me(),cards,target);busy=false;if(r)finishHuman(r);else render()}catch(e){busy=false}
+  try{const r=await act(me(),cards,target,named);busy=false;if(r)finishHuman(r);else render()}catch(e){busy=false}
 }
 function onCard(id){
   if(!G||G.phase==='over')return;
   const h=me().hand,c=h.find(x=>x.id===id);if(!c)return;
-  if(sel.includes(id))sel=[];
-  else if(T[c.t].k==='pet'){const m=h.find(x=>x.t===c.t&&x.id!==id);sel=m?[id,m.id]:[id]}
-  else sel=[id];
+  if(sel.includes(id))sel=sel.filter(x=>x!==id);
+  else if(!sel.length&&T[c.t].k==='pet'){const m=h.find(x=>x.t===c.t&&x.id!==id);sel=m?[id,m.id]:[id]}
+  else{
+    const next=[...sel,id],ts=next.map(x=>h.find(y=>y.id===x).t),k=new Set(ts).size;
+    const okSoFar=(k===1&&next.length<=3)||(k===next.length&&next.length<=5);
+    sel=okSoFar&&!(sel.length===1&&T[h.find(y=>y.id===sel[0]).t].k==='act'&&k>1)?next:[id];
+  }
   render();
 }
 async function peek(top){
@@ -485,7 +543,7 @@ function renderLog(){$('log').innerHTML=G.log.slice(-2).map(m=>`<div>${m}</div>`
 function render(){
   if(!G)return;
   const h=me();
-  $('opps').innerHTML=G.players.filter(p=>!p.human).map(p=>{const i=G.players.indexOf(p),turn=i===G.cur&&G.phase!=='over';return `<div class="opp${turn?' turn':''}${p.alive?'':' out'}"><svg class="av" viewBox="0 0 60 60" aria-hidden="true">${ART[p.pet]}</svg><div class="nm">${p.name}</div><div class="ct">${p.alive?`${p.hand.length} card${p.hand.length===1?'':'s'}`:'Erupted'}</div>${turn&&G.turns>1?`<span class="x2">×${G.turns}</span>`:''}</div>`}).join('');
+  $('opps').innerHTML=G.players.filter(p=>!p.human).map(p=>{const i=G.players.indexOf(p),turn=i===G.cur&&G.phase!=='over';return `<div class="opp${turn?' turn':''}${p.alive?'':' out'}">${avatar(p.col)}<div class="nm">${p.name}</div><div class="ct">${p.alive?`${p.hand.length} card${p.hand.length===1?'':'s'}`:'Erupted'}</div>${turn&&G.turns>1?`<span class="x2">×${G.turns}</span>`:''}</div>`}).join('');
   const cur=G.players[G.cur];
   $('turn').textContent=G.phase==='over'?'Game over':cur.human?(G.turns>1?`Your turn · ${G.turns} to go`:'Your turn'):`${cur.name}’s turn${G.turns>1?` · ${G.turns} to go`:''}`;
   $('deckN').textContent=G.deck.length;
@@ -507,7 +565,8 @@ function render(){
   $('drawBtn').disabled=!yours;
   let hint;
   if(!h.alive)hint=G.phase==='over'?'':'You’re out. Watching the others…';
-  else if(cards.length){const t=T[cards[0].t];hint=`<b>${t.n}:</b> ${t.d}${v.msg&&cards.length===1&&t.k==='pet'?'':''}`}
+  else if(cards.length>1){const l=label(cards);hint=v.ok?`<b>${l[0].toUpperCase()+l.slice(1)}:</b> ${COMBO[combo(cards)]}`:v.msg}
+  else if(cards.length){const t=T[cards[0].t];hint=`<b>${t.n}:</b> ${t.d}`}
   else if(yours)hint='Play cards if you like, then <b>draw</b> to end your turn. Tap a card to see what it does.';
   else hint=G.phase==='over'?'':'Waiting for the others…';
   $('hint').innerHTML=hint;
@@ -516,22 +575,22 @@ function boomFx(){document.body.classList.remove('boom');void document.body.offs
 function quakeFx(){$('app').animate?.([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:350,iterations:2})}
 
 /* ---------- menus ---------- */
-const RULES=`<ol><li>On your turn, play as many cards as you like — or none.</li><li>Then <b>draw one card</b> from the pile to end your turn.</li><li>Draw an <b>Eruption</b> without a <b>Bucket</b> and you’re out. With one, you douse it and hide it back in the pile anywhere.</li><li>Last critter on the island wins.</li></ol><div class="rules">${['eruption','bucket','duck','potato','quake','spyglass','bribe','nah','crab'].map(t=>`<div>${cardHTML({id:-1,t},true)}</div>`).join('')}</div><p>Critters (Crab, Toucan, Gecko, Turtle, Frog) do nothing alone. Play a matching pair to steal a random card.</p>`;
+const RULES=`<ol><li>On your turn, play as many cards as you like — or none.</li><li>Then <b>draw one card</b> to end your turn.</li><li>Draw an <b>Eruption</b> without a <b>Bucket</b> and your bean is toast. With one, you douse it and secretly hide it back in the pile anywhere.</li><li>Last bean standing wins.</li></ol><div class="rules">${['eruption','bucket','duck','potato','quake','spyglass','bribe','nah'].map(t=>`<div>${cardHTML({id:-1,t},true)}</div>`).join('')}</div><h2>Combos</h2><ul><li><b>2 matching cards</b> (any two with the same name): steal a random card from a player.</li><li><b>3 matching cards</b>: name a card. If that player has one, they must hand it over.</li><li><b>5 different cards</b>: take any card from the played pile.</li></ul><div class="rules">${PETS.map(t=>`<div>${cardHTML({id:-1,t},true)}</div>`).join('')}</div><p>Jelly, Coffee, Sprout, Baked and Kidney beans do nothing on their own — save them for combos. Any action or combo can be cancelled with a Nah.</p>`;
 function rules(){return ask({title:'How to play',html:RULES,buttons:[{label:'Got it',value:1}]})}
 function showStart(){
   runToken++;resume();
-  let s=savedSnap;if(!s)try{s=localStorage.getItem('lavaLagoon')}catch(e){}
+  let s=savedSnap;if(!s)try{s=localStorage.getItem('lavaBeans')}catch(e){}
   $('cont').hidden=!s;$('start').hidden=false;$('modal').hidden=true;
 }
 function cont(){
-  let s=savedSnap;if(!s)try{s=localStorage.getItem('lavaLagoon')}catch(e){}
+  let s=savedSnap;if(!s)try{s=localStorage.getItem('lavaBeans')}catch(e){}
   if(!s)return;
-  try{G=JSON.parse(s)}catch(e){clearSave();showStart();return}
+  try{G=JSON.parse(s);if(![...G.deck,...G.discard,...G.players.flatMap(p=>p.hand)].every(c=>T[c.t]))throw 0}catch(e){clearSave();showStart();return}
   runToken++;resume();endHuman=null;busy=false;sel=[];lastHandIds=new Set(me().hand.map(c=>c.id));
   $('start').hidden=true;renderLog();run();
 }
 
-document.querySelector('.crew').innerHTML=['crab','toucan','gecko','frog','turtle'].map(svg).join('');
+document.querySelector('.crew').innerHTML=PETS.map(svg).join('');
 $('opN').onclick=e=>{const b=e.target.closest('button');if(!b)return;opponents=+b.textContent;$('opN').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 $('go').onclick=()=>newGame(opponents);
 $('cont').onclick=cont;
