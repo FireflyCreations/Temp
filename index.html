@@ -338,8 +338,11 @@ function adapt(i,res){
   if((c.maki1||0)+(c.maki2||0)+(c.maki3||0)>=2&&!r.maki)nudge('maki',.75);else if(r.maki===6)nudge('maki',1.1);
   if((c.dumpling||0)>=4)nudge('dumpling',1.1);
   if(p.tray.some(x=>x.t==='wasabi'&&!x.used))nudge('wasabi',.85);else if(p.tray.some(x=>x.w))nudge('wasabi',1.05);
-  const behind=P().filter(q=>q.score>p.score).length;
-  if(Math.random()<.15+.12*behind){const k=pick1(Object.keys(STYLES).filter(x=>x!==p.sty.k));p.sty=persona(k);return pick1(STYLES[k].say)}
+  /* change plans mostly when this round went badly; pick a style nobody else is playing */
+  const avg=res.reduce((a,x)=>a+x.total,0)/res.length,behind=P().filter(q=>q.score>p.score).length;
+  if(Math.random()<.05+(r.total<avg?.25:0)+.05*behind){
+    const used=P().map(q=>q.sty&&q.sty.k),free=Object.keys(STYLES).filter(x=>!used.includes(x));
+    const k=pick1(free.length?free:Object.keys(STYLES).filter(x=>x!==p.sty.k));p.sty=persona(k);return pick1(STYLES[k].say)}
   return null;
 }
 
