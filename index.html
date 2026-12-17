@@ -53,7 +53,10 @@ header nav{display:flex;gap:6px}
 #status small{display:block;font-size:13px;color:var(--mute);line-height:1.3}
 #status button{border:0;border-radius:12px;padding:6px 14px;min-height:44px;font-weight:900;font-size:15px;background:var(--line)}
 #status button.ok{background:var(--sand);color:#0a1030}
-#hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:6px;align-items:stretch}
+#hand{display:flex;gap:6px;align-items:stretch;min-height:58px}
+#hand .rc{width:58px;flex:none}
+#hand .none{flex:1;display:grid;align-items:center;color:var(--mute);font-weight:800}
+#hand .tot{margin-left:auto}
 .rc{border-radius:10px;padding:4px 2px 3px;display:grid;justify-items:center;background:var(--rc);color:#1b1b16;box-shadow:inset 0 -3px 0 #0003;transition:opacity .2s}
 .rc svg{width:28px;height:28px}
 .rc b{font:400 20px/1 'Lilita One',sans-serif}
@@ -65,24 +68,29 @@ header nav{display:flex;gap:6px}
 .tot{display:grid;place-items:center;padding:0 6px;font-weight:900;font-size:13px;color:var(--mute);text-align:center}
 .tot b{font:400 20px/1 'Lilita One',sans-serif;color:var(--ink)}
 .tot.warn b{color:var(--coral)}
-#actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#actions{display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:6px}
 #actions button{background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:52px;padding:4px 2px;font-weight:900;font-size:14px;display:grid;justify-items:center;align-content:center;gap:1px}
 #actions button:disabled{opacity:.4}
 #actions button.act{border-color:var(--sand);background:#1d5562}
-#actions .cost{display:flex;gap:1px;justify-content:center;flex-wrap:wrap}
-#actions .cost svg{width:14px;height:14px}
-#a-main{grid-column:span 2;background:var(--coral)!important;border-color:var(--coral2)!important;color:#fff;font-size:17px!important}
+.bopt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0}
+.bopt b{font-size:18px}.bopt small{grid-column:1/-1;color:var(--mute);font-size:13px}
+.bopt:disabled{opacity:.55}
+.cost{display:flex;gap:2px}.cost svg{width:22px;height:22px}.cost .no{opacity:.3}
+.logl{font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+#a-main{background:var(--coral)!important;border-color:var(--coral2)!important;color:#fff;font-size:17px!important}
 #a-main:disabled{background:var(--card)!important;border-color:var(--line)!important}
 #log{font-size:13px;color:var(--mute);height:38px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
 #log div{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #log div:last-child{color:var(--ink)}
+@media(max-width:899px){#log{display:none}}
 @media(min-width:900px){
  #app{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto auto minmax(0,1fr)}
  header{grid-column:1/-1}
+ #b-log{display:none}
  #board-wrap{grid-row:2/4;grid-column:1;border-radius:18px;margin:0 0 12px 12px}
  #players{grid-column:2;grid-template-columns:1fr 1fr;align-content:start}
  #panel{grid-column:2;border-top:0;align-content:start;background:transparent}
- #log{height:auto;max-height:240px;justify-content:flex-start;flex-direction:column-reverse;overflow-y:auto}
+ #log{display:flex;height:auto;max-height:240px;justify-content:flex-start;flex-direction:column-reverse;overflow-y:auto}
 }
 @media(max-height:700px) and (max-width:899px){#log{display:none}.pb{display:none}.pv{font-size:22px}}
 /* board svg */
@@ -156,7 +164,7 @@ header nav{display:flex;gap:6px}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="icons"></defs></svg>
 <div id="app">
- <header><h1>Starcrest</h1><nav><button class="ghost" id="b-help">How to play</button><button class="ghost" id="b-new">New game</button></nav></header>
+ <header><h1>Starcrest</h1><nav><button class="ghost" id="b-log">Log</button><button class="ghost" id="b-help" aria-label="How to play">?</button><button class="ghost" id="b-new">New game</button></nav></header>
  <section id="players" aria-label="Players"></section>
  <div id="board-wrap">
   <svg id="board" viewBox="-305 -282 610 564" role="img" aria-label="Star cluster board"><defs id="bdefs"></defs><g id="sea"></g><g id="layer"></g></svg>
@@ -166,10 +174,7 @@ header nav{display:flex;gap:6px}
   <div id="status"></div>
   <div id="hand"></div>
   <div id="actions">
-   <button id="a-road">Lane<span class="cost"><svg><use href="#i-clay"/></svg><svg><use href="#i-timber"/></svg></span></button>
-   <button id="a-village">Outpost<span class="cost"><svg><use href="#i-clay"/></svg><svg><use href="#i-timber"/></svg><svg><use href="#i-wheat"/></svg><svg><use href="#i-wool"/></svg></span></button>
-   <button id="a-town">Colony<span class="cost"><svg><use href="#i-stone"/></svg><svg><use href="#i-stone"/></svg><svg><use href="#i-stone"/></svg><svg><use href="#i-wheat"/></svg><svg><use href="#i-wheat"/></svg></span></button>
-   <button id="a-charter">Tech<span class="cost"><svg><use href="#i-stone"/></svg><svg><use href="#i-wheat"/></svg><svg><use href="#i-wool"/></svg></span></button>
+   <button id="a-build">Build</button>
    <button id="a-trade">Trade</button>
    <button id="a-cards">Tech</button>
    <button id="a-main">Roll dice</button>
@@ -681,10 +686,15 @@ function buildMode(m){
  if(G.mode==='freeRoad')return;
  G.mode=m;render();
 }
-$('a-road').onclick=()=>buildMode('road');
-$('a-village').onclick=()=>buildMode('village');
-$('a-town').onclick=()=>buildMode('town');
-$('a-charter').onclick=()=>{if(myTurn()&&G.phase==='main'&&afford(P(G.cur),'charter')&&G.deck.length){buyCharter(G.cur);render();checkWin()}};
+$('a-build').onclick=()=>{if(!myTurn()||G.phase!=='main')return;if(G.mode&&G.mode!=='freeRoad'){pick=null;G.mode=null;render();return}if(!G.mode)openBuild()};
+$('b-log').onclick=()=>sheet(`${X}<h2>Log</h2>${G.log.slice().reverse().map(l=>`<div class="logl">${l.i>=0?`<i class="dot" style="display:inline-block;margin-right:6px;--c:${PCOL[P(l.i).col]}"></i>`:''}${esc(l.m)}</div>`).join('')}`,()=>{});
+function openBuild(){
+ const i=G.cur,p=P(i);
+ const opts=[['road','Lane','Joins your network. 5+ in a row earns Longest lane.',p.pieces.road>0&&roadsFor(i).length],['village','Outpost','1 point. Collects from every sector it touches.',p.pieces.village>0&&spots(i).length],['town','Colony','Upgrade an outpost: 2 points, double harvest.',p.pieces.town>0&&myVillages(i).length],['charter','Tech card','A hidden card: escort, progress or relic.',G.deck.length>0]];
+ const cost=k=>Object.entries(COST[k]).flatMap(([r,n])=>[...Array(n)].map((_,x)=>`<svg class="${p.hand[r]>x?'':'no'}"><use href="#i-${r}"/></svg>`)).join('');
+ sheet(`${X}<h2>Build</h2><p>Lit icons are cards you already hold.</p>${opts.map(([k,n,d,ok])=>{const a=afford(p,k),can=ok&&a;return `<button class="bopt" data-a="b" data-r="${k}" ${can?'':'disabled'}><b>${n}</b><span class="cost">${cost(k)}</span><small>${can?d:!a?'Missing '+missing(p.hand,k)+' card'+(missing(p.hand,k)>1?'s':'')+'. '+d:(k==='charter'?'The tech deck is empty.':'No legal spot or pieces left.')}</small></button>`}).join('')}`,
+ (a,k)=>{closeSheet();if(k==='charter'){if(afford(p,'charter')&&G.deck.length){buyCharter(i);render();checkWin()}}else buildMode(k)});
+}
 $('a-main').onclick=()=>{
  if(!myTurn())return;
  if(G.phase==='roll'){doRoll();return}
@@ -837,20 +847,18 @@ function render(){
  $('status').innerHTML=`<div><b>${esc(txt[0])}</b><small>${esc(pick?'Tap Confirm, or tap another glowing spot.':txt[1])}</small></div>${me&&['road','village','town'].includes(G.mode)?'<button>Cancel</button>':''}${me&&G.mode==='freeRoad'?'<button>Skip</button>':''}${pick?'<button class="ok" id="s-ok">Confirm</button>':''}`;
  $('bank').innerHTML='<em>Bank</em>'+R.map(r=>`<span title="${RN[r]}"><svg><use href="#i-${r}"/></svg>${G.bank[r]}</span>`).join('')+`<span title="Tech cards"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="#8ff3ff" stroke="#0a1030" stroke-width="1.5"/><path d="M9 12l2 2 4-5" stroke="#0a1030" stroke-width="2" fill="none"/></svg>${G.deck.length}</span>`;
  const vp=P(vw),tot=hsize(vp);
- $('hand').innerHTML=R.map(r=>`<div class="rc${vp.hand[r]?'':' zero'}${lastHand&&lastHand.who===vw&&vp.hand[r]>lastHand.h[r]?' up':''}" style="--rc:${RC[r]}" title="${RN[r]}"><svg><use href="#i-${r}"/></svg><b>${vp.hand[r]}</b><small>${RN[r]}</small></div>`).join('')+`<div class="tot${tot>7?' warn':''}"><b>${tot}</b>cards</div>`;
+ $('hand').innerHTML=(R.some(r=>vp.hand[r])?'':'<div class="none">No resources yet</div>')+R.filter(r=>vp.hand[r]).map(r=>`<div class="rc${vp.hand[r]?'':' zero'}${lastHand&&lastHand.who===vw&&vp.hand[r]>lastHand.h[r]?' up':''}" style="--rc:${RC[r]}" title="${RN[r]}"><svg><use href="#i-${r}"/></svg><b>${vp.hand[r]}</b><small>${RN[r]}</small></div>`).join('')+`<div class="tot${tot>7?' warn':''}"><b>${tot}</b>cards</div>`;
  lastHand={who:vw,h:{...vp.hand}};
  const main=me&&G.phase==='main'&&!G.mode;
  const can=c=>main&&afford(cp,c);
- $('a-road').disabled=!(G.mode==='road'&&me)&&!(can('road')&&cp.pieces.road>0&&roadsFor(G.cur).length);
- $('a-village').disabled=!(G.mode==='village'&&me)&&!(can('village')&&cp.pieces.village>0&&spots(G.cur).length);
- $('a-town').disabled=!(G.mode==='town'&&me)&&!(can('town')&&cp.pieces.town>0&&myVillages(G.cur).length);
- $('a-charter').disabled=!(can('charter')&&G.deck.length);
- ['road','village','town'].forEach(m=>$('a-'+m).classList.toggle('act',me&&G.mode===m));
+ $('a-build').disabled=!(me&&G.phase==='main'&&G.mode!=='freeRoad');
+ $('a-build').textContent=me&&['road','village','town'].includes(G.mode)?'Cancel':'Build';
+ $('a-build').classList.toggle('act',me&&!!G.mode&&G.mode!=='robber');
  $('a-trade').disabled=!main;
  $('a-cards').disabled=!vp.dev.length;
- $('a-cards').textContent=`Tech (${vp.dev.length})`;
+ $('a-cards').textContent=vp.dev.length?`Tech (${vp.dev.length})`:'Tech';
  const am=$('a-main');
- am.textContent=me&&G.phase==='roll'?'Roll dice':'End turn';
+ am.textContent=me&&G.phase==='roll'?'Roll':'End turn';
  am.disabled=!(me&&(G.phase==='roll'||(G.phase==='main'&&!G.mode)));
  $('log').innerHTML=G.log.slice(-6).map(l=>`<div>${l.i>=0?`<i class="dot" style="display:inline-block;width:9px;height:9px;margin-right:5px;--c:${PCOL[P(l.i).col]}"></i>`:''}${esc(l.m)}</div>`).join('');
  try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}
