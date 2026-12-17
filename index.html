@@ -341,15 +341,31 @@ const has=(p,t)=>p.hand.find(c=>c.t===t);
 const booms=()=>G.deck.filter(c=>c.t==='eruption'||c.t==='rumble').length;
 const rumbleAt=()=>{const i=G.deck.findIndex(c=>c.up);return i<0?-1:G.deck.length-1-i};
 function botPos(p,n,shown){
-  const mine=G.turns>1,ag=((BOTS.find(x=>x.name===p.name)||{}).ag??.2)*(shown?1.6:1),r=Math.random();
-  if(!mine&&r<ag)return 0;
-  if(r<ag+.3)return Math.min(n,1+rnd(3));
+  // Never put it on top if I have another turn coming. Go for the top more when
+  // the next player probably has no Bucket; otherwise spread it out so it isn't predictable.
+  const mine=G.turns>1,nx=nextAlive(p),r=Math.random();
+  let ag=agOf(p)*(likelyBucket(nx)<.5?2.2:1)*(shown?1.3:1);
+  if(!mine&&r<Math.min(.75,ag))return 0;
+  if(r<Math.min(.75,ag)+.3)return Math.min(n,1+rnd(3));
   return Math.max(mine?Math.min(n,2):0,rnd(n+1));
 }
 const posText=(d,n)=>d===0?'on top':d>=n-1&&n>1?'at the bottom':`${d+1}${['st','nd','rd'][d]||'th'} from the top`;
 const deadly=c=>c&&(c.t==='eruption'||(c.t==='rumble'&&c.up));
 function nextAlive(p){const L=G.players.length;let i=G.players.indexOf(p);do{i=(i+(G.dir||1)+L)%L}while(!G.players[i].alive);return G.players[i]}
-function known(p){const out=[];for(let i=0;i<p.know.length;i++){const c=G.deck[G.deck.length-1-i];if(c&&c.id===p.know[i])out.push(c);else break}return out}
+function known(p){const out=[];for(let i=G.deck.length-1;i>=0&&p.know.includes(G.deck[i].id);i--)out.push(G.deck[i]);return out}
+const learn=(p,cards)=>{for(const c of cards)if(!p.know.includes(c.id))p.know.push(c.id)};
+// What a player believes about one card in the pile, using only what they could know.
+function belief(p,c){
+  if(!c)return 0;
+  if(c.up||p.know.includes(c.id))return deadly(c)?1:0;
+  const unk=G.deck.filter(x=>!x.up&&!p.know.includes(x.id));
+  const knownErupt=G.deck.filter(x=>x.t==='eruption'&&p.know.includes(x.id)).length;
+  const unkErupt=G.deck.filter(x=>x.t==='eruption').length-knownErupt;
+  return unk.length?unkErupt/unk.length:0;
+}
+const likelyBucket=q=>!q.hand.length?0:q.doused?Math.min(.6,.15+q.hand.length*.04):.85;
+const cnt=(p,t)=>p.hand.filter(c=>c.t===t).length;
+const agOf=p=>(BOTS.find(x=>x.name===p.name)||{}).ag??.2;
 const sorted=h=>h.slice().sort((a,b)=>ORD.indexOf(a.t)-ORD.indexOf(b.t));
 
 function say(m){G.log.push(m);if(G.log.length>30)G.log.shift();renderLog()}
@@ -444,7 +460,7 @@ async function gameOver(w){
 /* ---------- drawing ---------- */
 async function draw(p,bottom){
   const c=bottom?G.deck.shift():G.deck.pop();
-  if(!bottom)G.players.forEach(q=>{if(q.know[0]===c.id)q.know.shift();else q.know=[]});
+  G.players.forEach(q=>{q.know=q.know.filter(id=>id!==c.id)});
   if(c.t==='rumble'){
     if(c.up){
       boomFx();
@@ -459,7 +475,7 @@ async function draw(p,bottom){
     if(p.human){
       pos=await ask({title:'Put the Rumble back',text:`Everyone can see where it goes. Whoever draws it next is out.`,buttons:[{label:'On top',value:0},{label:'2nd from top',value:1},{label:'3rd from top',value:2},{label:'Middle',value:Math.floor(n/2)},{label:'Bottom',value:n}].filter(o=>o.value<=n)});
     }else pos=botPos(p,n,true);
-    G.deck.splice(G.deck.length-pos,0,c);G.players.forEach(q=>q.know=[]);
+    G.deck.splice(G.deck.length-pos,0,c);
     await tell(`${who(p)} put${p.human?'':'s'} the Rumble ${posText(pos,n+1)}.`,[c],1300);
     return 'ok';
   }
@@ -490,8 +506,8 @@ async function draw(p,bottom){
     pos=botPos(p,G.deck.length,false);
   }
   G.deck.splice(G.deck.length-pos,0,c);
-  G.players.forEach(q=>q.know=[]);
-  if(pos===0)p.know=[c.id];
+  G.players.forEach(q=>{if(q!==p)q.know=[]});
+  learn(p,[c]);p.doused=(p.doused||0)+1;
   if(p.human){say(`You hid it ${pos===0?'right on top':'in the pile'}.`);render()}
   else await tell(`${p.name} secretly hid the Eruption back in the pile.`,['back'],1400);
   return 'ok';
@@ -530,10 +546,10 @@ async function act(p,cards,target,named){
       const top=G.deck.slice(-3).reverse();
       const order=p.human?await reorder(top):top.slice().sort((a,b)=>deadly(a)-deadly(b));
       G.deck.splice(G.deck.length-top.length,top.length,...order.slice().reverse());
-      G.players.forEach(q=>q.know=[]);p.know=order.map(c=>c.id);
+      {const ids=top.map(c=>c.id);G.players.forEach(q=>{if(q!==p)q.know=q.know.filter(id=>!ids.includes(id))})}learn(p,order);
       say(`${who(p)} rearranged the top of the pile.`);render();return null}
     case 'quake':shuffle(G.deck);G.players.forEach(q=>q.know=[]);say('The ground rumbles. The pile is shuffled.');quakeFx();render();return null;
-    case 'spyglass':{const top=G.deck.slice(-3).reverse();p.know=top.map(c=>c.id);if(p.human)await peek(top);render();return null}
+    case 'spyglass':{const top=G.deck.slice(-3).reverse();learn(p,top);if(p.human)await peek(top);render();return null}
     case 'bribe':{
       if(!target.hand.length){say(`${target.name} has nothing to give.`);return null}
       const c=target.human?await ask({title:`${p.name} bribes you`,text:'Pick a card to hand over.',cards:sorted(target.hand)}):worst(target);
@@ -586,13 +602,18 @@ async function nahChain(actor,t,target,cards){
   }
   return !blocked;
 }
+const AVOID=['duck','uturn','potato','sniper','backdoor'];
 function botNah(b,actor,t,target,blocked,whim){
-  let want=null,keen=1;
-  if(b===actor){want='go';keen=.75}
-  else if(target===b){want='stop';keen=.6}
-  else if(t==='potato'&&nextAlive(actor)===b){want='stop';keen=.65}
-  else{if(!(b.name in whim))whim[b.name]=actor.human&&Math.random()<.12;if(whim[b.name])want='stop'}
+  const topP=belief(b,G.deck[G.deck.length-1]),nahs=cnt(b,'nah'),bucket=!!has(b,'bucket');
+  let want=null,keen=0;
+  if(b===actor){want='go';keen=AVOID.includes(t)&&topP>.5?.95:.5}
+  else if(target===b){want='stop';keen=t==='sniper'?(!bucket||topP>.25?.9:.5):has(b,'bucket')?.7:.3}
+  else if(t==='potato'&&nextAlive(actor)===b){want='stop';keen=!bucket||topP>.25?.85:.4}
+  else if(AVOID.includes(t)&&topP>.9){want='stop';keen=.8}            // I know they're dodging an Eruption: make them draw it
+  else if(t==='five'&&!bucket&&pool([]).some(c=>c.t==='bucket')){want='stop';keen=.4}
+  else{if(!(b.name in whim))whim[b.name]=nahs>=2&&Math.random()<.05;if(whim[b.name]){want='stop';keen=1}}
   if(!want||(want==='stop')===blocked)return false;
+  if(nahs===1&&keen<.75)keen*=.6;                                       // hold on to the last Nah for something that matters
   return Math.random()<keen;
 }
 function worst(p){
@@ -608,24 +629,52 @@ function findFive(p){
 function richest(p){const o=others(p).filter(q=>q.hand.length);if(!o.length)return null;const m=Math.max(...o.map(q=>q.hand.length));const top=o.filter(q=>q.hand.length>=m-1);return top[rnd(top.length)]}
 
 /* ---------- bots ---------- */
+function pickVictim(b){
+  // Hot Spud / Sniper target: someone who probably has no Bucket, else the biggest hand
+  const o=others(b);if(!o.length)return null;
+  return o.slice().sort((x,y)=>likelyBucket(x)-likelyBucket(y)||y.hand.length-x.hand.length)[0];
+}
+function pickMark(b,wantBucket){
+  const o=others(b).filter(q=>q.hand.length);if(!o.length)return null;
+  return o.slice().sort((x,y)=>(wantBucket?likelyBucket(y)-likelyBucket(x):0)||y.hand.length-x.hand.length+Math.random()-.5)[0];
+}
 async function botTurn(b){
   await sleep(800);
-  for(let s=0;s<5;s++){
-    const k=known(b),dk=G.deck[G.deck.length-1],top=k[0]||(dk&&dk.up?dk:null),bucket=!!has(b,'bucket'),risk=booms()/G.deck.length;
-    const bottomOk=G.deck.length>1&&!deadly(G.deck[0]);
+  for(let s=0;s<6;s++){
+    const H=t=>has(b,t),bucket=!!H('bucket'),multi=G.turns>1,ag=agOf(b);
+    const topC=G.deck[G.deck.length-1],p=belief(b,topC),knownTop=topC&&(topC.up||b.know.includes(topC.id));
+    const botC=G.deck[0],bottomP=G.deck.length>1?belief(b,botC):1;
+    const doomed=p>.9&&(topC.t==='rumble'||!bucket);
+    const steal=(n)=>{const set=findSet(b,n);return set?{play:set,target:pickMark(b,!bucket)}:null};
     let play=null,target=null,named=null;
-    if(deadly(top)){const doomed=top.t==='rumble'||!bucket;play=has(b,'potato')||has(b,'sniper')||has(b,'duck')||has(b,'uturn')||(bottomOk&&has(b,'backdoor'))||has(b,'warp')||(doomed&&has(b,'quake'))||null;if(play&&play.t==='sniper')target=richest(b)||others(b)[0]}
-    else if(top)play=null;
-    else{
-      const pair=findSet(b,2),triple=findSet(b,3),five=findFive(b);
-      if(five&&Math.random()<.85)play=five;
-      else if(has(b,'spyglass')&&risk>.1&&Math.random()<.65)play=has(b,'spyglass');
-      else if(triple&&Math.random()<.6){play=triple;target=richest(b);named=Math.random()<.75?'bucket':'nah'}
-      else if(pair&&Math.random()<.55){play=pair;target=richest(b)}
-      else if(has(b,'bribe')&&Math.random()<.35){play=has(b,'bribe');target=richest(b)}
-      else if(has(b,'warp')&&risk>.15&&Math.random()<.5)play=has(b,'warp');
-      else if(!bucket&&risk>.18&&Math.random()<.7){play=has(b,'potato')||has(b,'sniper')||has(b,'duck')||has(b,'uturn')||(bottomOk&&has(b,'backdoor'))||null;if(play&&play.t==='sniper')target=richest(b)||others(b)[0]}
-      else if(bucket&&risk>.35&&Math.random()<.3)play=has(b,'potato')||null;
+    const dodge=()=>{
+      const nb=likelyBucket(nextAlive(b))<.5;
+      const order=multi?['warp','potato','sniper','backdoor','duck','uturn']:nb?['potato','duck','uturn','sniper','backdoor','warp']:['duck','uturn','warp','backdoor','potato','sniper'];
+      for(const t of order){
+        if(t==='backdoor'&&bottomP>=Math.min(.5,p))continue;
+        const c=H(t);if(c){if(t==='sniper')target=pickVictim(b);return c}
+      }
+      return p>.9&&(doomed||!bucket)?H('quake'):null;
+    };
+    if(p>.9){                                   // I know the top card is deadly
+      play=doomed||Math.random()<.65?dodge():null;
+    }else if(knownTop){                         // I know the top card is safe: grab value, then draw
+      const st=!bucket&&(steal(3)||steal(2));
+      if(st&&Math.random()<.6){play=st.play;target=st.target;if(st.play.length===3)named='bucket'}
+    }else{
+      const five=findFive(b),st3=steal(3),st2=steal(2);
+      if(p>=.08&&H('spyglass')&&Math.random()<.85)play=H('spyglass');
+      else if(p>=.1&&H('warp')&&Math.random()<.7)play=H('warp');
+      else if(!bucket&&five&&Math.random()<.9)play=five;
+      else if(!bucket&&st3&&Math.random()<.85){play=st3.play;target=st3.target;named='bucket'}
+      else if(!bucket&&st2&&Math.random()<.7){play=st2.play;target=st2.target}
+      else if(st3&&Math.random()<.4+ag){play=st3.play;target=st3.target;named=Math.random()<.6?'nah':'potato'}
+      else if(st2&&Math.random()<.25+ag){play=st2.play;target=st2.target}
+      else if(H('bribe')&&Math.random()<.2+ag){play=H('bribe');target=pickMark(b,!bucket)}
+      else{
+        const avoidP=bucket?Math.max(0,(p-.3)*3):Math.max(0,(p-.06)*5);
+        if(Math.random()<Math.min(.95,avoidP))play=dodge();
+      }
     }
     if(!play)break;
     const cards=Array.isArray(play)?play:[play];
