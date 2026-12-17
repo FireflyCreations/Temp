@@ -209,7 +209,7 @@ const T={
   warp:{n:'Time Warp',k:'act',c:'#b7a2e8',s:'Rearrange top 3',d:'Look at the top 3 cards and put them back in any order you like.',f:'Fixed the timeline. Broke three others.'},
   sniper:{n:'Sniper Spud',k:'act',c:'#e05a3a',s:'Pick who takes 2',d:'End your turn without drawing. Pick any player — they take 2 turns.',f:'Nothing personal. Okay, a little personal.'},
   mystery:{n:'Mystery',pl:'Mystery beans',k:'pet',c:'#5a5a6a',s:'Wild bean',d:'Wild card: counts as any bean card in a pair or three of a kind.',f:'Could be anyone. Probably a pinto.'},
-  showdown:{n:'Showdown',k:'act',c:'#c8873a',s:'Game of chicken',d:'If another player has the other Showdown — in their hand or face-up in front of them — they must use a Bucket or they’re out. Otherwise this one sits face-up in front of you, and you’re the target when the other is played.',f:'This pile ain’t big enough for the two of us.'},
+  showdown:{n:'Showdown',k:'act',c:'#c8873a',s:'Make someone draw now',d:'Pick a player. They have to draw the top card right now, on your turn. Know there’s an Eruption on top? This is how you serve it.',f:'This pile ain’t big enough for the two of us.'},
   dibs:{n:'Dibs',pl:'Dibs cards',k:'act',c:'#e86a9a',s:'Take their next draw',d:'Put this in front of another player. The next card they draw goes to you instead — even if it’s an Eruption.',f:'Licked it. It’s mine now.'},
   overtime:{n:'Overtime',k:'act',c:'#6a7a8a',s:'Their next turn is double',d:'Pick a player. Their next turn becomes a double shift: they take 2 turns in a row. Your own turn carries on as normal.',f:'Unpaid, obviously.'},
   holdup:{n:'Hold Up!',pl:'Hold Ups',k:'act',c:'#d94f3a',s:'Rearrange top 3, any time',d:'Look at the top 3 cards and put them back in any order. You can also play it on someone else’s turn: if you know something about the top 3 when they go to draw, you’ll be asked if you want to Hold Up! first.',f:'Hold up. Hold up. HOLD UP.'},
@@ -223,7 +223,7 @@ const EXP=['rumble','uturn','backdoor','warp','sniper','mystery'];
 const ROY=['showdown','dibs','overtime','holdup','tuck','groupchat','beandip','megaduck','crown'];
 const ORD=Object.keys(T);
 const PETS=['human','has','gassy','jitter','refried'];
-const VAL={bucket:10,nah:7,potato:6,sniper:6,megaduck:7,duck:5,uturn:5,backdoor:5,holdup:5,tuck:5,beandip:5,spyglass:4,warp:4,groupchat:4,bribe:3,quake:3,mystery:3,dibs:3,crown:3,showdown:2,overtime:1};
+const VAL={bucket:10,nah:7,potato:6,sniper:6,megaduck:7,duck:5,uturn:5,backdoor:5,holdup:5,tuck:5,beandip:5,spyglass:4,warp:4,groupchat:4,bribe:3,quake:3,mystery:3,dibs:3,crown:3,showdown:5,overtime:3};
 const BOTS=[{name:'Pinto',col:'#d9a77a',face:'smug',ag:.3},{name:'Lima',col:'#b9d77e',face:'deadpan',ag:.1},{name:'Navy',col:'#efe6d2',face:'wired',ag:.22},{name:'Adzuki',col:'#a8323e',face:'cool',ag:.16}];
 const K='#2a1d18';
 const DK='stroke="#2a1d18" stroke-linecap="round" stroke-linejoin="round" fill="none"';
@@ -385,17 +385,24 @@ function belief(p,c){
   if(!c)return 0;
   if(c.up||p.know.includes(c.id))return deadly(c)?1:0;
   if(G.safe&&G.safe.includes(c.id))return 0;
+  const top=c===G.deck[G.deck.length-1],sus=top&&G.hint&&G.hint.n===G.deck.length&&G.hint.by!==p.name;
   const unk=G.deck.filter(x=>!x.up&&!p.know.includes(x.id)&&!(G.safe&&G.safe.includes(x.id)));
   const knownErupt=G.deck.filter(x=>x.t==='eruption'&&p.know.includes(x.id)).length;
   const unkErupt=G.deck.filter(x=>x.t==='eruption').length-knownErupt;
-  return unk.length?unkErupt/unk.length:0;
+  const base=unk.length?unkErupt/unk.length:0;
+  return sus&&unkErupt?Math.max(base,.5):base;                              // they just hid it and nothing's moved: assume it's on top
 }
 const likelyBucket=q=>!q.hand.length?0:q.doused?Math.min(.6,.15+q.hand.length*.04):.85;
 const cnt=(p,t)=>p.hand.filter(c=>c.t===t).length;
 const agOf=p=>(BOTS.find(x=>x.name===p.name)||{}).ag??.2;
 const sorted=h=>h.slice().sort((a,b)=>ORD.indexOf(a.t)-ORD.indexOf(b.t));
 
-function say(m){G.log.push(m);if(G.log.length>30)G.log.shift();renderLog()}
+function say(m){G.log.push(m);if(G.log.length>30)G.log.shift();full(m);renderLog()}
+// Full game record for training the bots. trace() lines hold hidden info and bot reasoning; they never show in the game.
+function full(m){if(!G.full)G.full=[];if(G.full.length<6000)G.full.push(`T${G.tn||0} ${m}`)}
+const trace=m=>full('   · '+m);
+const handStr=p=>sorted(p.hand).map(c=>T[c.t].n).join(', ')||'empty';
+const pct=x=>Math.round(x*100)+'%';
 let BACK='';
 let preNah=false;
 async function spot(cards,text,ms=1500,offer=false){
@@ -431,7 +438,7 @@ function build(nBots,exp,roy,short){
   shuffle(base);
   shuffle(base);
   const bots=shuffle(BOTS.slice()).slice(0,nBots);
-  const players=[{name:simAll?'Bot0':'You',col:'#f2c14e',human:!simAll},...bots].map(p=>({...p,human:!!p.human,hand:[],alive:true,know:[],dibs:[],stash:null,show:null}));
+  const players=[{name:simAll?'Bot0':'You',col:'#f2c14e',human:!simAll},...bots].map(p=>({...p,human:!!p.human,hand:[],alive:true,know:[],dibs:[],stash:null}));
   players.forEach(p=>{p.hand.push(mk('bucket'));for(let i=0;i<7;i++)p.hand.push(base.pop())});
   const deck=base;
   if(short)deck.splice(0,Math.round(deck.length*.4));                   // short game: a thinner pile, same danger cards
@@ -439,11 +446,14 @@ function build(nBots,exp,roy,short){
   if(exp)deck.push(mk('rumble'));
   for(let i=0;i<Math.min(2,6-players.length);i++)deck.push(mk('bucket'));
   shuffle(deck);
-  return {players,deck,discard:[],cur:rnd(players.length),dir:1,exp:!!exp,roy:!!roy,safe:[],turns:1,log:[],phase:'wait',fast:false};
+  return {players,deck,discard:[],cur:rnd(players.length),dir:1,exp:!!exp,roy:!!roy,short:!!short,safe:[],tn:0,full:[],turns:1,log:[],phase:'wait',fast:false};
 }
 function newGame(n){
   runToken++;resume();G=build(n,expOn,royOn,shortOn);endHuman=null;busy=false;sel=[];lastHandIds=new Set(me().hand.map(c=>c.id));
   $('start').hidden=true;$('modal').hidden=true;
+  G.full=[];
+  full(`LAVA BEANS GAME LOG v1 · ${new Date().toISOString().slice(0,16)} · players ${G.players.length} · Aftershock ${G.exp?'on':'off'} · Royal Beans ${G.roy?'on':'off'} · ${G.short?'short':'full'} game · pile ${G.deck.length} cards, ${booms()} danger`);
+  G.players.forEach(p=>trace(`${p.name}${p.human?' (human)':` (bot, aggression ${agOf(p)})`} starts with: ${handStr(p)}`));
   say(`You and ${others(me()).map(p=>p.name).join(', ')} wash up on the island. Each of you holds a Bucket.`);
   say(`${G.players[G.cur].human?'You go':G.players[G.cur].name+' goes'} first.`);
   run();
@@ -461,7 +471,8 @@ async function run(){
       const p=G.players[G.cur];
       if(!p.alive){advance();G.turns=1;continue}
       if(p.ot){G.turns+=p.ot;p.ot=0;await tell(`Overtime! ${p.human?'You have':p.name+' has'} ${G.turns} turns to take.`,null,1200)}
-      if(G.roy&&!p.human)hum(p);
+      G.tn=(G.tn||0)+1;
+      trace(`--- ${p.name}'s turn (${G.turns} to take) · pile ${G.deck.length}, danger ${booms()}${rumbleAt()>=0?`, Rumble face-up ${posText(rumbleAt(),G.deck.length)}`:''} · top 3: ${G.deck.slice(-3).reverse().map(c=>T[c.t].n).join(', ')} · hand: ${handStr(p)}`);
       G.phase=p.human?'you':'bot';save();render();
       const r=p.human?await humanTurn():await botTurn(p);
       if(token!==runToken)return;
@@ -481,21 +492,32 @@ async function run(){
 }
 function advance(){G.cur=G.players.indexOf(nextAlive(G.players[G.cur]))}
 
+async function copyLog(){
+  const text=(G.full||[]).join('\n');
+  let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){}
+  if(ok)await ask({title:'Game log copied',text:`${G.full.length} lines. Paste it into your chat with Claude to tune the bots. It includes everyone’s hidden cards.`,buttons:[{label:'Done',value:1}]});
+  else{
+    const v=ask({title:'Copy the game log',text:'Your browser blocked automatic copying. Select all the text below and copy it.',html:'<textarea id="logTxt" readonly rows="10" style="width:100%;font:12px/1.35 monospace;border-radius:8px;padding:6px"></textarea>',buttons:[{label:'Done',value:1}]});
+    const ta=$('logTxt');ta.value=text;ta.focus();ta.select();await v;
+  }
+}
 async function gameOver(w){
   G.phase='over';clearSave();render();
-  const won=w&&w.human;
-  const v=await ask({title:won?'Your bean survived!':`${w?w.name:'Nobody'} wins`,text:won?'Every other bean got toasted. Last bean standing — nicely played.':'The last bean standing takes the island. Try again?',buttons:[{label:'Play again',value:1},{label:'Menu',value:0,cls:'ghost'}]});
+  full(`GAME OVER · winner: ${w?w.name:'nobody'} · ${G.tn} turns`);
+  const won=w&&w.human;let v;
+  do{v=await ask({title:won?'Your bean survived!':`${w?w.name:'Nobody'} wins`,text:won?'Every other bean got toasted. Last bean standing — nicely played.':'The last bean standing takes the island. Try again?',buttons:[{label:'Play again',value:1},{label:'Copy game log',value:2,cls:'ghost'},{label:'Menu',value:0,cls:'ghost'}]});
+    if(v===2)await copyLog();}while(v===2);
   v?newGame(G.players.length-1):showStart();
 }
 
 /* ---------- drawing ---------- */
 function bust(q,extra){
-  q.alive=false;G.discard.push(...q.hand,...(q.stash||[]),...q.dibs.map(d=>d.c),...(q.show?[q.show]:[]),...(extra||[]));
-  q.hand=[];q.stash=q.stash&&[];q.dibs=[];q.show=null;q.ot=0;q.hum=false;
+  q.alive=false;G.discard.push(...q.hand,...(q.stash||[]),...q.dibs.map(d=>d.c),...(extra||[]));
+  q.hand=[];q.stash=q.stash&&[];q.dibs=[];q.ot=0;
 }
 async function draw(drawer,bottom){
   const c=bottom?G.deck.shift():G.deck.pop();
-  G.players.forEach(q=>{q.know=q.know.filter(id=>id!==c.id)});G.safe=(G.safe||[]).filter(id=>id!==c.id);
+  G.players.forEach(q=>{q.know=q.know.filter(id=>id!==c.id)});G.safe=(G.safe||[]).filter(id=>id!==c.id);G.hint=null;
   let p=drawer;
   while(drawer.dibs&&drawer.dibs.length){
     const d=drawer.dibs.shift();G.discard.push(d.c);const o=G.players[d.by];
@@ -549,9 +571,10 @@ async function take(p,c,bottom){
   }else{
     pos=botPos(p,G.deck.length,false);
   }
+  trace(`${p.name} hides the Eruption ${posText(pos,G.deck.length+1)} (pile ${G.deck.length+1}); next up: ${nextAlive(p).name}`);
   G.deck.splice(G.deck.length-pos,0,c);
   G.players.forEach(q=>{if(q!==p)q.know=[]});
-  learn(p,[c]);p.doused=(p.doused||0)+1;
+  learn(p,[c]);p.doused=(p.doused||0)+1;G.hint={n:G.deck.length,by:p.name};
   if(p.human){say(`You hid it ${pos===0?'right on top':'in the pile'}.`);render()}
   else await tell(`${p.name} secretly hid the Eruption back in the pile.`,['back'],1400);
   return 'ok';
@@ -573,29 +596,28 @@ const descOf=k=>COMBO[k]||T[k].d;
 function label(cards){const t=(cards.find(c=>c.t!=='mystery')||cards[0]).t,k=combo(cards),n=T[t].n,pl=T[t].pl||(t==='potato'?'Hot Spuds':n+'s');return k==='pair'?`a pair of ${pl}`:k==='triple'?`three ${pl}`:k==='five'?'five different cards':n}
 const dot=t=>/[.!?]$/.test(t)?t:t+'.';
 const srcOf=q=>q.stash&&q.stash.length?q.stash:q.hand;
-const sdVictim=p=>others(p).find(q=>q.show||q.hand.some(c=>c.t==='showdown'))||null;
 function pool(exclude){const ids=new Set(exclude.map(c=>c.id));return [...new Map(G.discard.filter(c=>T[c.t].k!=='boom'&&!ids.has(c.id)).map(c=>[c.t,c])).values()]}
 async function act(p,cards,target,named){
   cards.forEach(c=>{p.hand.splice(p.hand.indexOf(c),1);G.discard.push(c)});
   const t=combo(cards);
   let msg=`${who(p)} play${p.human?'':'s'} ${label(cards)}${target?` on ${obj(target)}`:''}${named?`, asking for ${T[named].n}`:''}`;msg=dot(msg);
-  if(p.human){say(msg);render();await sleep(250)}else{preNah=false;await tell(msg,cards,1700,quickNah(p,t,t==='showdown'?sdVictim(p):target))}
-  const ok=await nahChain(p,t,t==='showdown'?sdVictim(p):target,cards);
+  if(p.human){say(msg);render();await sleep(250)}else{preNah=false;await tell(msg,cards,1700,quickNah(p,t,target))}
+  const ok=await nahChain(p,t,target,cards);
   render();
   if(!ok)return null;
+  if(['warp','holdup','groupchat','quake','tuck','beandip'].includes(t))G.hint=null;
   switch(t){
     case 'megaduck':say(`${who(p)} ride${p.human?'':'s'} the Mega Duck out of every turn.`);render();return {kind:'mega'};
     case 'overtime':target.ot=(target.ot||0)+1;say(`${who(p)} sign${p.human?'':'s'} ${obj(target)} up for Overtime. ${target.human?'Your':whose(target)[0].toUpperCase()+whose(target).slice(1)} next turn is a double.`);render();return null;
     case 'holdup':case 'groupchat':{
       const top=G.deck.slice(-3).reverse();if(!top.length)return null;
-      const order=p.human?await reorder(top,T[t].n):botOrder(p,top,t);
+      const order=p.human?await reorder(top,T[t].n):botOrder(p,top,t);trace(`${p.name} set the top as: ${order.map(c=>T[c.t].n).join(', ')}`);
       G.deck.splice(G.deck.length-top.length,top.length,...order.slice().reverse());
       {const ids=top.map(c=>c.id);G.players.forEach(q=>{if(q!==p)q.know=q.know.filter(id=>!ids.includes(id))})}learn(p,order);
       say(`${who(p)} rearranged the top of the pile.`);render();
       if(t==='groupchat'){
         alive().forEach(q=>learn(q,order));
-        if(!p.human&&me().alive&&!simAll)await peek(order,`${p.name} posted the top of the pile to the group chat. Everyone saw it.`,'Group Chat');
-        else await tell(`${who(p)} post${p.human?'':'s'} the new order for everyone to see.`,order,1600);
+        await tell(`${who(p)} post${p.human?'':'s'} the top of the pile for everyone (left = top).`,order,2400);
       }
       return null}
     case 'tuck':{
@@ -606,6 +628,7 @@ async function act(p,cards,target,named){
         pos=await ask({title:'Tuck In',text:`You took the top card${c.up?' — the face-up Rumble. Everyone will see where it goes':'. Nobody else saw it'}. Where does it go?`,html:`<div class="pick">${cardHTML(c,true)}</div>`,buttons:[{label:'On top',value:0},{label:'2nd from top',value:1},{label:'3rd from top',value:2},{label:'Middle',value:Math.floor(n/2)},{label:'Bottom',value:n},{label:'Random',value:-1}].filter(o=>o.value<=n)});
         if(pos<0)pos=rnd(n+1);
       }else pos=T[c.t].k==='boom'?botPos(p,n,c.up):rnd(n+1);
+      trace(`${p.name} tucked ${T[c.t].n} back ${posText(pos,n+1)}`);
       G.deck.splice(G.deck.length-pos,0,c);
       if(c.up)await tell(`${who(p)} tuck${p.human?'':'s'} the face-up Rumble back ${posText(pos,n+1)}.`,[c],1400);
       else await tell(`${who(p)} took the top card and tucked it back in secret.`,['back'],1300);
@@ -639,18 +662,12 @@ async function act(p,cards,target,named){
       await tell(`${who(p)} put${p.human?'':'s'} on the Bean Crown and stash${p.human?'':'es'} ${p.stash.length} card${p.stash.length===1?'':'s'} in it.`,[c],1500);
       return null}
     case 'showdown':{
-      const c=cards[0],v=sdVictim(p);p.hum=false;if(v)v.hum=false;
-      if(!v){
-        G.discard.splice(G.discard.indexOf(c),1);
-        if(p.show){G.discard.push(c);say(`${who(p)} had both Showdowns. Nothing happens.`);render();return null}
-        p.show=c;await tell(`${who(p)} lay${p.human?'':'s'} down a Showdown. Whoever has the other one is in trouble.`,[c],1400);return null}
-      const other=v.show||v.hand.find(x=>x.t==='showdown');
-      if(v.show)v.show=null;else v.hand.splice(v.hand.indexOf(other),1);
-      G.discard.push(other);boomFx();
-      await tell(`Showdown! ${v.human?'You have':v.name+' has'} the other one.`,[c,other],1600);
-      const b=v.hand.find(x=>x.t==='bucket');
-      if(b){v.hand.splice(v.hand.indexOf(b),1);G.discard.push(b);v.doused=(v.doused||0)+1;await tell(`${who(v)} burn${v.human?'':'s'} a Bucket to survive.`,[b],1300)}
-      else{bust(v);await tell(v.human?'No Bucket — you’re toast!':`${v.name} had no Bucket and is toast!`,[other],1500);if(alive().length<2)return {kind:'mega'}}
+      if(!G.deck.length||!target.alive)return null;
+      await tell(`Showdown! ${target.human?'You have':target.name+' has'} to draw right now.`,null,1200);
+      await interject(target);
+      const d=await draw(target);
+      trace(`${target.name} was forced to draw: ${d==='dead'?'OUT':'survived'}`);
+      if(alive().length<2)return {kind:'mega'};
       return null}
 
     case 'duck':say(`${who(p)} duck${p.human?'':'s'} out of drawing.`);render();return {kind:'duck'};
@@ -728,10 +745,10 @@ async function nahChain(actor,t,target,cards){
 }
 const AVOID=['duck','uturn','potato','sniper','backdoor','tuck','megaduck'];
 function botNah(b,actor,t,target,blocked,whim){
-  const topP=belief(b,G.deck[G.deck.length-1]),nahs=cnt(b,'nah'),bucket=!!has(b,'bucket');
+  const topC=G.deck[G.deck.length-1]||{},topP=belief(b,G.deck[G.deck.length-1]),nahs=cnt(b,'nah'),bucket=!!has(b,'bucket');
   let want=null,keen=0;
   if(b===actor){want='go';keen=AVOID.includes(t)&&topP>.5?.95:.5}
-  else if(target===b&&t==='showdown'){want='stop';keen=bucket?.8:.97}
+  else if(target===b&&t==='showdown'){want='stop';keen=topP>.5?(bucket&&topC.t!=='rumble'?.75:.98):topP>.2?(bucket?.35:.7):.12}
   else if(target===b&&t==='dibs'){want='stop';keen=.45}
   else if(target===b&&t==='overtime'){want='stop';keen=!bucket?.75:.3}
   else if(target===b){want='stop';keen=t==='sniper'?(!bucket||topP>.25?.9:.5):has(b,'bucket')?.7:.3}
@@ -741,7 +758,9 @@ function botNah(b,actor,t,target,blocked,whim){
   else{if(!(b.name in whim))whim[b.name]=nahs>=2&&Math.random()<.05;if(whim[b.name]){want='stop';keen=1}}
   if(!want||(want==='stop')===blocked)return false;
   if(nahs===1&&keen<.75)keen*=.6;                                       // hold on to the last Nah for something that matters
-  return Math.random()<keen;
+  const go=Math.random()<keen;
+  if(want!=='stop'||keen<1||go)trace(`${b.name} considers Nah on ${actor.name}'s ${T[t]?T[t].n:t} (wants it to ${want}, ${pct(keen)} keen) → ${go?'Nah':'pass'}`);
+  return go;
 }
 function worst(p){
   const v=c=>VAL[c.t]??(p.hand.filter(x=>x.t===c.t).length>1?2:1);
@@ -782,16 +801,10 @@ async function interject(drawer){
       const dz=seen.find(([x])=>deadly(x));
       if(!dz||dz[1]===0)continue;                               // nothing nasty to move, or it's already on top
       const keen=(drawer.human?.15:0)+(likelyBucket(drawer)<.5?.6:.25)+agOf(q);
-      if(Math.random()<keen){hostile=true;try{await act(q,[c])}finally{hostile=false}render()}
+      const go=Math.random()<keen;trace(`${q.name} could Hold Up! before ${drawer.name} draws (knows a deadly card ${['on top','2nd','3rd'][dz[1]]}, ${pct(keen)} keen) → ${go?'yes':'no'}`);
+      if(go){hostile=true;try{await act(q,[c])}finally{hostile=false}render()}
     }
   }
-}
-// Showdown tells: holders sometimes hum; a few bluff.
-function hum(p){
-  const out=G.discard.filter(c=>c.t==='showdown').length+G.players.filter(q=>q.show).length;
-  const was=p.hum;
-  p.hum=out<2&&(has(p,'showdown')&&!p.show?Math.random()<.4:Math.random()<agOf(p)*.5);
-  if(p.hum&&!was)say(`${p.name} is humming a western tune…`);
 }
 /* ---------- bots ---------- */
 function pickVictim(b){
@@ -824,12 +837,12 @@ async function botTurn(b){
       return p>.9&&(doomed||!bucket)?H('quake'):null;
     };
     const sd=H('showdown');
-    if(sd&&!b.show&&others(b).some(q=>q.show)&&Math.random()<.9)play=sd;                          // someone else's Showdown is face-up: call it
-    else if(sd&&!b.show&&cnt(b,'showdown')===1&&Math.random()<.08+ag*.3+(others(b).some(q=>q.hum)?.5:0))play=sd;   // gamble — far more likely if someone's humming
+    if(sd&&p>.9&&Math.random()<.92){play=sd;target=pickVictim(b)}                                 // I know it's deadly: serve it to someone else
+    else if(sd&&!knownTop&&p>=.25&&Math.random()<.15+ag){play=sd;target=pickVictim(b)}           // gamble: odds are bad, make someone else take them
     else if(H('crown')&&!b.stash&&b.hand.filter(x=>(VAL[x.t]||1)<=3).length>=4&&Math.random()<.6)play=H('crown');
     else if(p>.9&&H('groupchat')&&!b.plan&&ENDS.some(t=>H(t))&&Math.random()<.7)play=H('groupchat');   // show everyone, then dodge
     else if(p>.9){                                   // I know the top card is deadly
-      play=doomed||b.plan||Math.random()<.65?dodge():null;
+      play=dodge();                               // never burn a Bucket on an Eruption I saw coming
     }else if(knownTop){                         // I know the top card is safe: grab value, then draw
       const st=!bucket&&(steal(3)||steal(2));
       if(st&&Math.random()<.6){play=st.play;target=st.target;if(st.play.length===3)named='bucket'}
@@ -848,13 +861,16 @@ async function botTurn(b){
       else if(st2&&Math.random()<.25+ag){play=st2.play;target=st2.target}
       else if(H('bribe')&&Math.random()<.2+ag){play=H('bribe');target=pickMark(b,!bucket)}
       else{
-        const avoidP=bucket?Math.max(0,(p-.3)*3):Math.max(0,(p-.06)*5);
+        const spare=b.hand.filter(c=>AVOID.includes(c.t)).length,bk=cnt(b,'bucket');
+        const avoidP=bucket?Math.max(0,(p-(bk>1?.3:.18))*3+spare*.06):Math.max(0,(p-.06)*5);
         if(Math.random()<Math.min(.95,avoidP))play=dodge();
       }
     }
+    {const nx=nextAlive(b),cs=play?(Array.isArray(play)?play:[play]):null;
+     trace(`${b.name} thinks: top ${knownTop?T[topC.t].n:'unknown'} (risk ${pct(p)}), Bucket ${bucket?'yes':'no'}, ${G.turns} turn(s), next ${nx.name} Bucket≈${pct(likelyBucket(nx))}${b.plan?', trap set':''} → ${cs?label(cs)+(target?' on '+target.name:'')+(named?' naming '+T[named].n:''):'draw'}`)}
     if(!play)break;
     const cards=Array.isArray(play)?play:[play];
-    if(['pair','triple','bribe','sniper','dibs','overtime'].includes(combo(cards))&&!target)break;
+    if(['pair','triple','bribe','sniper','dibs','overtime','showdown'].includes(combo(cards))&&!target)break;
     const r=await act(b,cards,target,named);
     if(r)return r;
     await sleep(650);
@@ -877,7 +893,7 @@ function validPlay(cards){
     return {ok:false,msg:'Combos are 2 or 3 cards with the same name, or 5 cards with different names. Tap a card again to unselect it.'};
   }
   const k=T[t].k;
-  if(k==='act')return {ok:true,target:['bribe','sniper','dibs','overtime'].includes(t),label:`Play ${T[t].n}`};
+  if(k==='act')return {ok:true,target:['bribe','sniper','dibs','overtime','showdown'].includes(t),label:`Play ${T[t].n}`};
   if(k==='pet')return {ok:false,msg:'Bean cards only work in combos.'};
   if(k==='nah')return {ok:false,msg:'Save it — you’ll be asked when someone else acts.'};
   return {ok:false,msg:'It works on its own when you draw an Eruption.'};
@@ -894,14 +910,14 @@ async function onPlay(){
   let target=null;
   if(v.target){
     const ck=combo(cards);
-    const opts=others(me()).filter(q=>['sniper','dibs','overtime'].includes(ck)||srcOf(q).length);
+    const opts=others(me()).filter(q=>['sniper','dibs','overtime','showdown'].includes(ck)||srcOf(q).length);
     if(!opts.length){say('Nobody has any cards to take.');return}
-    target=opts.length===1?opts[0]:await ask({title:'Pick a player',text:ck==='sniper'?'Who has to take 2 turns?':ck==='overtime'?'Whose next turn becomes a double?':ck==='dibs'?'Whose next draw do you want?':ck==='pair'?'Steal a random card from…':ck==='triple'?'Who do you want to ask for a card?':'Who has to hand you a card?',buttons:[...opts.map(q=>({label:`${q.name} · ${q.hand.length} cards${q.stash&&q.stash.length?` · ${q.stash.length} in crown`:''}`,value:q})),{label:'Cancel',value:null,cls:'ghost'}]});
+    target=opts.length===1?opts[0]:await ask({title:'Pick a player',text:ck==='sniper'?'Who has to take 2 turns?':ck==='showdown'?'Who has to draw right now?':ck==='overtime'?'Whose next turn becomes a double?':ck==='dibs'?'Whose next draw do you want?':ck==='pair'?'Steal a random card from…':ck==='triple'?'Who do you want to ask for a card?':'Who has to hand you a card?',buttons:[...opts.map(q=>({label:`${q.name} · ${q.hand.length} cards${q.stash&&q.stash.length?` · ${q.stash.length} in crown`:''}`,value:q})),{label:'Cancel',value:null,cls:'ghost'}]});
     if(!target)return;
   }
   let named=null;
   if(combo(cards)==='triple'){
-    named=await ask({title:'Name a card',text:`If ${target.name} has one, they must hand it over.`,buttons:[...ORD.filter(t=>T[t].k!=='boom'&&(G.exp||!EXP.includes(t))&&(G.roy||!ROY.includes(t))).map(t=>({label:T[t].n,value:t})),{label:'Cancel',value:null,cls:'ghost'}]});
+    named=await ask({title:'Name a card',text:`If ${target.name} has one, they must hand it over.`,buttons:[...ORD.filter(t=>T[t].k!=='boom'&&(G.exp||!EXP.includes(t))&&(G.roy||!ROY.includes(t))).sort((a,b)=>(VAL[b]||1)-(VAL[a]||1)).map(t=>({label:T[t].n,value:t})),{label:'Cancel',value:null,cls:'ghost'}]});
     if(!named)return;
   }
   busy=true;sel=[];
@@ -947,7 +963,7 @@ function ask({title,text='',html='',buttons=[],cards=null}){
 
 /* ---------- render ---------- */
 function renderLog(){$('log').innerHTML=G.log.slice(-2).map(m=>`<div>${m}</div>`).join('')}
-const badges=p=>{const b=[];if(p.stash)b.push(`<i style="--c:#e8c23a">Crown ${p.stash.length}</i>`);if(p.show)b.push('<i style="--c:#c8873a">Showdown</i>');if(p.hum)b.push('<i style="--c:#c8873a">Humming</i>');if(p.ot)b.push('<i style="--c:#6a7a8a">Overtime</i>');if(p.dibs&&p.dibs.length)b.push(`<i style="--c:#e86a9a">Dibs: ${p.dibs.map(d=>G.players[d.by].human?'you':G.players[d.by].name).join(', ')}</i>`);return b.length?`<div class="bdg">${b.join('')}</div>`:''};
+const badges=p=>{const b=[];if(p.stash)b.push(`<i style="--c:#e8c23a">Crown ${p.stash.length}</i>`);if(p.ot)b.push('<i style="--c:#6a7a8a">Overtime</i>');if(p.dibs&&p.dibs.length)b.push(`<i style="--c:#e86a9a">Dibs: ${p.dibs.map(d=>G.players[d.by].human?'you':G.players[d.by].name).join(', ')}</i>`);return b.length?`<div class="bdg">${b.join('')}</div>`:''};
 function render(){
   if(!G)return;
   const h=me();
@@ -965,7 +981,7 @@ function render(){
   $('plume').style.transform=`scale(${.7+Math.min(1,risk*3)*.6})`;
   const k=h.alive?known(h):[];
   const sf=G.safe&&G.safe.length?(()=>{let n=0;for(let i=G.deck.length-1;i>=0&&G.safe.includes(G.deck[i].id);i--)n++;return n})():0;
-  $('seen').innerHTML=(k.length?`Top of pile: ${k.map(c=>`<span class="chip" style="--c:${T[c.t].c}">${T[c.t].n}</span>`).join(' ')}`:sf?`Top ${sf} card${sf>1?'s are':' is'} safe (Bean Dip)`:'')+(h.alive?badges(h).replace('Dibs: ','Dibs on you: '):'');
+  $('seen').innerHTML=(k.length?`Top of pile: ${k.map(c=>`<span class="chip" style="--c:${T[c.t].c}">${T[c.t].n}</span>`).join(' ')}`:sf?`Top ${sf} card${sf>1?'s are':' is'} safe (Bean Dip)`:'')+(h.alive?badges(h).replace('Dibs: ','Dibs on you: '):'')+(h.alive&&!k.length&&G.hint&&G.hint.n===G.deck.length&&G.hint.by!==h.name?`<div style="width:100%;color:var(--ember)">${G.hint.by} just hid an Eruption. Nothing’s moved since…</div>`:'');
 
   $('hand').innerHTML=sorted(h.hand).map(c=>cardHTML(c,false,`role="button" tabindex="0" aria-pressed="${sel.includes(c.id)}"`).replace('class="card',`class="card${sel.includes(c.id)?' sel':''}${lastHandIds.has(c.id)?'':' new'}`)).join('');
   lastHandIds=new Set(h.hand.map(c=>c.id));
@@ -986,7 +1002,7 @@ function boomFx(){document.body.classList.remove('boom');void document.body.offs
 function quakeFx(){$('app').animate?.([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:350,iterations:2})}
 
 /* ---------- menus ---------- */
-const RULES=`<ol><li>On your turn, play as many cards as you like — or none.</li><li>Then <b>draw one card</b> to end your turn.</li><li>Draw an <b>Eruption</b> without a <b>Bucket</b> and your bean is toast. With one, you douse it and secretly hide it back in the pile anywhere.</li><li>Last bean standing wins.</li></ol><div class="rules">${['eruption','bucket','duck','potato','quake','spyglass','bribe','nah'].map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div><h2>Combos</h2><ul><li><b>2 matching cards</b> (any two with the same name): steal a random card from a player.</li><li><b>3 matching cards</b>: name a card. If that player has one, they must hand it over.</li><li><b>5 different cards</b>: take any card from the played pile.</li></ul><div class="rules">${PETS.map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div><p>Human Bean, Has-Bean, Gassy Bean, Jitter Bean and Refried do nothing on their own — save them for combos. Any action or combo can be cancelled with a Nah. If a move hits you, you’ll be asked; otherwise tap the quick <b>Nah!</b> button on the card spotlight before it goes away.</p><h2>Aftershock expansion</h2><p>Optional — switch it on from the start screen. Adds 20 cards. The Rumble replaces one Eruption, so there’s still one fewer danger card than players.</p><div class="rules">${EXP.map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div><h2>Royal Beans expansion</h2><p>Optional — switch it on from the start screen. Adds 20 cards: 2 Showdown, 4 Dibs, 4 Overtime, 2 Hold Up!, 2 Tuck In, 2 Group Chat, 2 Bean Dip, 1 Mega Duck and the one and only Bean Crown.</p><ul><li><b>Showdown:</b> a game of chicken. If someone holds the other one — or has it face-up — they burn a Bucket or they’re out. If nobody does, yours waits face-up in front of you.</li><li><b>Hold Up!</b> also works on other players’ turns: if you know something about the top 3 when someone goes to draw, you’ll be asked if you want to jump in. The bots can do it to you too.</li><li><b>Humming:</b> a bean humming a western tune might be holding a Showdown… or bluffing.</li><li><b>Bean Crown:</b> stashed cards are decoys. Thieves have to take from the stash until it’s empty.</li></ul><div class="rules">${ROY.map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div>`;
+const RULES=`<ol><li>On your turn, play as many cards as you like — or none.</li><li>Then <b>draw one card</b> to end your turn.</li><li>Draw an <b>Eruption</b> without a <b>Bucket</b> and your bean is toast. With one, you douse it and secretly hide it back in the pile anywhere.</li><li>Last bean standing wins.</li></ol><div class="rules">${['eruption','bucket','duck','potato','quake','spyglass','bribe','nah'].map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div><h2>Combos</h2><ul><li><b>2 matching cards</b> (any two with the same name): steal a random card from a player.</li><li><b>3 matching cards</b>: name a card. If that player has one, they must hand it over.</li><li><b>5 different cards</b>: take any card from the played pile.</li></ul><div class="rules">${PETS.map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div><p>Human Bean, Has-Bean, Gassy Bean, Jitter Bean and Refried do nothing on their own — save them for combos. Any action or combo can be cancelled with a Nah. If a move hits you, you’ll be asked; otherwise tap the quick <b>Nah!</b> button on the card spotlight before it goes away.</p><h2>Aftershock expansion</h2><p>Optional — switch it on from the start screen. Adds 20 cards. The Rumble replaces one Eruption, so there’s still one fewer danger card than players.</p><div class="rules">${EXP.map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div><h2>Royal Beans expansion</h2><p>Optional — switch it on from the start screen. Adds 20 cards: 2 Showdown, 4 Dibs, 4 Overtime, 2 Hold Up!, 2 Tuck In, 2 Group Chat, 2 Bean Dip, 1 Mega Duck and the one and only Bean Crown.</p><ul><li><b>Showdown:</b> make any player draw the top card right now. Best when you know what’s up there.</li><li><b>Hold Up!</b> also works on other players’ turns: if you know something about the top 3 when someone goes to draw, you’ll be asked if you want to jump in. The bots can do it to you too.</li><li><b>Bean Crown:</b> stashed cards are decoys. Thieves have to take from the stash until it’s empty.</li></ul><div class="rules">${ROY.map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div>`;
 function rules(){return ask({title:'How to play',html:RULES,buttons:[{label:'Got it',value:1}]})}
 function showStart(){
   runToken++;resume();
@@ -1029,7 +1045,8 @@ $('paceSeg').onclick=e=>{const b=e.target.closest('button');if(b)setPace(b.datas
 $('menu').onclick=async()=>{
   if(!G||!$('modal').hidden)return;
   paused=true;
-  const v=await ask({title:'Paused',buttons:[{label:'Resume',value:'r'},{label:`Pace: ${pace[0].toUpperCase()+pace.slice(1)}`,value:'p',cls:'ghost'},{label:'How to play',value:'h',cls:'ghost'},{label:'Quit to menu',value:'q',cls:'ghost'}]});
+  const v=await ask({title:'Paused',buttons:[{label:'Resume',value:'r'},{label:`Pace: ${pace[0].toUpperCase()+pace.slice(1)}`,value:'p',cls:'ghost'},{label:'How to play',value:'h',cls:'ghost'},{label:'Copy game log',value:'l',cls:'ghost'},{label:'Quit to menu',value:'q',cls:'ghost'}]});
+  if(v==='l')await copyLog();
   if(v==='p'){const n=await ask({title:'Pace',text:'How fast the other beans move.',buttons:Object.keys(PACE).map(k=>({label:k[0].toUpperCase()+k.slice(1)+(k===pace?' ✓':''),value:k,cls:k===pace?'':'ghost'}))});setPace(n)}
   if(v==='h')await rules();
   if(v==='q'){showStart();return}

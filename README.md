@@ -31,6 +31,12 @@ Play as many cards as you like (or none), then draw one card to end your turn.
 ## Nah timing
 If a move hits you (it targets you, or a Hot Spud lands on you), you get a full Nah dialog. Everything else shows a quick **Nah!** button on the spotlight card: tap it to block, or ignore it.
 
+## Reading the pile
+If someone just hid an Eruption and nothing has moved since, the game tells you. It may well be on top. The bots read this too.
+
+## Game log
+**Copy game log** (in the Menu, and at the end of every game) copies the full game record, including everyone's hidden cards, each bot's reasoning, and where Eruptions were hidden. Paste it to Claude to tune the bots.
+
 ## Game length
 Choose **Short** on the start screen for a thinner draw pile (about 40% fewer cards, same number of danger cards).
 
@@ -54,7 +60,7 @@ Switch it on from the start screen (on its own or with Aftershock). Adds 20 card
 
 | Card | Effect |
 |---|---|
-| Showdown (2) | Game of chicken: if another player has the other Showdown (in hand or face-up), they burn a Bucket or they're out. Otherwise yours sits face-up and you're the target when the other is played |
+| Showdown (2) | Pick a player: they must draw the top card right now. Best when you know an Eruption is on top |
 | Dibs (4) | Put it on another player: the next card they draw goes to you, even an Eruption |
 | Overtime (4) | Pick a player: their next turn becomes a double (2 turns in a row). Your turn carries on |
 | Hold Up! (2) | Rearrange the top 3 cards. Also works on someone else's turn: if you know something about the top 3 when they go to draw, you're asked whether to jump in. Bots do this to you too |
@@ -63,7 +69,5 @@ Switch it on from the start screen (on its own or with Aftershock). Adds 20 card
 | Bean Dip (2) | Everyone puts a card from their hand on top of the pile; those cards are known to be safe |
 | Mega Duck (1) | End your turn without drawing, including every stacked extra turn |
 | Bean Crown (1) | Stash up to 6 cards in the crown. They're out of play, but anyone stealing or bribing from you must take from the stash first |
-
-Bots holding a Showdown sometimes hum a western tune (shown on their tile), and a few hum to bluff.
 
 Every card comes in up to three versions with different jokes. The starting player is random.
