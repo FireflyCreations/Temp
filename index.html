@@ -33,7 +33,10 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
 #spot .card svg{width:84px;height:84px}
 #spot .sc.many .card{width:92px;height:132px}#spot .sc.many .card svg{width:60px;height:60px}#spot .sc.many small{display:none}
 #spot p{font:400 24px/1.2 'Lilita One',sans-serif;margin:18px auto 6px;max-width:20ch}
-#spot small{color:var(--dim);font-size:13px}
+#spot small{color:var(--dim);font-size:13px;display:block;margin-top:8px}
+#spot em{display:block;color:var(--ember);font-size:16px;max-width:28ch;margin:0 auto}
+#hint i{color:#ffd9a8}
+.rules .lbl{max-width:120px;font-style:italic}
 #spot.in .sc{animation:deal .35s ease-out}#spot.in p{animation:up .3s ease-out}
 @keyframes deal{from{transform:scale(.5) translateY(40px);opacity:0}}
 .card.back{padding:0;overflow:hidden;background:var(--lava)}.card.back svg{width:100%!important;height:100%!important;margin:0}
@@ -172,7 +175,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
   </div>
 </div>
 <div id="modal" hidden><div class="sheet" role="dialog" aria-modal="true"></div></div>
-<div id="spot" hidden role="status" aria-live="assertive"><div><div class="sc"></div><p></p><small>Tap to skip</small></div></div>
+<div id="spot" hidden role="status" aria-live="assertive"><div><div class="sc"></div><p></p><em></em><small>Tap to skip</small></div></div>
 <div id="flash"></div>
 <script>
 {
@@ -181,52 +184,58 @@ const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 
 const T={
-  eruption:{n:'Eruption',k:'boom',c:'#e8401c',s:'You’re out!',d:'Draw this and you’re out of the game, unless you have a Bucket.'},
-  bucket:{n:'Bucket',k:'defuse',c:'#2ec4d6',s:'Saves you once',d:'Douses an Eruption automatically when you draw one. Then you hide the Eruption back in the pile wherever you like.'},
-  duck:{n:'Duck',k:'act',c:'#ffc93c',s:'End turn, no draw',d:'End your turn without drawing a card.'},
-  potato:{n:'Hot Spud',k:'act',c:'#ff8a3d',s:'Next player: 2 turns',d:'End your turn without drawing. The next player has to take 2 turns in a row.'},
-  quake:{n:'Quake',k:'act',c:'#c9a27e',s:'Shuffle the pile',d:'Shuffle the draw pile. Whatever anyone peeked at is scrambled.'},
-  spyglass:{n:'Spyglass',k:'act',c:'#9fd3ff',s:'See top 3',d:'Secretly look at the top 3 cards of the draw pile.'},
-  bribe:{n:'Bribe',k:'act',c:'#f5c842',s:'Take a card',d:'Pick a player. They must hand you a card of their choice.'},
-  nah:{n:'Nah',k:'nah',c:'#ff4d6d',s:'Cancel an action',d:'Cancel someone else’s action or combo. You can play it at any time, even on another Nah.'},
-  jelly:{n:'Jelly',c:'#ff7eb6',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.'},
-  coffee:{n:'Coffee',c:'#8a5a3a',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.'},
-  sprout:{n:'Sprout',c:'#4cc46c',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.'},
-  baked:{n:'Baked',c:'#e8833a',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.'},
-  kidney:{n:'Kidney',c:'#c0392b',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.'}
+  eruption:{n:'Eruption',k:'boom',c:'#e8401c',s:'You’re out!',d:'Draw this and you’re out of the game, unless you have a Bucket.',f:'Thought it was a hot tub. It was not a hot tub.'},
+  bucket:{n:'Bucket',k:'defuse',c:'#2ec4d6',s:'Saves you once',d:'Douses an Eruption automatically when you draw one. Then you hide the Eruption back in the pile wherever you like.',f:'Problem solved. Dignity not found.'},
+  duck:{n:'Duck',k:'act',c:'#ffc93c',s:'End turn, no draw',d:'End your turn without drawing a card.',f:'Can’t see me. I’m a duck now.'},
+  potato:{n:'Hot Spud',k:'act',c:'#ff8a3d',s:'Next player: 2 turns',d:'End your turn without drawing. The next player has to take 2 turns in a row.',f:'Not my potato. Not my problem.'},
+  quake:{n:'Quake',k:'act',c:'#c9a27e',s:'Shuffle the pile',d:'Shuffle the draw pile. Whatever anyone peeked at is scrambled.',f:'Shaken, not stirred.'},
+  spyglass:{n:'Spyglass',k:'act',c:'#9fd3ff',s:'See top 3',d:'Secretly look at the top 3 cards of the draw pile.',f:'A completely normal amount of watching.'},
+  bribe:{n:'Bribe',k:'act',c:'#f5c842',s:'Take a card',d:'Pick a player. They must hand you a card of their choice.',f:'For your trouble. This conversation never happened.'},
+  nah:{n:'Nah',k:'nah',c:'#ff4d6d',s:'Cancel an action',d:'Cancel someone else’s action or combo. You can play it at any time, even on another Nah.',f:'New phone. Who dis?'},
+  human:{n:'Human Bean',c:'#6b7c93',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.',f:'Has a mortgage. Dead inside. Great at spreadsheets.'},
+  has:{n:'Has-Bean',c:'#c99a10',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.',f:'Peaked at the 2009 science fair. Still brings it up.'},
+  gassy:{n:'Gassy Bean',c:'#9bbf3a',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.',f:'The musical fruit. Tone deaf.'},
+  jitter:{n:'Jitter Bean',c:'#7a4a2a',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.',f:'Espresso number six. Can hear colours now.'},
+  refried:{n:'Refried',pl:'Refried Beans',c:'#7a5c8a',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.',f:'Refried twice. Still in pyjamas. Thriving, honestly.'}
 };
 const ORD=Object.keys(T);
-const PETS=['jelly','coffee','sprout','baked','kidney'];
+const PETS=['human','has','gassy','jitter','refried'];
 const VAL={bucket:10,nah:7,potato:6,duck:5,spyglass:4,bribe:3,quake:3};
-const BOTS=[{name:'Pinto',col:'#d9a77a'},{name:'Lima',col:'#b9d77e'},{name:'Navy',col:'#efe6d2'},{name:'Adzuki',col:'#a8323e'}];
+const BOTS=[{name:'Pinto',col:'#d9a77a',face:'smug'},{name:'Lima',col:'#b9d77e',face:'deadpan'},{name:'Navy',col:'#efe6d2',face:'wired'},{name:'Adzuki',col:'#a8323e',face:'cool'}];
 const K='#2a1d18';
+const DK='stroke="#2a1d18" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+const LIDS=c=>`<circle cx="-1" cy="-4.6" r="2.8" fill="#fff"/><circle cx="6.2" cy="-4.6" r="2.8" fill="#fff"/><circle cx="-.6" cy="-3.6" r="1.3" fill="${K}"/><circle cx="6.6" cy="-3.6" r="1.3" fill="${K}"/><path d="M-3.9 -4.4 a2.9 2.9 0 0 1 5.8 0Z M3.3 -4.4 a2.9 2.9 0 0 1 5.8 0Z" fill="${c}"/><path d="M-4 -4.4 h6 M3.2 -4.4 h6" stroke="${K}" stroke-width="1.3" stroke-linecap="round"/>`;
+const BAGS=`<path d="M-3.2 -1.4 q2.2 1.2 4.4 0 M3.8 -1.4 q2.2 1.2 4.4 0" stroke="${K}" stroke-width=".9" fill="none" opacity=".5"/>`;
 const FACE={
-  happy:`<circle cx="-1" cy="-5" r="1.8" fill="${K}"/><circle cx="6" cy="-5" r="1.8" fill="${K}"/><path d="M-1 1 Q2.5 5.5 6 1" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
+  happy:`<circle cx="-1" cy="-5" r="1.8" fill="${K}"/><circle cx="6" cy="-5" r="1.8" fill="${K}"/><path d="M-1 1 Q2.5 5.5 6 1" ${DK} stroke-width="1.8"/>`,
   shock:`<circle cx="-1" cy="-5" r="3" fill="#fff"/><circle cx="6.5" cy="-5" r="3" fill="#fff"/><circle cx="-.5" cy="-5" r="1.5" fill="${K}"/><circle cx="7" cy="-5" r="1.5" fill="${K}"/><ellipse cx="3" cy="4" rx="2.2" ry="3" fill="${K}"/>`,
-  sly:`<path d="M-3.5 -5 h4.5 M4 -5 h4.5" stroke="${K}" stroke-width="2" stroke-linecap="round"/><path d="M-4 -8.5 l4 1.2 M9 -8.5 l-4 1.2" stroke="${K}" stroke-width="1.5" stroke-linecap="round"/><path d="M-1 2 Q3 4.5 7 0" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
-  sleep:`<path d="M-3.5 -5 q2.25 2 4.5 0 M4 -5 q2.25 2 4.5 0" stroke="${K}" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="3" cy="3" r="1.6" fill="${K}"/>`,
-  grumpy:`<circle cx="-1" cy="-4.5" r="1.7" fill="${K}"/><circle cx="6" cy="-4.5" r="1.7" fill="${K}"/><path d="M-4 -9 L1 -7 M9 -9 L4 -7" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/><path d="M-1 3 Q2.5 .5 6 3" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
-  cool:`<rect x="-4.5" y="-8" width="6.5" height="4.5" rx="1.5" fill="${K}"/><rect x="3.5" y="-8" width="6.5" height="4.5" rx="1.5" fill="${K}"/><path d="M2 -6.5 h1.5" stroke="${K}" stroke-width="1.5"/><path d="M-1 1 Q3 5 7 1" stroke="${K}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+  deadpan:c=>`${LIDS(c)}${BAGS}<path d="M.5 3.6 h5" ${DK} stroke-width="1.8"/>`,
+  smug:c=>`${LIDS(c)}<path d="M3.6 -9.2 q2.6 -1.8 5.2 -.2" ${DK} stroke-width="1.4"/><path d="M0 2.6 Q3.8 4.8 7 1" ${DK} stroke-width="1.8"/>`,
+  wired:`<circle cx="-1.2" cy="-5" r="3.5" fill="#fff" stroke="${K}" stroke-width=".6"/><circle cx="6.8" cy="-5" r="3.5" fill="#fff" stroke="${K}" stroke-width=".6"/><circle cx="-1.2" cy="-5" r=".9" fill="${K}"/><circle cx="6.8" cy="-5" r=".9" fill="${K}"/><rect x="-.6" y="1.4" width="7.4" height="3.6" rx="1" fill="#fff" stroke="${K}" stroke-width="1"/><path d="M1.9 1.4 v3.6 M4.3 1.4 v3.6" stroke="${K}" stroke-width=".8"/>`,
+  sad:`<circle cx="-1" cy="-4.5" r="1.7" fill="${K}"/><circle cx="6" cy="-4.5" r="1.7" fill="${K}"/><path d="M-3.6 -7.6 L.4 -9.4 M9 -7.6 L5 -9.4" ${DK} stroke-width="1.5"/><path d="M0 4 Q3 1.6 6 4" ${DK} stroke-width="1.8"/><path d="M-2 -1.5 q-1.3 2.6 0 3.2 q1.3 -.6 0 -3.2Z" fill="#2ec4d6"/>`,
+  cool:`<rect x="-4.5" y="-8" width="6.5" height="4.5" rx="1.5" fill="${K}"/><rect x="3.5" y="-8" width="6.5" height="4.5" rx="1.5" fill="${K}"/><path d="M2 -6.5 h1.5" stroke="${K}" stroke-width="1.5"/><path d="M0 2.4 Q3.8 4.8 7 1" ${DK} stroke-width="1.8"/>`
 };
 const BODY='M0 -17 C10 -17 14 -8 13 2 C12 12 6 17 -1 17 C-9 17 -13 11 -12 5 C-11 1 -7 0 -7 -3 C-7 -6 -12 -8 -11 -12 C-10 -16 -5 -17 0 -17Z';
-const bean=({x=30,y=34,r=0,s=1,c='#c0392b',face='happy',arms='M-10 3 L-18 9 M12 0 L19 -6',legs='M-4 16 L-6 23 M5 16 L7 23',on=''})=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="${legs} ${arms}" stroke="${K}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${BODY}" fill="${c}"/><ellipse cx="4" cy="-12" rx="4" ry="2" fill="#fff" opacity=".35"/>${FACE[face]}${on}</g>`;
+const bean=({x=30,y=34,r=0,s=1,c='#c0392b',face='happy',arms='M-10 3 L-18 9 M12 0 L19 -6',legs='M-4 16 L-6 23 M5 16 L7 23',on='',back=''})=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${back}<path d="${legs} ${arms}" stroke="${K}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${BODY}" fill="${c}"/><ellipse cx="4" cy="-12" rx="4" ry="2" fill="#fff" opacity=".35"/>${typeof FACE[face]==='function'?FACE[face](c):FACE[face]||face}${on}</g>`;
 const SPARK=(x,y,k=1)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0 -5 l1.5 3.5 l3.5 1.5 l-3.5 1.5 l-1.5 3.5 l-1.5 -3.5 l-3.5 -1.5 l3.5 -1.5Z" fill="#ffd23f"/>`;
+const DROP=(x,y,k=1)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0 -3 q-2 3.2 0 4.2 q2 -1 0 -4.2Z" fill="#2ec4d6"/>`;
+const TIE='<g transform="translate(1 7) scale(.8)"><path d="M-4 0 h8 l-4 3Z" fill="#fff"/><path d="M0 2 l-2.2 3 l2.2 9 l2.2 -9Z" fill="#c0392b"/></g>';
 const ART={
-  eruption:`<path d="M6 58 L24 24 L36 24 L54 58Z" fill="#6b4434"/><path d="M24 24 L36 24 L33 31 L30 27 L27 33Z" fill="#ff5a1f"/><path d="M29 28 Q24 42 30 48 Q34 54 30 58" stroke="#ff5a1f" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="16" cy="18" r="3.5" fill="#ffb02e"/><circle cx="46" cy="20" r="3" fill="#ffb02e"/><circle cx="30" cy="23" r="5" fill="#ff5a1f"/>${bean({x:31,y:12,s:.5,r:25,face:'shock',c:'#f2c14e',arms:'M-10 -2 L-18 -12 M12 -4 L18 -14'})}`,
-  bucket:`${bean({x:25,y:36,c:'#d9a77a',arms:'M-11 -2 L-11 -19 M12 -4 L12 -19'})}<path d="M13 6 H37 L34 20 H16Z" fill="#3a86c8"/><ellipse cx="25" cy="6" rx="12" ry="3" fill="#9fe6ff"/><rect x="15" y="11" width="20" height="2.5" fill="#1d4f7a"/><circle cx="44" cy="10" r="2" fill="#2ec4d6"/><circle cx="48" cy="17" r="1.6" fill="#2ec4d6"/>`,
-  duck:`<path d="M14 12 L18 6 M30 10 V3 M46 12 L42 6" stroke="#e89a10" stroke-width="2.5" stroke-linecap="round"/>${bean({x:30,y:38,s:.95,c:'#b9d77e',face:'grumpy',arms:'M-9 -4 Q-8 -20 2 -19 M12 -6 Q11 -20 3 -19',legs:'M-4 16 Q-10 18 -8 22 M5 16 Q11 18 9 22'})}`,
-  potato:`${bean({x:26,y:37,c:'#efe6d2',face:'shock',arms:'M-10 -2 L-14 -18 M12 -4 L18 -18'})}<ellipse cx="34" cy="13" rx="8" ry="5.5" fill="#c98b4f" transform="rotate(-15 34 13)"/><circle cx="31" cy="12" r="1.2" fill="#7a4f28"/><circle cx="37" cy="14" r="1.2" fill="#7a4f28"/><path d="M29 6 q2 -3 0 -5.5 M37 5 q2 -3 0 -5" stroke="#ff5a1f" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M13 22 q-2 4 0 5 q2 -1 0 -5" fill="#2ec4d6"/>`,
-  quake:`<rect x="0" y="50" width="60" height="10" fill="#8a6a50"/><path d="M30 50 L27 54 L32 57 L29 60" stroke="${K}" stroke-width="2" fill="none"/><path d="M8 24 L4 20 M8 32 L3 32 M52 24 L56 20 M52 32 L57 32" stroke="#e89a10" stroke-width="2.5" stroke-linecap="round"/>${bean({x:30,y:28,r:-14,c:'#a8323e',face:'shock',arms:'M-10 0 L-18 -6 M12 -2 L19 4'})}`,
-  spyglass:`${bean({x:26,y:34,c:'#f2c14e',face:'sly',arms:'M-10 3 L-17 9 M12 0 L22 -4'})}<g transform="rotate(-22 33 29)"><rect x="32" y="26" width="10" height="6" rx="1.5" fill="#6b4a2f"/><rect x="41" y="25" width="10" height="8" rx="1.5" fill="#c9a27e"/><ellipse cx="51" cy="29" rx="1.5" ry="4" fill="#9fd3ff"/></g>`,
-  bribe:`${bean({x:24,y:34,c:'#d9a77a',face:'sly',arms:'M-10 3 L-17 9 M12 2 L22 4'})}<circle cx="49" cy="38" r="8" fill="#f5c842"/><circle cx="49" cy="38" r="5.5" fill="none" stroke="#c99a10" stroke-width="2"/>${SPARK(54,25)}`,
-  nah:`${bean({x:22,y:36,c:'#b9d77e',face:'grumpy',arms:'M-10 3 L-17 9 M12 -2 L22 -4'})}<rect x="43" y="16" width="3" height="40" rx="1" fill="#6b4a2f"/><rect x="31" y="6" width="27" height="15" rx="3" fill="#ff4d6d"/><text x="44.5" y="17.5" text-anchor="middle" font-size="10" font-family="Lilita One,Impact,sans-serif" fill="#fff">NAH</text>`,
-  jelly:`${bean({c:'#ff7eb6',arms:'M-10 3 L-18 -4 M12 0 L19 -8'})}${SPARK(49,12)}${SPARK(12,20,.7)}`,
-  coffee:`${bean({x:26,c:'#7a4a2a',face:'shock',arms:'M-10 3 L-17 9 M12 2 L17 6'})}<rect x="42" y="34" width="11" height="12" rx="2" fill="#fff"/><path d="M53 37 q4 0 4 4 q0 4 -4 4" stroke="#fff" stroke-width="2" fill="none"/><path d="M45 30 q2 -3 0 -6 M50 30 q2 -3 0 -6" stroke="#8a5a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>`,
-  sprout:`${bean({c:'#6fc36a',face:'sleep'})}<path d="M30 18 Q28 9 21 9 Q23 16 30 18Z" fill="#2f8f3a"/><path d="M30 18 Q33 7 41 8 Q38 16 30 18Z" fill="#2f8f3a"/><text x="44" y="24" font-size="9" font-family="Lilita One,sans-serif" fill="#2f6fd6">z</text><text x="49" y="16" font-size="12" font-family="Lilita One,sans-serif" fill="#2f6fd6">Z</text>`,
-  baked:`<ellipse cx="30" cy="53" rx="25" ry="5.5" fill="#d9531e"/>${bean({x:30,y:34,r:-12,c:'#e8833a',face:'cool',arms:'M-10 3 L-18 -2 M12 0 L18 -10',legs:'M-4 16 L-8 21 M5 16 L10 20'})}<circle cx="12" cy="52" r="2" fill="#e8833a"/><circle cx="48" cy="53" r="2.2" fill="#e8833a"/>`,
-  kidney:`${bean({y:36,c:'#c0392b',on:`<path d="M-3 9 L-3 15 L2 12Z M7 9 L7 15 L2 12Z" fill="#ffd23f"/><circle cx="2" cy="12" r="1.5" fill="#ffd23f"/><rect x="-6" y="-26" width="14" height="10" rx="1" fill="${K}"/><rect x="-9" y="-17" width="20" height="2.5" rx="1" fill="${K}"/>`})}`
+  eruption:`<path d="M2 46 L22 12 L38 12 L58 46Z" fill="#4a3027"/><path d="M22 12 L38 12 L35 18 L30 14 L25 19Z" fill="#ff5a1f"/><path d="M26 8 q-2 -4 1 -7 M33 8 q2 -4 -1 -7" stroke="#8a8078" stroke-width="2" fill="none" stroke-linecap="round"/>${bean({x:27,y:38,face:'deadpan',c:'#f2c14e',arms:'M-10 3 L-17 6 M12 0 L18 -5'})}<path d="M41 22 h9 l-4.5 5Z" fill="#cfefff" stroke="${K}" stroke-width=".8"/><path d="M45.5 27 v5" stroke="${K}" stroke-width="1.2"/><path d="M46 22 q3 -6 8 -3Z" fill="#ff4d6d"/><path d="M0 46 Q8 42 16 46 T32 46 T48 46 T60 45 V60 H0Z" fill="#ff5a1f"/><circle cx="10" cy="52" r="2" fill="#ffb02e"/><circle cx="44" cy="54" r="2.5" fill="#ffb02e"/><circle cx="52" cy="49" r="1.4" fill="#ffd23f"/><path d="M8 42 q-1 -3 1 -5 M50 41 q-1 -3 1 -5" stroke="#ffb02e" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
+  bucket:`<ellipse cx="30" cy="57" rx="17" ry="2.6" fill="#2ec4d6" opacity=".55"/>${bean({x:30,y:35,c:'#d9a77a',face:'deadpan',arms:'M-10 3 L-14 15 M12 1 L16 13'})}<g transform="rotate(-9 30 13)"><path d="M18 5 H42 L38.5 22 H21.5Z" fill="#3a86c8"/><rect x="17" y="3" width="26" height="3.5" rx="1.5" fill="#2c6aa0"/><rect x="20" y="12" width="20" height="2.2" fill="#2c6aa0"/></g>${DROP(15,27)}${DROP(45,24)}${DROP(17,40,.8)}${DROP(46,38,.9)}${DROP(31,24,.7)}`,
+  duck:`${bean({x:37,y:31,c:'#b9d77e',face:'smug',arms:'M-10 3 L-16 12 M12 0 L14 10'})}<ellipse cx="22" cy="50" rx="12" ry="7.5" fill="#ffd23f"/><path d="M14 47 q6 -4 12 1" stroke="#e8b400" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="16" cy="40" r="6" fill="#ffd23f"/><path d="M10.5 40 l-5.5 1.6 l5.5 1.8Z" fill="#ff8a3d"/><circle cx="14.6" cy="38.6" r="1.1" fill="${K}"/><path d="M33 47 q1.5 3 0 6" stroke="#e8b400" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+  potato:`<path d="M44 46 h8 M46 50 h9 M44 54 h7" stroke="#c9a27e" stroke-width="1.6" stroke-linecap="round"/>${bean({x:36,y:34,c:'#efe6d2',face:'cool',arms:'M-10 3 L-17 -4 M12 1 L17 9',legs:'M-4 16 L-9 22 M5 16 L9 22'})}<ellipse cx="11" cy="20" rx="7.5" ry="5.2" fill="#c98b4f" transform="rotate(-20 11 20)"/><circle cx="8" cy="19" r="1.1" fill="#7a4f28"/><circle cx="13" cy="22" r="1.1" fill="#7a4f28"/><path d="M13 15 q1.5 -5 6 -6" stroke="${K}" stroke-width="1.3" fill="none"/>${SPARK(19.5,8.5,.75)}`,
+  quake:`<rect x="0" y="51" width="60" height="9" fill="#8a6a50"/><path d="M26 51 L23 55 L28 57 L25 60" stroke="${K}" stroke-width="1.8" fill="none"/><path d="M5 26 L1 23 M5 33 L0 33 M10 18 L7 14" stroke="#e89a10" stroke-width="2.2" stroke-linecap="round"/>${bean({x:27,y:29,r:-10,c:'#a8323e',face:'deadpan',arms:'M-10 3 L-16 10 M12 0 L20 -11'})}<path d="M42 7 h12 l-6 6.5Z" fill="#cfefff" stroke="${K}" stroke-width=".8"/><path d="M48 13.5 v7 M44.5 20.5 h7" stroke="${K}" stroke-width="1.3" stroke-linecap="round"/><circle cx="46.5" cy="9" r="1.5" fill="#4cc46c"/>${DROP(56,6,.7)}${DROP(40,4,.6)}`,
+  spyglass:`${bean({x:24,y:34,c:'#f2c14e',face:'smug',arms:'M-10 3 L-16 10 M12 0 L22 -4',on:`<path d="M-12 3 C-12 3 13 0 13 3 L12 13 C8 17 -6 18 -11 12Z" fill="#b08a5a"/><path d="M-2 2 l3 7 l3 -7" stroke="#8a6a40" stroke-width="1.4" fill="none"/><ellipse cx="2" cy="-15.5" rx="14" ry="2.6" fill="${K}"/><path d="M-7 -15.5 Q-6 -27 2 -26 Q10 -27 11 -15.5Z" fill="${K}"/><rect x="-6.6" y="-19" width="17" height="2.4" fill="#c0392b"/>`})}<g transform="rotate(-20 30 29)"><rect x="30" y="26.5" width="11" height="6" rx="1.5" fill="#6b4a2f"/><rect x="40" y="25.5" width="11" height="8" rx="1.5" fill="#c9a27e"/><ellipse cx="51" cy="29.5" rx="1.5" ry="4" fill="#9fd3ff"/></g>`,
+  bribe:`${bean({x:22,y:34,c:'#d9a77a',face:'cool',arms:'M-10 3 L-16 10 M12 1 L22 3',on:TIE})}<g transform="rotate(-8 48 36)"><rect x="39" y="30" width="19" height="12" rx="1.5" fill="#fff" stroke="${K}" stroke-width="1"/><path d="M39 30 l9.5 7 l9.5 -7" stroke="${K}" stroke-width="1" fill="none"/><text x="48.5" y="45.5" text-anchor="middle" font-size="8" font-family="Lilita One,sans-serif" fill="#2f8f3a">$$$</text></g>`,
+  nah:`${bean({x:24,y:36,c:'#b9d77e',face:'deadpan',arms:'M-10 3 L-16 9 M12 0 L18 -4',on:'<path d="M-12 4 C-4 2 6 2 13 4 L12 12 C8 17 -6 18 -11 12Z" fill="#9fd3ff"/><path d="M-11 8 h24" stroke="#2c6aa0" stroke-width="2"/><path d="M-2 3 l3 5 l3 -5" stroke="#2c6aa0" stroke-width="1.2" fill="none"/>'})}<rect x="5" y="40" width="7" height="8" rx="1.5" fill="#fff" stroke="${K}" stroke-width="1"/><path d="M12 42 q3 0 3 2.5 q0 2.5 -3 2.5" stroke="${K}" stroke-width="1" fill="none"/><path d="M37 3 h19 a3 3 0 0 1 3 3 v9 a3 3 0 0 1 -3 3 h-11 l-5 5 v-5 h-3 a3 3 0 0 1 -3 -3 v-9 a3 3 0 0 1 3 -3Z" fill="#fff" stroke="${K}" stroke-width="1.2"/><text x="46.5" y="14.5" text-anchor="middle" font-size="10" font-family="Lilita One,sans-serif" fill="#ff4d6d">nah.</text>`,
+  human:`${bean({c:'#c9c2b0',face:'deadpan',arms:'M-10 3 L-15 9 M12 0 L18 -3',on:TIE})}<rect x="5" y="41" width="13" height="10" rx="1.5" fill="#6b4a2f"/><path d="M9 41 v-2.4 h5 v2.4" stroke="${K}" stroke-width="1.2" fill="none"/><rect x="45" y="25" width="7" height="8.5" rx="1.2" fill="#fff" stroke="${K}" stroke-width="1"/><path d="M45.5 28.5 h6" stroke="#8a5a3a" stroke-width="1.6"/><path d="M47 22 q1.2 -2 0 -3.6 M50 22 q1.2 -2 0 -3.6" stroke="#9a8f86" stroke-width="1" fill="none"/>`,
+  has:`${bean({x:28,c:'#c9a27e',face:'sad',arms:'M-10 3 L-15 11 M12 0 L19 -4',on:'<path d="M-4 -16 L5 -27 L8 -16Z" fill="#9fd3ff" transform="rotate(28 2 -16)"/><circle cx="12" cy="-24" r="1.5" fill="#ff7eb6"/>'})}<path d="M43 23 h11 v4 a5.5 5.5 0 0 1 -11 0Z" fill="#c99a10"/><path d="M43 24 q-3 0 -3 2.5 q0 2.5 3 2.5 M54 24 q3 0 3 2.5 q0 2.5 -3 2.5" stroke="#c99a10" stroke-width="1.3" fill="none"/><rect x="47" y="32" width="3" height="4" fill="#c99a10"/><rect x="44.5" y="36" width="8" height="3" fill="#8a6a10"/><path d="M8 52 h44" stroke="#8a8078" stroke-width="1" stroke-dasharray="1.5 2"/>`,
+  gassy:`<circle cx="10" cy="44" r="7" fill="#b8d86b" opacity=".9"/><circle cx="6" cy="34" r="5" fill="#b8d86b" opacity=".75"/><circle cx="15" cy="53" r="4.5" fill="#b8d86b" opacity=".8"/><path d="M4 22 q2 -2 0 -4 M9 24 q2 -2 0 -4" stroke="#7a9a2a" stroke-width="1.3" fill="none" stroke-linecap="round"/>${bean({x:34,c:'#e8833a',face:'smug',arms:'M-10 3 L-16 8 M12 0 L18 6'})}<circle cx="52" cy="16" r="1.6" fill="${K}"/><path d="M51 15 q-2 -3 -3 0 M53 15 q2 -3 3 0" stroke="${K}" stroke-width=".8" fill="#fff"/><path d="M50 19 q-3 3 -6 1 q-3 -2 -6 1" stroke="${K}" stroke-width=".6" fill="none" stroke-dasharray="1 1.5"/>`,
+  jitter:`<path d="M10 20 l-4 -2 M9 28 h-5 M50 20 l4 -2 M51 28 h5" stroke="#e89a10" stroke-width="2" stroke-linecap="round"/>${bean({c:'#7a4a2a',face:'wired',arms:'M-10 3 L-17 -2 M12 0 L19 -5'})}<rect x="8" y="22" width="7" height="8" rx="1.2" fill="#fff" stroke="${K}" stroke-width="1"/><rect x="45" y="18" width="7" height="8" rx="1.2" fill="#fff" stroke="${K}" stroke-width="1"/><rect x="5" y="50" width="6" height="7" rx="1" fill="#fff" stroke="${K}" stroke-width=".9"/><rect x="48" y="50" width="6" height="7" rx="1" fill="#fff" stroke="${K}" stroke-width=".9"/><rect x="41" y="52" width="6" height="5" rx="1" fill="#fff" stroke="${K}" stroke-width=".9" transform="rotate(80 44 54.5)"/>`,
+  refried:`<rect x="3" y="30" width="54" height="18" rx="5" fill="#7a5c8a"/><rect x="3" y="22" width="11" height="26" rx="5" fill="#8a6c9a"/><rect x="46" y="26" width="11" height="22" rx="5" fill="#8a6c9a"/><rect x="7" y="48" width="4" height="5" fill="#4a3a5a"/><rect x="49" y="48" width="4" height="5" fill="#4a3a5a"/>${bean({x:30,y:27,r:-78,s:.95,c:'#a8323e',face:'deadpan',arms:'M-10 3 L-14 12 M12 0 L19 3',legs:'M-4 16 L-5 22 M5 16 L6 22'})}<rect x="40" y="10" width="6" height="9" rx="1.3" fill="#c0c7cc"/><rect x="40" y="12" width="6" height="3" fill="#2ec4d6"/><path d="M14 18 q2 -2 4 0" stroke="${K}" stroke-width=".8" fill="none"/>`
 };
-const avatar=col=>`<svg class="av" viewBox="0 0 60 60" aria-hidden="true">${bean({x:30,y:29,s:1.1,c:col})}</svg>`;
+const avatar=(col,face)=>`<svg class="av" viewBox="0 0 60 60" aria-hidden="true">${bean({x:30,y:29,s:1.1,c:col,face:face||'happy'})}</svg>`;
 const svg=t=>`<svg viewBox="0 0 60 60" aria-hidden="true">${ART[t]}</svg>`;
 const cardHTML=(c,big,extra='')=>{const t=T[c.t];return `<div class="card k-${t.k}${big?' big':''}" style="--c:${t.c}" data-id="${c.id}" ${extra}><b>${t.n}</b>${svg(c.t)}${big?`<small>${t.s}</small>`:''}</div>`};
 
@@ -264,6 +273,7 @@ async function spot(cards,text,ms=1500){
   s.querySelector('.sc').className='sc'+(list.length>3?' many':'');
   s.querySelector('.sc').innerHTML=list.map(c=>c==='back'?`<div class="card big back">${BACK}</div>`:cardHTML(c,true)).join('');
   s.querySelector('p').textContent=text;
+  const one=list.length===1&&list[0]!=='back'?T[list[0].t]:null;s.querySelector('em').textContent=one?`“${one.f}”`:'';
   s.hidden=false;s.classList.remove('in');void s.offsetWidth;s.classList.add('in');
   try{await sleep(ms)}finally{s.hidden=true}
 }
@@ -301,8 +311,8 @@ function newGame(n){
   say(`You and ${others(me()).map(p=>p.name).join(', ')} wash up on the island. Each of you holds a Bucket.`);
   run();
 }
-function save(){savedSnap=JSON.stringify(G);try{localStorage.setItem('lavaBeans',savedSnap)}catch(e){}}
-function clearSave(){savedSnap=null;try{localStorage.removeItem('lavaBeans')}catch(e){}}
+function save(){savedSnap=JSON.stringify(G);try{localStorage.setItem('lavaBeans2',savedSnap)}catch(e){}}
+function clearSave(){savedSnap=null;try{localStorage.removeItem('lavaBeans2')}catch(e){}}
 
 /* ---------- main loop ---------- */
 async function run(){
@@ -390,7 +400,7 @@ function combo(cards){
 }
 const COMBO={pair:'Steal a random card from a player.',triple:'Name a card. If the player you pick has one, they must give it to you.',five:'Take any card you like from the played pile.'};
 const descOf=k=>COMBO[k]||T[k].d;
-function label(cards){const t=cards[0].t,k=combo(cards),n=T[t].n,pl=T[t].k==='pet'?n+' beans':t==='potato'?'Hot Spuds':n+'s';return k==='pair'?`a pair of ${pl}`:k==='triple'?`three ${pl}`:k==='five'?'five different cards':n}
+function label(cards){const t=cards[0].t,k=combo(cards),n=T[t].n,pl=T[t].pl||(t==='potato'?'Hot Spuds':n+'s');return k==='pair'?`a pair of ${pl}`:k==='triple'?`three ${pl}`:k==='five'?'five different cards':n}
 function pool(exclude){const ids=new Set(exclude.map(c=>c.id));return [...new Map(G.discard.filter(c=>c.t!=='eruption'&&!ids.has(c.id)).map(c=>[c.t,c])).values()]}
 async function act(p,cards,target,named){
   cards.forEach(c=>{p.hand.splice(p.hand.indexOf(c),1);G.discard.push(c)});
@@ -584,7 +594,7 @@ function renderLog(){$('log').innerHTML=G.log.slice(-2).map(m=>`<div>${m}</div>`
 function render(){
   if(!G)return;
   const h=me();
-  $('opps').innerHTML=G.players.filter(p=>!p.human).map(p=>{const i=G.players.indexOf(p),turn=i===G.cur&&G.phase!=='over';return `<div class="opp${turn?' turn':''}${p.alive?'':' out'}">${avatar(p.col)}<div class="nm">${p.name}</div><div class="ct">${p.alive?`${p.hand.length} card${p.hand.length===1?'':'s'}`:'Erupted'}</div>${turn&&G.turns>1?`<span class="x2">×${G.turns}</span>`:''}</div>`}).join('');
+  $('opps').innerHTML=G.players.filter(p=>!p.human).map(p=>{const i=G.players.indexOf(p),turn=i===G.cur&&G.phase!=='over';return `<div class="opp${turn?' turn':''}${p.alive?'':' out'}">${avatar(p.col,p.face)}<div class="nm">${p.name}</div><div class="ct">${p.alive?`${p.hand.length} card${p.hand.length===1?'':'s'}`:'Erupted'}</div>${turn&&G.turns>1?`<span class="x2">×${G.turns}</span>`:''}</div>`}).join('');
   const cur=G.players[G.cur];
   $('turn').textContent=G.phase==='over'?'Game over':cur.human?(G.turns>1?`Your turn · ${G.turns} to go`:'Your turn'):`${cur.name}’s turn${G.turns>1?` · ${G.turns} to go`:''}`;
   $('deckN').textContent=G.deck.length;
@@ -607,7 +617,7 @@ function render(){
   let hint;
   if(!h.alive)hint=G.phase==='over'?'':'You’re out. Watching the others…';
   else if(cards.length>1){const l=label(cards);hint=v.ok?`<b>${l[0].toUpperCase()+l.slice(1)}:</b> ${COMBO[combo(cards)]}`:v.msg}
-  else if(cards.length){const t=T[cards[0].t];hint=`<b>${t.n}:</b> ${t.d}`}
+  else if(cards.length){const t=T[cards[0].t];hint=`<b>${t.n}:</b> ${t.d} <i>“${t.f}”</i>`}
   else if(yours)hint='Play cards if you like, then <b>draw</b> to end your turn. Tap a card to see what it does.';
   else hint=G.phase==='over'?'':'Waiting for the others…';
   $('hint').innerHTML=hint;
@@ -616,15 +626,15 @@ function boomFx(){document.body.classList.remove('boom');void document.body.offs
 function quakeFx(){$('app').animate?.([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:350,iterations:2})}
 
 /* ---------- menus ---------- */
-const RULES=`<ol><li>On your turn, play as many cards as you like — or none.</li><li>Then <b>draw one card</b> to end your turn.</li><li>Draw an <b>Eruption</b> without a <b>Bucket</b> and your bean is toast. With one, you douse it and secretly hide it back in the pile anywhere.</li><li>Last bean standing wins.</li></ol><div class="rules">${['eruption','bucket','duck','potato','quake','spyglass','bribe','nah'].map(t=>`<div>${cardHTML({id:-1,t},true)}</div>`).join('')}</div><h2>Combos</h2><ul><li><b>2 matching cards</b> (any two with the same name): steal a random card from a player.</li><li><b>3 matching cards</b>: name a card. If that player has one, they must hand it over.</li><li><b>5 different cards</b>: take any card from the played pile.</li></ul><div class="rules">${PETS.map(t=>`<div>${cardHTML({id:-1,t},true)}</div>`).join('')}</div><p>Jelly, Coffee, Sprout, Baked and Kidney beans do nothing on their own — save them for combos. Any action or combo can be cancelled with a Nah.</p>`;
+const RULES=`<ol><li>On your turn, play as many cards as you like — or none.</li><li>Then <b>draw one card</b> to end your turn.</li><li>Draw an <b>Eruption</b> without a <b>Bucket</b> and your bean is toast. With one, you douse it and secretly hide it back in the pile anywhere.</li><li>Last bean standing wins.</li></ol><div class="rules">${['eruption','bucket','duck','potato','quake','spyglass','bribe','nah'].map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div><h2>Combos</h2><ul><li><b>2 matching cards</b> (any two with the same name): steal a random card from a player.</li><li><b>3 matching cards</b>: name a card. If that player has one, they must hand it over.</li><li><b>5 different cards</b>: take any card from the played pile.</li></ul><div class="rules">${PETS.map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div><p>Human Bean, Has-Bean, Gassy Bean, Jitter Bean and Refried do nothing on their own — save them for combos. Any action or combo can be cancelled with a Nah.</p>`;
 function rules(){return ask({title:'How to play',html:RULES,buttons:[{label:'Got it',value:1}]})}
 function showStart(){
   runToken++;resume();
-  let s=savedSnap;if(!s)try{s=localStorage.getItem('lavaBeans')}catch(e){}
+  let s=savedSnap;if(!s)try{s=localStorage.getItem('lavaBeans2')}catch(e){}
   $('cont').hidden=!s;$('start').hidden=false;$('modal').hidden=true;
 }
 function cont(){
-  let s=savedSnap;if(!s)try{s=localStorage.getItem('lavaBeans')}catch(e){}
+  let s=savedSnap;if(!s)try{s=localStorage.getItem('lavaBeans2')}catch(e){}
   if(!s)return;
   try{G=JSON.parse(s);if(![...G.deck,...G.discard,...G.players.flatMap(p=>p.hand)].every(c=>T[c.t]))throw 0}catch(e){clearSave();showStart();return}
   runToken++;resume();endHuman=null;busy=false;sel=[];lastHandIds=new Set(me().hand.map(c=>c.id));
