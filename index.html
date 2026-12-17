@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tidecrest</title>
+<meta name="claude:search" content="Tidecrest is a mobile hex-island trading and building board game for 3 or 4 players, played against computer opponents or pass-and-play. Roll dice to harvest clay, timber, stone, wheat and wool, trade with rivals or harbours, and build roads, villages and towns until someone reaches 10 victory points. Illustrated sea-and-island board with a storm squall that blocks tiles, charters, wardens and longest-road bonuses. A settlers-style strategy game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--deep:#06262e;--sea:#0b3d48;--panel:#0c2f38;--card:#123f4a;--line:#1f5866;--sand:#f1dca7;--ink:#f7f2e4;--mute:#a7c4c6;--coral:#ff6a4d;--coral2:#e5492c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--deep);color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+button:disabled{cursor:default}
+#app{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-width:1400px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 4px max(12px,env(safe-area-inset-left,0px))}
+h1{font:400 30px/1.05 'Lilita One',system-ui,sans-serif;margin:0;color:var(--sand);letter-spacing:.5px}
+header nav{display:flex;gap:6px}
+.ghost{background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:800;font-size:14px;color:var(--mute)}
+.ghost:hover{color:var(--ink);border-color:var(--mute)}
+#players{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px;padding:4px 12px}
+.pl{background:var(--panel);border-radius:12px;padding:6px 8px;border:2px solid transparent;position:relative}
+.pl.on{border-color:var(--c);background:var(--card)}
+.pn{display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn i,.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 2px #0006}
+.pv{font:400 26px/1 'Lilita One',sans-serif;margin-top:2px}
+.pv small{font:800 13px Nunito,sans-serif;color:var(--mute);margin-left:3px}
+.ps{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pb{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.pb span{font-size:13px;font-weight:800;background:var(--sand);color:#3a2a10;border-radius:6px;padding:0 5px}
+#board-wrap{position:relative;background:radial-gradient(ellipse at 50% 48%,#1e8a95 0%,#0f5b68 42%,#0b3d48 70%,#06262e 100%);overflow:hidden}
+#board{width:100%;height:100%;display:block;touch-action:manipulation}
+#dice{position:absolute;top:8px;right:10px;display:flex;gap:6px}
+.die{width:34px;height:34px;background:#fbf6e8;border-radius:8px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:4px;box-shadow:0 3px 0 #b9ad8c}
+.die i{width:7px;height:7px;border-radius:50%;background:#1c2a30;place-self:center;visibility:hidden}
+.die i.on{visibility:visible}
+.die.red i{background:#c3332a}
+@media(prefers-reduced-motion:no-preference){.die.roll{animation:tumble .45s ease-out}@keyframes tumble{0%{transform:rotate(-200deg) scale(.6)}100%{transform:none}}}
+#panel{background:var(--panel);padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));display:grid;gap:8px;border-top:2px solid var(--line)}
+#status{display:flex;align-items:center;gap:8px;font-weight:800;min-height:28px}
+#status .dot{width:14px;height:14px}
+#status span{flex:1}
+#status button{background:var(--line);border:0;border-radius:999px;padding:6px 14px;min-height:36px;font-weight:800;font-size:14px}
+#hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:6px;align-items:stretch}
+.rc{border-radius:10px;padding:4px 2px 3px;display:grid;justify-items:center;background:var(--rc);color:#1b1b16;box-shadow:inset 0 -3px 0 #0003;transition:opacity .2s}
+.rc svg{width:28px;height:28px}
+.rc b{font:400 20px/1 'Lilita One',sans-serif}
+.rc small{font-size:13px;font-weight:800;opacity:.8}
+.rc.zero{opacity:.38}
+.rc.up{animation:pop .5s}
+@keyframes pop{40%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.rc.up{animation:none}}
+.tot{display:grid;place-items:center;padding:0 6px;font-weight:900;font-size:13px;color:var(--mute);text-align:center}
+.tot b{font:400 20px/1 'Lilita One',sans-serif;color:var(--ink)}
+.tot.warn b{color:var(--coral)}
+#actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#actions button{background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:52px;padding:4px 2px;font-weight:900;font-size:14px;display:grid;justify-items:center;align-content:center;gap:1px}
+#actions button:disabled{opacity:.4}
+#actions button.act{border-color:var(--sand);background:#1d5562}
+#actions .cost{display:flex;gap:1px;justify-content:center;flex-wrap:wrap}
+#actions .cost svg{width:14px;height:14px}
+#a-main{grid-column:span 2;background:var(--coral)!important;border-color:var(--coral2)!important;color:#fff;font-size:17px!important}
+#a-main:disabled{background:var(--card)!important;border-color:var(--line)!important}
+#log{font-size:13px;color:var(--mute);height:38px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+#log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#log div:last-child{color:var(--ink)}
+@media(min-width:900px){
+ #app{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto auto minmax(0,1fr)}
+ header{grid-column:1/-1}
+ #board-wrap{grid-row:2/4;grid-column:1;border-radius:18px;margin:0 0 12px 12px}
+ #players{grid-column:2;grid-template-columns:1fr 1fr;align-content:start}
+ #panel{grid-column:2;border-top:0;align-content:start;background:transparent}
+ #log{height:auto;max-height:240px;justify-content:flex-start;flex-direction:column-reverse;overflow-y:auto}
+}
+@media(max-height:700px) and (max-width:899px){#log{display:none}.pb{display:none}.pv{font-size:22px}}
+/* board svg */
+.shore{fill:#e9d49b}
+.shallow{fill:#2ba3a8;opacity:.45}
+.tile polygon{stroke:#5b4a2a;stroke-width:2}
+.tile.hot polygon{stroke:#fff6c8;stroke-width:5}
+.tok{fill:#f8efd6;stroke:#6b5530;stroke-width:1.5}
+.num{font:400 19px 'Lilita One',sans-serif;fill:#1f2a2e;text-anchor:middle}
+.num.hi{fill:#c3332a}
+.pip{fill:#1f2a2e}.pip.hi{fill:#c3332a}
+.port circle{fill:#f8f1df;stroke:#7a4f25;stroke-width:2.5}
+.port line{stroke:#8a5a2b;stroke-width:5;stroke-linecap:round}
+.port text{font:900 11px Nunito,sans-serif;fill:#3a2810;text-anchor:middle}
+.tgt{fill:#fff;opacity:.85;stroke:#123;stroke-width:2}
+.hit{fill:transparent;stroke:transparent;cursor:pointer}
+.tgte{stroke:#fff;stroke-width:6;stroke-dasharray:6 5;opacity:.9;pointer-events:none;stroke-linecap:round}
+.tgth{fill:#fff;opacity:.12;stroke:#fff;stroke-width:3;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){.tgt,.tgte{animation:glow 1.1s ease-in-out infinite alternate}@keyframes glow{to{opacity:.45}}}
+.wave{fill:none;stroke:#9fe0dc;stroke-width:2.5;stroke-linecap:round;opacity:.35}
+/* sheet */
+#sheet-bg{position:fixed;inset:0;background:#021317cc;display:grid;place-items:end center;z-index:10;padding:12px}
+#sheet-bg[hidden]{display:none}
+#sheet-bg.cover{background:var(--deep);place-items:center}
+#sheet{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px;width:min(560px,100%);max-height:calc(100% - env(safe-area-inset-top,0px));overflow-y:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){#sheet-bg{place-items:center}}
+#sheet h2{font:400 26px/1.1 'Lilita One',sans-serif;margin:0 0 6px;color:var(--sand)}
+#sheet h3{margin:14px 0 6px;font-size:16px;font-weight:900}
+#sheet p{margin:4px 0 10px;color:var(--mute)}
+.pri{background:var(--coral);border:0;border-radius:12px;min-height:48px;padding:8px 18px;font-weight:900;font-size:17px;color:#fff;width:100%;margin-top:10px}
+.pri:disabled{background:var(--line);color:var(--mute)}
+.sec{background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:44px;padding:6px 14px;font-weight:800}
+.sec.sel{border-color:var(--sand);background:#1d5562}
+.sec:disabled{opacity:.4}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.row5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.row5 .sec{padding:4px 2px;display:grid;justify-items:center;font-size:13px}
+.row5 svg{width:26px;height:26px}
+.st{display:grid;grid-template-columns:minmax(0,1fr) 44px 64px 44px;align-items:center;gap:6px;margin:4px 0}
+.st span{display:flex;align-items:center;gap:6px;font-weight:800}
+.st span svg{width:24px;height:24px}
+.st button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:20px;font-weight:900}
+.st button:disabled{opacity:.35}
+.st b{text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.two{grid-template-columns:1fr}}
+.col{display:grid;gap:8px}
+.pbtn{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;min-height:48px;padding:8px 14px;font-weight:800;text-align:left}
+.pbtn i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.resp{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.resp span{flex:1;font-weight:800}
+.dc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;margin:6px 0}
+.dc b{font-size:17px}
+.dc p{grid-column:1;margin:0!important;font-size:14px}
+.dc button{grid-row:1/3;grid-column:2}
+.x{float:right;background:transparent;border:0;font-size:26px;line-height:1;color:var(--mute);min-width:44px;min-height:44px;margin:-10px -8px 0 0}
+.rank{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-weight:800}
+.rank b{margin-left:auto;font:400 22px 'Lilita One',sans-serif}
+.help table{width:100%;border-collapse:collapse;font-size:15px}
+.help td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.help td:first-child{font-weight:900;white-space:nowrap}
+.help ul{padding-left:20px;margin:6px 0}
+.help li{margin:4px 0}
+.ic{display:inline-flex;align-items:center;gap:2px;vertical-align:middle}
+.ic svg{width:18px;height:18px}
+#toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--sand);color:#2c2210;font-weight:900;padding:8px 16px;border-radius:999px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="icons"></defs></svg>
+<div id="app">
+ <header><h1>Tidecrest</h1><nav><button class="ghost" id="b-help">How to play</button><button class="ghost" id="b-new">New game</button></nav></header>
+ <section id="players" aria-label="Players"></section>
+ <div id="board-wrap">
+  <svg id="board" viewBox="-305 -282 610 564" role="img" aria-label="Island board"><defs id="bdefs"></defs><g id="sea"></g><g id="layer"></g></svg>
+  <div id="dice"></div>
+ </div>
+ <section id="panel">
+  <div id="status"></div>
+  <div id="hand"></div>
+  <div id="actions">
+   <button id="a-road">Road<span class="cost"><svg><use href="#i-clay"/></svg><svg><use href="#i-timber"/></svg></span></button>
+   <button id="a-village">Village<span class="cost"><svg><use href="#i-clay"/></svg><svg><use href="#i-timber"/></svg><svg><use href="#i-wheat"/></svg><svg><use href="#i-wool"/></svg></span></button>
+   <button id="a-town">Town<span class="cost"><svg><use href="#i-stone"/></svg><svg><use href="#i-stone"/></svg><svg><use href="#i-stone"/></svg><svg><use href="#i-wheat"/></svg><svg><use href="#i-wheat"/></svg></span></button>
+   <button id="a-charter">Charter<span class="cost"><svg><use href="#i-stone"/></svg><svg><use href="#i-wheat"/></svg><svg><use href="#i-wool"/></svg></span></button>
+   <button id="a-trade">Trade</button>
+   <button id="a-cards">Charters</button>
+   <button id="a-main">Roll dice</button>
+  </div>
+  <div id="log" aria-live="polite"></div>
+ </section>
+</div>
+<div id="sheet-bg" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+
+<template id="help-t">
+ <button class="x" data-a="close" aria-label="Close">×</button>
+ <h2>How to play</h2>
+ <div class="help">
+ <p>Be the first to reach <b>10 victory points on your own turn</b>. There's no combat: you race for the best corners, trade, and chase bonus awards.</p>
+ <h3>Each turn</h3>
+ <ul>
+  <li><b>Roll.</b> Every village touching a tile with that number earns 1 resource; a town earns 2. The squall blocks its tile.</li>
+  <li><b>Rolled a 7?</b> Anyone holding more than 7 cards discards half (rounded down). You move the squall and take 1 random card from a player next to it.</li>
+  <li><b>Trade.</b> Offer deals to other players, or trade with the bank: 4:1, 3:1 at a 3:1 harbour, 2:1 at a matching resource harbour.</li>
+  <li><b>Build and buy</b> as much as you can afford, then end your turn.</li>
+ </ul>
+ <h3>Costs</h3>
+ <table>
+  <tr><td>Road</td><td>1 clay, 1 timber. Must join your roads or buildings.</td></tr>
+  <tr><td>Village</td><td>1 clay, 1 timber, 1 wheat, 1 wool. 1 point. At least two edges from any other building.</td></tr>
+  <tr><td>Town</td><td>3 stone, 2 wheat. Upgrades a village. 2 points, earns double.</td></tr>
+  <tr><td>Charter</td><td>1 stone, 1 wheat, 1 wool. A hidden card: you can't play it the turn you buy it, and you can play only one per turn.</td></tr>
+ </table>
+ <h3>Charters (25)</h3>
+ <ul>
+  <li><b>Warden</b> (14): move the squall and steal. 3+ played earns <b>Strongest watch</b>.</li>
+  <li><b>Causeway crew</b> (2): build 2 free roads. <b>Market corner</b> (2): take every card of one resource from all opponents. <b>Bounty</b> (2): take 2 resources from the bank.</li>
+  <li><b>Monument</b> (5): 1 hidden point.</li>
+ </ul>
+ <h3>Bonus awards: 2 points each</h3>
+ <ul>
+  <li><b>Longest road</b>: 5+ connected roads, passes to anyone who beats it. A rival's village can cut your road.</li>
+  <li><b>Strongest watch</b>: 3+ wardens played, passes to anyone who plays more.</li>
+ </ul>
+ <h3>Setup</h3>
+ <p>Each player places a village and a road, then a second pair in reverse order. Your second village pays out one card from each tile it touches.</p>
+ <h3>Strategy</h3>
+ <ul>
+  <li>Prioritise pips: 6s and 8s (red numbers) come up most often, then 5s and 9s.</li>
+  <li>Pick an engine: stone, wheat and wool for towns and charters, or clay and timber for fast expansion and harbours.</li>
+  <li>Don't hold more than 7 cards at the end of your turn.</li>
+  <li>Going for both awards makes you the squall's favourite target. Time your last push so you reach 10 in a single turn.</li>
+ </ul>
+ </div>
+</template>
+
+<script>
+{
+const R=['clay','timber','stone','wheat','wool'];
+const RN={clay:'Clay',timber:'Timber',stone:'Stone',wheat:'Wheat',wool:'Wool'};
+const RC={clay:'#e08a5e',timber:'#6fb06a',stone:'#b7bcc4',wheat:'#f1cf55',wool:'#d8eeb0'};
+const COST={road:{clay:1,timber:1},village:{clay:1,timber:1,wheat:1,wool:1},town:{stone:3,wheat:2},charter:{stone:1,wheat:1,wool:1}};
+const PCOL=['#e5483b','#3b86e8','#f2a516','#f4f0e6'];
+const PNAME=['Red','Blue','Gold','Ivory'];
+const DEVN={knight:'Warden',road:'Causeway crew',mono:'Market corner',plenty:'Bounty',vp:'Monument'};
+const DEVD={knight:'Move the squall and take a card from a neighbour. Counts toward Strongest watch.',road:'Build 2 roads for free.',mono:'Name a resource. Every opponent hands you all of theirs.',plenty:'Take any 2 resources from the bank.',vp:'1 hidden victory point. Counts automatically.'};
+const S=60,SQ=Math.sqrt(3),KEY='tidecrest-save-v1';
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pips=n=>n?6-Math.abs(7-n):0;
+const ic=(r,n)=>`<span class="ic"><svg><use href="#i-${r}"/></svg>${n!=null?n:''}</span>`;
+function shuffle(a,rnd=Math.random){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function mulberry(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const maxBy=(a,f)=>{let b=null,bs=-Infinity;for(const x of a){const s=f(x);if(s>bs){bs=s;b=x}}return b};
+const hexPts=(x,y,r)=>[0,1,2,3,4,5].map(i=>{const a=Math.PI/180*(60*i-30);return (x+r*Math.cos(a)).toFixed(1)+','+(y+r*Math.sin(a)).toFixed(1)}).join(' ');
+
+/* ---------- geometry ---------- */
+const H=[],V=[],E=[];
+{
+ const vk={},ek={};
+ const addV=(x,y)=>{const k=Math.round(x)+','+Math.round(y);if(vk[k]==null){vk[k]=V.length;V.push({x,y,h:[],n:[],e:[]})}return vk[k]};
+ for(let r=-2;r<=2;r++)for(let q=-2;q<=2;q++){
+  if(Math.abs(q+r)>2)continue;
+  const x=S*SQ*(q+r/2),y=S*1.5*r,h={x,y,v:[],e:[]},hi=H.length;H.push(h);
+  for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30),vi=addV(x+S*Math.cos(a),y+S*Math.sin(a));h.v.push(vi);V[vi].h.push(hi)}
+  for(let i=0;i<6;i++){
+   const a=h.v[i],b=h.v[(i+1)%6],k=Math.min(a,b)+'-'+Math.max(a,b);
+   if(ek[k]==null){ek[k]=E.length;E.push({a,b,h:[]});V[a].e.push(ek[k]);V[b].e.push(ek[k]);V[a].n.push(b);V[b].n.push(a)}
+   E[ek[k]].h.push(hi);h.e.push(ek[k]);
+  }
+ }
+}
+const HN=H.map(()=>[]);
+E.forEach(e=>{if(e.h.length===2){HN[e.h[0]].push(e.h[1]);HN[e.h[1]].push(e.h[0])}});
+const emid=e=>({x:(V[E[e].a].x+V[E[e].b].x)/2,y:(V[E[e].a].y+V[E[e].b].y)/2});
+const COAST=E.map((_,i)=>i).filter(i=>E[i].h.length===1).sort((a,b)=>{const A=emid(a),B=emid(b);return Math.atan2(A.y,A.x)-Math.atan2(B.y,B.x)});
+
+/* ---------- art ---------- */
+{
+ const tree=(x,y,s=1)=>`<rect x="${x-2}" y="${y+6*s}" width="4" height="${7*s}" fill="#5a3a1e"/><path d="M${x},${y-16*s} L${x+11*s},${y+8*s} L${x-11*s},${y+8*s}Z" fill="#1d5a2c"/><path d="M${x},${y-16*s} L${x+11*s},${y+8*s} L${x+2},${y+8*s}Z" fill="#164a23"/>`;
+ const sheep=(x,y,f=1)=>`<ellipse cx="${x+3}" cy="${y+8}" rx="10" ry="2.5" fill="#0002"/><ellipse cx="${x}" cy="${y}" rx="9" ry="6.5" fill="#fbfbf3" stroke="#6b6b5e" stroke-width="1.2"/><circle cx="${x+8*f}" cy="${y-2}" r="3.6" fill="#2d2a26"/><path d="M${x-5} ${y+5}v4M${x+4} ${y+5}v4" stroke="#2d2a26" stroke-width="2"/>`;
+ const sheaf=(x,y)=>`<path d="M${x} ${y+10}V${y-6}M${x-4} ${y+10}L${x-1} ${y-4}M${x+4} ${y+10}L${x+1} ${y-4}" stroke="#8a6512" stroke-width="1.6"/>${[-8,-3,2].map(d=>`<ellipse cx="${x-2.4}" cy="${y+d}" rx="2.2" ry="3.4" fill="#b8860f"/><ellipse cx="${x+2.4}" cy="${y+d}" rx="2.2" ry="3.4" fill="#d9a420"/>`).join('')}`;
+ const art={
+  timber:[[-26,-26],[4,-36],[29,-20],[-36,14],[30,18],[-12,34],[14,36]].map(([x,y])=>tree(x,y,.95)).join(''),
+  clay:`<path d="M-52 30 Q-28 -10 -2 30Z" fill="#a24a28"/><path d="M-20 30 Q-28 -10 -2 30Z" fill="#8c3d20"/><path d="M6 -20 Q30 -52 52 -14Z" fill="#a24a28"/>${[[-40,-30],[-28,-30],[-34,-37],[18,22],[30,22],[24,15]].map(([x,y])=>`<rect x="${x}" y="${y}" width="11" height="6.5" rx="1" fill="#e48a5c" stroke="#6b2a12" stroke-width="1.2"/>`).join('')}`,
+  stone:`<path d="M-50 32 L-24 -30 L2 32Z" fill="#7a808a"/><path d="M-24 -30 L2 32 L-14 32Z" fill="#5f646d"/><path d="M-6 32 L22 -42 L50 32Z" fill="#6c717b"/><path d="M22 -42 L50 32 L30 32Z" fill="#555a62"/><path d="M-24 -30 L-16 -12 L-22 -16 L-30 -11Z" fill="#fff"/><path d="M22 -42 L31 -20 L23 -25 L14 -19Z" fill="#fff"/>`,
+  wheat:[[-30,-28],[-14,-34],[2,-38],[18,-32],[32,-24],[-38,22],[-22,30],[22,30],[38,20],[-6,38],[8,38]].map(([x,y])=>sheaf(x,y)).join(''),
+  wool:sheep(-22,-28)+sheep(20,-30,-1)+sheep(-26,26,1)+sheep(24,28,-1)+[[-42,0],[42,0],[0,-44],[0,44]].map(([x,y])=>`<path d="M${x-5} ${y+3}l3-7 2 7 3-8 2 8" stroke="#5f9a35" stroke-width="2" fill="none"/>`).join(''),
+  dunes:`<path d="M-48 -18 Q-22 -38 4 -18 T 50 -22" stroke="#c9ad73" stroke-width="3" fill="none"/><path d="M-50 22 Q-24 4 2 22 T 48 18" stroke="#c9ad73" stroke-width="3" fill="none"/><path d="M-38 38 Q-14 26 12 38" stroke="#c9ad73" stroke-width="3" fill="none"/><ellipse cx="34" cy="-38" rx="7" ry="4" fill="#a99567"/><ellipse cx="-30" cy="0" rx="5" ry="3" fill="#a99567"/>`
+ };
+ const grad={clay:['#de8a5b','#b9572f'],timber:['#4c9c54','#2c6d37'],stone:['#a6abb3','#7f848d'],wheat:['#f3d462','#d9a62b'],wool:['#bfe384','#8bc456'],dunes:['#f1e0b0','#d9bf88']};
+ $('bdefs').innerHTML=Object.entries(grad).map(([k,[a,b]])=>`<linearGradient id="g-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('')
+  +Object.entries(art).map(([k,v])=>`<symbol id="a-${k}" viewBox="-60 -60 120 120">${v}</symbol>`).join('')
+  +`<symbol id="squall" viewBox="0 0 60 50"><ellipse cx="30" cy="46" rx="18" ry="3" fill="#0004"/><path d="M27 26 L19 42 L28 38 L24 50 L38 31 L29 34 L34 26Z" fill="#ffd23f" stroke="#7a5a00" stroke-width="1.5"/><circle cx="17" cy="20" r="11" fill="#3a4654"/><circle cx="31" cy="13" r="13" fill="#46525f"/><circle cx="44" cy="20" r="10" fill="#3a4654"/><rect x="9" y="18" width="43" height="12" rx="6" fill="#2b3540"/><circle cx="27" cy="9" r="5" fill="#66727e"/><circle cx="24" cy="21" r="2" fill="#fff"/><circle cx="36" cy="21" r="2" fill="#fff"/></symbol>`;
+ $('icons').innerHTML=`<symbol id="i-clay" viewBox="0 0 24 24"><rect x="2" y="13" width="9.5" height="6" rx="1" fill="#c8643b" stroke="#5a2412" stroke-width="1.3"/><rect x="12.5" y="13" width="9.5" height="6" rx="1" fill="#b55531" stroke="#5a2412" stroke-width="1.3"/><rect x="7" y="6" width="9.5" height="6" rx="1" fill="#d6744a" stroke="#5a2412" stroke-width="1.3"/></symbol>
+<symbol id="i-timber" viewBox="0 0 24 24"><rect x="2" y="8" width="18" height="9" rx="4.5" fill="#9b6a3c" stroke="#4a2e14" stroke-width="1.3"/><ellipse cx="19" cy="12.5" rx="3" ry="4.5" fill="#e6bb82" stroke="#4a2e14" stroke-width="1.3"/><path d="M5 11h9M7 14h8" stroke="#6e4522" stroke-width="1.2"/></symbol>
+<symbol id="i-stone" viewBox="0 0 24 24"><path d="M3 19 L6 10 L12 5 L19 8 L22 17 L15 21Z" fill="#9aa0a8" stroke="#3d4148" stroke-width="1.3"/><path d="M6 10 L12 5 L13 11 L8 14Z" fill="#c4c9cf"/></symbol>
+<symbol id="i-wheat" viewBox="0 0 24 24"><path d="M12 22V5" stroke="#7a5a10" stroke-width="1.6"/>${[6,10,14].map(y=>`<ellipse cx="9.5" cy="${y}" rx="2.4" ry="3.6" fill="#e6b62f" stroke="#7a5a10" stroke-width="1"/><ellipse cx="14.5" cy="${y}" rx="2.4" ry="3.6" fill="#f0c94a" stroke="#7a5a10" stroke-width="1"/>`).join('')}</symbol>
+<symbol id="i-wool" viewBox="0 0 24 24">${[[8,10,5],[15,9,5.5],[18,15,4.5],[11,15,5.5],[6,15,3.8]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fbfbf4" stroke="#6b6b5e" stroke-width="1.2"/>`).join('')}</symbol>`;
+ // sea + shore (static)
+ const waves=[[-270,-240],[200,-250],[-280,180],[240,200],[-150,-262],[110,262],[-40,-270],[270,-60],[-290,40],[285,90],[-200,255]];
+ $('sea').innerHTML=waves.map(([x,y])=>`<path class="wave" d="M${x-14} ${y} q7 -7 14 0 t14 0"/>`).join('')
+  +H.map(h=>`<polygon class="shallow" points="${hexPts(h.x,h.y,S*1.42)}"/>`).join('')
+  +H.map(h=>`<polygon class="shore" points="${hexPts(h.x,h.y,S*1.14)}"/>`).join('');
+}
+
+/* ---------- state ---------- */
+let G=null,busyId=null,sheetH=null,lastHand=null;
+const P=i=>G.players[i];
+const nm=i=>P(i).name;
+const isBot=i=>P(i).bot;
+const hsize=p=>R.reduce((a,r)=>a+p.hand[r],0);
+const D=()=>G.opts.fast?110:650;
+const humans=()=>G.players.filter(p=>!p.bot).length;
+const viewer=()=>!isBot(G.cur)?G.cur:G.lastHuman;
+function log(m,i){G.log.push({m,i:i??-1});if(G.log.length>80)G.log.shift()}
+function give(i,r,k){P(i).hand[r]+=k;G.bank[r]-=k}
+function xfer(a,b,r,k){P(a).hand[r]-=k;P(b).hand[r]+=k}
+function pay(i,c){for(const[r,k]of Object.entries(COST[c]))give(i,r,-k)}
+const afford=(p,c)=>Object.entries(COST[c]).every(([r,k])=>p.hand[r]>=k);
+const missing=(hand,g)=>g?Object.entries(COST[g]).reduce((a,[r,k])=>a+Math.max(0,k-hand[r]),0):0;
+function newGame(o){
+ const rnd=o.map==='starter'?mulberry(20261217):Math.random;
+ const terr=shuffle(['clay','clay','clay','timber','timber','timber','timber','stone','stone','stone','wheat','wheat','wheat','wheat','wool','wool','wool','wool','dunes'],rnd);
+ let tiles;
+ for(let t=0;t<2000;t++){
+  const nums=shuffle([2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12],rnd);let k=0;
+  tiles=terr.map(t=>({t,n:t==='dunes'?0:nums[k++]}));
+  const red=n=>n===6||n===8;
+  if(tiles.every((t,i)=>!red(t.n)||HN[i].every(j=>!red(tiles[j].n))))break;
+ }
+ const pt=shuffle(['any','any','any','any',...R],rnd),off=Math.floor(rnd()*3);
+ const ports=[0,3,7,10,13,17,20,23,27].map((k,i)=>({e:COAST[(k+off)%COAST.length],t:pt[i]}));
+ const deck=shuffle([...Array(14).fill('knight'),...Array(5).fill('vp'),'road','road','mono','mono','plenty','plenty']);
+ const nh=o.humans.slice(0,o.n).filter(Boolean).length;
+ const players=[...Array(o.n)].map((_,i)=>({name:o.humans[i]?(nh>1?PNAME[i]:'You'):PNAME[i],col:i,bot:!o.humans[i],hand:Object.fromEntries(R.map(r=>[r,0])),dev:[],knights:0,pieces:{road:15,village:5,town:4},rl:0}));
+ const order=[...Array(o.n).keys()];
+ G={v:1,id:Math.random().toString(36).slice(2),opts:o,n:o.n,tiles,ports,robber:tiles.findIndex(t=>t.t==='dunes'),players,
+  verts:V.map(()=>({o:null,k:0})),edges:E.map(()=>null),bank:Object.fromEntries(R.map(r=>[r,19])),deck,
+  cur:0,phase:'setup',setupOrder:[...order,...order.slice().reverse()],setupIdx:0,setupLast:null,dice:null,rolled:false,devPlayed:false,
+  turn:1,longest:null,army:null,log:[],mode:null,freeRoads:0,winner:null,lastHuman:Math.max(0,players.findIndex(p=>!p.bot)),botOffered:false,hl:0};
+ lastHand=null;closeSheet();
+ log(`New island. ${o.map==='starter'?'Starter map.':'Random map.'} Place your villages.`);
+ setupStep();
+}
+
+/* ---------- rules ---------- */
+const portAt=v=>{const p=G.ports.find(p=>E[p.e].a===v||E[p.e].b===v);return p?p.t:null};
+function rate(i,r){let b=4;G.ports.forEach(p=>{const e=E[p.e];if(G.verts[e.a].o===i||G.verts[e.b].o===i){if(p.t==='any')b=Math.min(b,3);else if(p.t===r)b=2}});return b}
+const free=v=>G.verts[v].o==null&&V[v].n.every(x=>G.verts[x].o==null);
+const canVillage=(i,v)=>free(v)&&V[v].e.some(e=>G.edges[e]===i);
+function canRoad(i,e){
+ if(G.edges[e]!=null)return false;
+ return [E[e].a,E[e].b].some(x=>{const o=G.verts[x].o;if(o===i)return true;if(o!=null)return false;return V[x].e.some(f=>f!==e&&G.edges[f]===i)});
+}
+const roadsFor=i=>E.map((_,e)=>e).filter(e=>canRoad(i,e));
+const spots=i=>V.map((_,v)=>v).filter(v=>canVillage(i,v));
+const myVillages=i=>V.map((_,v)=>v).filter(v=>G.verts[v].o===i&&G.verts[v].k===1);
+function vpPub(i){let s=0;G.verts.forEach(b=>{if(b.o===i)s+=b.k});if(G.longest===i)s+=2;if(G.army===i)s+=2;return s}
+const vpAll=i=>vpPub(i)+P(i).dev.filter(d=>d.t==='vp').length;
+function roadLen(i){
+ let best=0;const used=new Set();
+ const dfs=v=>{
+  if(used.size&&G.verts[v].o!=null&&G.verts[v].o!==i)return 0;
+  let m=0;
+  for(const e of V[v].e){if(G.edges[e]!==i||used.has(e))continue;used.add(e);m=Math.max(m,1+dfs(E[e].a===v?E[e].b:E[e].a));used.delete(e)}
+  return m;
+ };
+ V.forEach((vv,v)=>{if(vv.e.some(e=>G.edges[e]===i))best=Math.max(best,dfs(v))});
+ return best;
+}
+function updateAwards(){
+ const L=G.players.map((_,i)=>roadLen(i));G.players.forEach((p,i)=>p.rl=L[i]);
+ let h=G.longest;
+ if(h!=null&&!(L[h]>=5&&L.every((l,j)=>j===h||l<=L[h])))h=null;
+ if(h==null){const m=Math.max(...L),w=L.map((l,j)=>l===m?j:-1).filter(j=>j>=0);if(m>=5&&w.length===1)h=w[0]}
+ if(h!==G.longest){G.longest=h;log(h!=null?`Longest road goes to ${nm(h)} (${L[h]})`:'Longest road is up for grabs',h)}
+ let a=G.army;
+ G.players.forEach((p,j)=>{if(p.knights>=3&&(a==null||p.knights>P(a).knights))a=j});
+ if(a!==G.army){G.army=a;log(`Strongest watch goes to ${nm(a)} (${P(a).knights} wardens)`,a)}
+}
+function checkWin(){
+ if(G.winner!=null)return true;
+ const i=G.cur;
+ if(G.phase!=='setup'&&vpAll(i)>=10){G.winner=i;G.phase='over';G.mode=null;log(`Victory: ${nm(i)} with ${vpAll(i)} points`,i);render();showWin();return true}
+ return false;
+}
+function produce(sum){
+ const claims=Object.fromEntries(R.map(r=>[r,{}]));
+ H.forEach((h,hi)=>{const t=G.tiles[hi];if(t.n!==sum)return;if(hi===G.robber){log(`The squall blocks ${RN[t.t]==null?'':RN[t.t].toLowerCase()} on ${sum}`);return}
+  h.v.forEach(v=>{const b=G.verts[v];if(b.o!=null)claims[t.t][b.o]=(claims[t.t][b.o]||0)+b.k})});
+ const got={};
+ R.forEach(r=>{const c=claims[r],ks=Object.keys(c),tot=ks.reduce((a,k)=>a+c[k],0);if(!tot)return;
+  if(tot<=G.bank[r])ks.forEach(k=>{give(+k,r,c[k]);(got[k]=got[k]||[]).push(`+${c[k]} ${RN[r]}`)});
+  else if(ks.length===1&&G.bank[r]>0){const k=ks[0],n=G.bank[r];give(+k,r,n);(got[k]=got[k]||[]).push(`+${n} ${RN[r]}`)}
+  else log(`The bank is short of ${RN[r].toLowerCase()}: nobody collects it`)});
+ const parts=Object.keys(got).map(k=>`${nm(+k)} ${got[k].join(' ')}`);
+ log(parts.length?parts.join(' · '):'Nobody collects anything',-1);
+ const me=String(viewer());if(got[me])toast(got[me].join('  '));
+}
+const victims=(i,h)=>[...new Set(H[h].v.map(v=>G.verts[v].o).filter(o=>o!=null&&o!==i&&hsize(P(o))>0))];
+function steal(i,j){
+ const pool=R.flatMap(r=>Array(P(j).hand[r]).fill(r));if(!pool.length)return;
+ const r=pool[Math.floor(Math.random()*pool.length)];xfer(j,i,r,1);
+ log(`${nm(i)} took a card from ${nm(j)}`,i);
+ if(i===viewer())toast(`You took 1 ${RN[r]}`);else if(j===viewer())toast(`${nm(i)} took your ${RN[r]}`);
+}
+function moveRobber(i,h){G.robber=h;const t=G.tiles[h];log(`${nm(i)} sent the squall to ${t.t==='dunes'?'the dunes':t.n+' '+RN[t.t].toLowerCase()}`,i)}
+function placeVillage(i,v){G.verts[v]={o:i,k:1};P(i).pieces.village--}
+function placeTown(i,v){G.verts[v].k=2;P(i).pieces.town--;P(i).pieces.village++}
+function placeRoad(i,e){G.edges[e]=i;P(i).pieces.road--}
+function buyCharter(i){
+ pay(i,'charter');const t=G.deck.pop();P(i).dev.push({t,turn:G.turn});
+ log(`${nm(i)} bought a charter`,i);
+ if(!isBot(i))toast(`You drew: ${DEVN[t]}`);
+}
+const takeDev=(i,t)=>{const p=P(i),k=p.dev.findIndex(d=>d.t===t&&d.turn<G.turn);if(k<0)return false;p.dev.splice(k,1);G.devPlayed=true;return true};
+function doMono(i,r){let n=0;G.players.forEach((q,j)=>{if(j!==i&&q.hand[r]){n+=q.hand[r];xfer(j,i,r,q.hand[r])}});log(`${nm(i)} cornered the market: ${n} ${RN[r]}`,i)}
+function doPlenty(i,rs){rs.forEach(r=>{if(G.bank[r]>0)give(i,r,1)});log(`${nm(i)} claimed a bounty`,i)}
+
+/* ---------- flow ---------- */
+function setupStep(){
+ if(G.setupIdx>=G.setupOrder.length){G.cur=0;G.turn=1;log('Setup done. Let the trading begin!');startTurn();return}
+ G.cur=G.setupOrder[G.setupIdx];G.mode='setupVillage';G.setupLast=null;render();
+ if(isBot(G.cur))setTimeout(botSetup,0);else passCheck();
+}
+function setupVillage(i,v){
+ placeVillage(i,v);G.setupLast=v;G.mode='setupRoad';
+ if(G.setupIdx>=G.n){const got=[];V[v].h.forEach(h=>{const t=G.tiles[h].t;if(t!=='dunes'){give(i,t,1);got.push(RN[t])}});log(`${nm(i)} settled and collected ${got.join(', ')||'nothing'}`,i)}
+ else log(`${nm(i)} placed a village`,i);
+}
+function setupRoad(i,e){placeRoad(i,e);G.mode=null;G.setupIdx++;setupStep()}
+function startTurn(){
+ G.phase='roll';G.rolled=false;G.devPlayed=false;G.botOffered=false;G.mode=null;G.hl=0;
+ if(checkWin())return;
+ render();
+ if(isBot(G.cur))setTimeout(botTurn,0);else passCheck();
+}
+function endTurn(){G.mode=null;G.cur=(G.cur+1)%G.n;G.turn++;startTurn()}
+function passCheck(){
+ if(humans()>1&&G.lastHuman!==G.cur){
+  sheet(`<h2>Pass to ${esc(nm(G.cur))}</h2><p>Hand the device over. Your cards stay hidden until you tap.</p><button class="pri" data-a="ok">I'm ${esc(nm(G.cur))}, show my hand</button>`,()=>{G.lastHuman=G.cur;closeSheet();render()},true,true);
+ }else G.lastHuman=G.cur;
+}
+async function doRoll(){
+ const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6),s=a+b;
+ G.dice=[a,b];G.rolled=true;G.hl=s;G.diceAnim=true;
+ log(`${nm(G.cur)} rolled ${s}`,G.cur);
+ if(s===7){render();await afterSeven()}
+ else{produce(s);G.phase='main';render()}
+}
+async function afterSeven(){
+ const gid=G.id;G.phase='discard';render();
+ for(let j=0;j<G.n;j++){
+  const c=hsize(P(j));if(c<=7)continue;const k=Math.floor(c/2);
+  if(isBot(j))botDiscard(j,k);else{await humanDiscard(j,k);if(G.id!==gid)return}
+ }
+ G.phase='robber';
+ if(isBot(G.cur)){await botRobber(G.cur);if(G.id!==gid)return;G.phase='main'}
+ else G.mode='robber';
+ render();
+}
+function resume(){
+ closeSheet();busyId=null;
+ if(G.phase==='over'){render();showWin();return}
+ render();
+ if(isBot(G.cur)){setTimeout(G.phase==='setup'?botSetup:botTurn,0);return}
+ if(G.phase==='discard')afterSeven();
+ else if(G.phase==='robber'){G.mode='robber';render()}
+ else if(G.phase==='setup'&&G.mode==null)G.mode=G.setupLast!=null?'setupRoad':'setupVillage';
+ render();
+}
+
+/* ---------- bots ---------- */
+function vScore(i,v){
+ const have=new Set();G.verts.forEach((b,x)=>{if(b.o===i)V[x].h.forEach(h=>have.add(G.tiles[h].t))});
+ let s=0;
+ V[v].h.forEach(h=>{const t=G.tiles[h];if(t.t==='dunes')return;let pp=pips(t.n);if(h===G.robber)pp*=.6;s+=pp*(t.t==='stone'||t.t==='wheat'?1.1:1);if(!have.has(t.t)){s+=1.2;have.add(t.t)}});
+ const pt=portAt(v);if(pt)s+=pt==='any'?1:(have.has(pt)?1.5:.4);
+ return s;
+}
+const prodScore=v=>V[v].h.reduce((a,h)=>a+pips(G.tiles[h].n),0);
+function bestRoad(i){
+ let best=null,bs=0;
+ roadsFor(i).forEach(e=>{
+  const conn=x=>G.verts[x].o===i||V[x].e.some(f=>f!==e&&G.edges[f]===i);
+  const ends=[E[e].a,E[e].b].filter(x=>!conn(x));
+  let s=ends.length?0:.1;
+  ends.forEach(x=>{if(free(x))s=Math.max(s,vScore(i,x));V[x].n.forEach(y=>{if(free(y))s=Math.max(s,vScore(i,y)*.6)})});
+  s+=Math.random()*.3;if(s>bs){bs=s;best=e}
+ });
+ return bs>.5?best:null;
+}
+function chooseGoal(i){
+ const p=P(i),o=[];
+ if(p.pieces.town>0&&myVillages(i).length)o.push('town');
+ if(p.pieces.village>0&&spots(i).length)o.push('village');
+ else if(p.pieces.road>0&&p.pieces.village>0&&bestRoad(i)!=null)o.push('road');
+ if(G.deck.length)o.push('charter');
+ if(!o.length)return null;
+ const bias={town:0,village:-.5,road:.6,charter:1.3};
+ return maxBy(o,g=>-(missing(p.hand,g)+bias[g]));
+}
+function hurtless(p,goal,c){if(!goal)return true;const h={...p.hand};for(const[r,k]of Object.entries(COST[c]))h[r]-=k;return missing(h,goal)===missing(p.hand,goal)}
+function botAccept(j,get,payOut,from){
+ const p=P(j);
+ if(R.some(r=>(payOut[r]||0)>p.hand[r]))return false;
+ if(vpPub(from)>=8)return false;
+ const g0=chooseGoal(j),need=g0?COST[g0]:{};
+ let gain=0,loss=0;
+ R.forEach(r=>{
+  const g=get[r]||0,l=payOut[r]||0,short=Math.max(0,(need[r]||0)-p.hand[r]),spare=Math.max(0,p.hand[r]-(need[r]||0));
+  gain+=Math.min(g,short)*2+Math.max(0,g-short)*.7;
+  loss+=Math.min(l,spare)*.8+Math.max(0,l-spare)*2;
+ });
+ return gain>loss+.1;
+}
+function botDiscard(j,k){
+ const p=P(j),g=chooseGoal(j),need=g?COST[g]:{};
+ for(let n=0;n<k;n++){const r=maxBy(R.filter(r=>p.hand[r]>0),r=>p.hand[r]-(need[r]||0)*.8+Math.random()*.1);give(j,r,-1)}
+ log(`${nm(j)} discarded ${k}`,j);
+}
+async function botRobber(i){
+ let bh=null,best=-1e9;
+ H.forEach((h,hi)=>{
+  if(hi===G.robber)return;const t=G.tiles[hi];let s=t.t==='dunes'?-5:0;
+  h.v.forEach(v=>{const b=G.verts[v];if(b.o==null)return;if(b.o===i)s-=8*b.k;else s+=pips(t.n)*b.k*(1+vpPub(b.o)/4)+(hsize(P(b.o))?1:0)});
+  s+=Math.random();if(s>best){best=s;bh=hi}
+ });
+ moveRobber(i,bh);render();await sleep(D());
+ const vs=victims(i,bh).sort((a,b)=>vpPub(b)-vpPub(a)||hsize(P(b))-hsize(P(a)));
+ if(vs.length)steal(i,vs[0]);
+ render();
+}
+async function botKnight(i){takeDev(i,'knight');P(i).knights++;log(`${nm(i)} played a Warden`,i);updateAwards();await botRobber(i)}
+function botKnightPre(i){
+ const p=P(i);if(G.devPlayed||!p.dev.some(d=>d.t==='knight'&&d.turn<G.turn))return false;
+ if(H[G.robber].v.some(v=>G.verts[v].o===i))return true;
+ return p.knights+1>=3&&G.army!==i&&(G.army==null||p.knights+1>P(G.army).knights);
+}
+async function botAct(i){
+ const p=P(i),goal=chooseGoal(i),has=t=>p.dev.some(d=>d.t===t&&d.turn<G.turn);
+ if(!G.devPlayed){
+  if(has('knight')&&p.knights+1>=3&&G.army!==i&&(G.army==null||p.knights+1>P(G.army).knights)){await botKnight(i);return true}
+  if(has('road')&&p.pieces.road>0&&bestRoad(i)!=null){
+   takeDev(i,'road');log(`${nm(i)} called a Causeway crew`,i);
+   for(let n=0;n<2&&p.pieces.road>0;n++){const e=bestRoad(i);if(e==null)break;placeRoad(i,e);updateAwards();render();await sleep(D())}
+   return true;
+  }
+  if(has('plenty')&&goal){
+   const need=COST[goal],m=R.flatMap(r=>Array(Math.max(0,(need[r]||0)-p.hand[r])).fill(r));
+   if(m.length>=1&&m.length<=2&&m.every(r=>G.bank[r]>0)){
+    while(m.length<2){const r=R.find(r=>G.bank[r]>0&&r!==m[0])||m[0];m.push(r)}
+    takeDev(i,'plenty');doPlenty(i,m);return true;
+   }
+  }
+  if(has('mono')){
+   const r=maxBy(R,r=>G.players.reduce((a,q,j)=>a+(j===i?0:q.hand[r]),0));
+   const c=G.players.reduce((a,q,j)=>a+(j===i?0:q.hand[r]),0);
+   if(c>=4){takeDev(i,'mono');doMono(i,r);return true}
+  }
+ }
+ if(afford(p,'town')&&p.pieces.town>0){const vs=myVillages(i);if(vs.length){const v=maxBy(vs,prodScore);pay(i,'town');placeTown(i,v);log(`${nm(i)} raised a town`,i);return true}}
+ const sp=spots(i);
+ if(sp.length&&afford(p,'village')&&p.pieces.village>0){const v=maxBy(sp,v=>vScore(i,v));pay(i,'village');placeVillage(i,v);log(`${nm(i)} built a village`,i);return true}
+ if(afford(p,'road')&&p.pieces.road>0&&(goal==='road'||(hurtless(p,goal,'road')&&(sp.length<2||p.rl>=4)))){
+  const e=bestRoad(i);if(e!=null){pay(i,'road');placeRoad(i,e);log(`${nm(i)} built a road`,i);return true}
+ }
+ if(afford(p,'charter')&&G.deck.length&&(goal==='charter'||hurtless(p,goal,'charter'))){buyCharter(i);return true}
+ if(goal){
+  const need=COST[goal],miss=R.filter(r=>p.hand[r]<(need[r]||0));
+  if(miss.length){
+   for(const r of R){
+    const rt=rate(i,r),want=miss.find(m=>G.bank[m]>0);
+    if(want&&p.hand[r]-(need[r]||0)>=rt){give(i,r,-rt);give(i,want,1);log(`${nm(i)} traded ${rt} ${RN[r]} to the bank for 1 ${RN[want]}`,i);return true}
+   }
+   if(!G.botOffered&&miss.length===1&&need[miss[0]]-p.hand[miss[0]]===1){
+    const want=miss[0],spare=R.filter(r=>p.hand[r]-(need[r]||0)>=1).sort((a,b)=>(p.hand[b]-(need[b]||0))-(p.hand[a]-(need[a]||0)));
+    if(spare.length){
+     G.botOffered=true;const g=spare[0],gid=G.id;
+     const others=[...Array(G.n).keys()].map(k=>(i+1+k)%G.n).filter(j=>j!==i&&P(j).hand[want]>0);
+     for(const j of others){
+      const ok=isBot(j)?botAccept(j,{[g]:1},{[want]:1},i):await askHuman(j,i,g,want);
+      if(G.id!==gid)return false;
+      if(ok){xfer(i,j,g,1);xfer(j,i,want,1);log(`${nm(i)} traded 1 ${RN[g]} with ${nm(j)} for 1 ${RN[want]}`,i);return true}
+     }
+     log(`${nm(i)} offered 1 ${RN[g]} for 1 ${RN[want]}: no takers`,i);return true;
+    }
+   }
+  }
+ }
+ if(hsize(p)>7){const r=maxBy(R,r=>p.hand[r]-rate(i,r)),rt=rate(i,r),want=maxBy(R.filter(x=>x!==r&&G.bank[x]>0),x=>-p.hand[x]);
+  if(want&&p.hand[r]>=rt){give(i,r,-rt);give(i,want,1);log(`${nm(i)} traded ${rt} ${RN[r]} to the bank for 1 ${RN[want]}`,i);return true}}
+ return false;
+}
+async function botSetup(){
+ const gid=G.id;if(busyId===gid)return;busyId=gid;
+ try{
+  const i=G.cur;if(G.phase!=='setup'||!isBot(i))return;
+  await sleep(D());if(G.id!==gid)return;
+  let v=G.setupLast;
+  if(G.mode==='setupVillage'){v=maxBy(V.map((_,x)=>x).filter(free),x=>vScore(i,x)+Math.random()*.5);setupVillage(i,v);render();await sleep(D());if(G.id!==gid)return}
+  const far=e=>{const x=E[e].a===v?E[e].b:E[e].a;return Math.max(0,...V[x].n.filter(y=>y!==v&&free(y)).map(y=>vScore(i,y)))+Math.random()*.2};
+  setupRoad(i,maxBy(V[v].e.filter(e=>G.edges[e]==null),far));
+ }finally{if(busyId===gid)busyId=null}
+}
+async function botTurn(){
+ const gid=G.id;if(busyId===gid||G.winner!=null)return;busyId=gid;
+ const i=G.cur;let done=false;
+ try{
+  if(!isBot(i))return;
+  await sleep(D());if(G.id!==gid)return;
+  if(G.phase==='roll'){
+   if(botKnightPre(i)){await botKnight(i);if(G.id!==gid)return;if(checkWin())return;await sleep(D());if(G.id!==gid)return}
+   await doRoll();if(G.id!==gid)return;
+  }else if(G.phase==='discard'){await afterSeven();if(G.id!==gid)return}
+  else if(G.phase==='robber'){await botRobber(i);G.phase='main'}
+  render();await sleep(D());
+  for(let k=0;k<40;k++){
+   if(G.id!==gid||G.winner!=null)return;
+   const did=await botAct(i);if(G.id!==gid)return;
+   updateAwards();render();if(checkWin())return;if(!did)break;
+   await sleep(D());
+  }
+  done=true;
+ }finally{if(busyId===gid)busyId=null}
+ if(done&&G.id===gid&&G.winner==null)endTurn();
+}
+
+/* ---------- human input ---------- */
+const myTurn=()=>!isBot(G.cur)&&G.winner==null;
+function targets(){
+ const t={v:[],e:[],h:[]};if(!myTurn())return t;const i=G.cur;
+ const all=a=>a.map((_,k)=>k);
+ switch(G.mode){
+  case 'setupVillage':t.v=all(V).filter(free);break;
+  case 'setupRoad':t.e=V[G.setupLast].e.filter(e=>G.edges[e]==null);break;
+  case 'road':case 'freeRoad':t.e=roadsFor(i);break;
+  case 'village':t.v=spots(i);break;
+  case 'town':t.v=myVillages(i);break;
+  case 'robber':t.h=all(H).filter(h=>h!==G.robber);break;
+ }
+ return t;
+}
+async function onTarget(k,x){
+ if(!myTurn()||$('sheet-bg').hidden===false)return;
+ const i=G.cur,p=P(i);
+ if(k==='v'){
+  if(G.mode==='setupVillage'&&free(x)){setupVillage(i,x);render();return}
+  if(G.mode==='village'&&canVillage(i,x)&&afford(p,'village')){pay(i,'village');placeVillage(i,x);log(`${nm(i)} built a village`,i);G.mode=null}
+  else if(G.mode==='town'&&G.verts[x].o===i&&G.verts[x].k===1&&afford(p,'town')){pay(i,'town');placeTown(i,x);log(`${nm(i)} raised a town`,i);G.mode=null}
+  else return;
+ }else if(k==='e'){
+  if(G.mode==='setupRoad'){setupRoad(i,x);return}
+  if(G.mode==='road'&&canRoad(i,x)&&afford(p,'road')){pay(i,'road');placeRoad(i,x);log(`${nm(i)} built a road`,i);G.mode=null}
+  else if(G.mode==='freeRoad'&&canRoad(i,x)){placeRoad(i,x);G.freeRoads--;log(`${nm(i)} laid a free road`,i);if(G.freeRoads<=0||!p.pieces.road||!roadsFor(i).length)G.mode=null}
+  else return;
+ }else if(k==='h'){
+  if(G.mode!=='robber'||x===G.robber)return;
+  G.mode=null;moveRobber(i,x);render();
+  const vs=victims(i,x);
+  if(vs.length){const j=vs.length>1?await chooseVictim(vs):vs[0];steal(i,j)}
+  G.phase=G.rolled?'main':'roll';
+ }
+ updateAwards();render();checkWin();
+}
+$('board').addEventListener('click',ev=>{const t=ev.target.closest('[data-k]');if(t)onTarget(t.dataset.k,+t.dataset.i)});
+function buildMode(m){
+ if(!myTurn()||G.phase!=='main')return;
+ if(G.mode===m){G.mode=null;render();return}
+ if(G.mode==='freeRoad')return;
+ G.mode=m;render();
+}
+$('a-road').onclick=()=>buildMode('road');
+$('a-village').onclick=()=>buildMode('village');
+$('a-town').onclick=()=>buildMode('town');
+$('a-charter').onclick=()=>{if(myTurn()&&G.phase==='main'&&afford(P(G.cur),'charter')&&G.deck.length){buyCharter(G.cur);render();checkWin()}};
+$('a-main').onclick=()=>{
+ if(!myTurn())return;
+ if(G.phase==='roll'){doRoll();return}
+ if(G.phase==='main'&&!G.mode)endTurn();
+};
+$('a-trade').onclick=()=>{if(myTurn()&&G.phase==='main'&&!G.mode)openTrade()};
+$('a-cards').onclick=()=>openCards();
+$('b-help').onclick=()=>sheet($('help-t').innerHTML,()=>{});
+$('b-new').onclick=()=>openNew();
+$('status').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(G.mode==='freeRoad'){G.freeRoads=0}G.mode=null;render()});
+
+/* ---------- sheets ---------- */
+function sheet(html,h,lock,cover){$('sheet').innerHTML=html;const bg=$('sheet-bg');bg.hidden=false;bg.dataset.lock=lock?'1':'';bg.classList.toggle('cover',!!cover);sheetH=h;const f=$('sheet').querySelector('button:not(:disabled)');if(f)f.focus({preventScroll:true})}
+function closeSheet(){$('sheet-bg').hidden=true;sheetH=null;$('sheet').innerHTML=''}
+$('sheet').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.dataset.a==='close'){closeSheet();render();return}if(sheetH)sheetH(b.dataset.a,b.dataset.r,b)});
+$('sheet-bg').addEventListener('click',e=>{if(e.target===$('sheet-bg')&&!$('sheet-bg').dataset.lock){closeSheet();render()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet-bg').hidden&&!$('sheet-bg').dataset.lock){closeSheet();render()}});
+const X='<button class="x" data-a="close" aria-label="Close">×</button>';
+const stepper=(r,label,val,max,minus,plus)=>`<div class="st"><span>${ic(r)}${label}</span><button data-a="${minus}" data-r="${r}" ${val>0?'':'disabled'} aria-label="Less ${RN[r]}">−</button><b>${val}${max!=null?' / '+max:''}</b><button data-a="${plus}" data-r="${r}" ${plus&&(max==null||val<max)?'':'disabled'} aria-label="More ${RN[r]}">+</button></div>`;
+function humanDiscard(i,n){
+ return new Promise(res=>{
+  const pk=Object.fromEntries(R.map(r=>[r,0])),p=P(i);
+  const draw=()=>{const s=R.reduce((a,r)=>a+pk[r],0);
+   sheet(`<h2>${esc(nm(i))}: discard ${n}</h2><p>A 7 came up while ${esc(nm(i))==='You'?'you hold':'holding'} ${hsize(p)} cards. Choose ${n} to return to the bank.</p>${R.map(r=>stepper(r,RN[r],pk[r],p.hand[r],'m',s<n?'p':'')).join('')}<button class="pri" data-a="ok" ${s===n?'':'disabled'}>Discard ${s} of ${n}</button>`,
+   (a,r)=>{if(a==='m'&&pk[r]>0)pk[r]--;if(a==='p'&&pk[r]<p.hand[r])pk[r]++;
+    if(a==='ok'){R.forEach(r=>give(i,r,-pk[r]));log(`${nm(i)} discarded ${n}`,i);closeSheet();render();res();return}draw()},true)};
+  draw();
+ });
+}
+function chooseVictim(vs){return new Promise(res=>sheet(`<h2>Take a card from…</h2><div class="col">${vs.map(j=>`<button class="pbtn" data-a="v" data-r="${j}" style="--c:${PCOL[P(j).col]}"><i></i>${esc(nm(j))}: ${hsize(P(j))} cards</button>`).join('')}</div>`,(a,r)=>{closeSheet();res(+r)},true))}
+function askHuman(j,from,g,want){
+ return new Promise(res=>sheet(`<h2>${esc(nm(from))} wants to trade</h2><p>${humans()>1?esc(nm(j))+', ':''}${esc(nm(from))} offers ${ic(g,1)} ${RN[g]} for your ${ic(want,1)} ${RN[want]}.</p><div class="two"><button class="sec" data-a="no">Decline</button><button class="pri" style="margin:0" data-a="yes">Accept</button></div>`,(a)=>{closeSheet();res(a==='yes')},true));
+}
+function openTrade(){
+ const i=G.cur,p=P(i),st={bg:null,bw:null,give:{},want:{},resp:null};
+ R.forEach(r=>{st.give[r]=0;st.want[r]=0});
+ const draw=()=>{
+  const gs=R.reduce((a,r)=>a+st.give[r],0),ws=R.reduce((a,r)=>a+st.want[r],0);
+  const resp=st.resp?`<div>${st.resp.map(o=>`<div class="resp"><span style="--c:${PCOL[P(o.j).col]}"><i class="dot" style="display:inline-block;--c:${PCOL[P(o.j).col]}"></i> ${esc(nm(o.j))}</span>${o.ok?`<button class="sec" data-a="deal" data-r="${o.j}">${isBot(o.j)?'Accept deal':'They accept'}</button>`:'<em>Declines</em>'}</div>`).join('')}</div>`:'';
+  sheet(`${X}<h2>Trade</h2>
+<h3>With the bank</h3><p>Pick what you give, then what you get.</p>
+<div class="row5">${R.map(r=>{const rt=rate(i,r);return `<button class="sec${st.bg===r?' sel':''}" data-a="bg" data-r="${r}" ${p.hand[r]>=rt?'':'disabled'}><svg><use href="#i-${r}"/></svg>${rt}:1</button>`}).join('')}</div>
+<div class="row5" style="margin-top:6px">${R.map(r=>`<button class="sec${st.bw===r?' sel':''}" data-a="bw" data-r="${r}" ${G.bank[r]>0&&r!==st.bg?'':'disabled'}><svg><use href="#i-${r}"/></svg>Get</button>`).join('')}</div>
+<button class="pri" data-a="bank" ${st.bg&&st.bw?'':'disabled'}>${st.bg&&st.bw?`Give ${rate(i,st.bg)} ${RN[st.bg]}, get 1 ${RN[st.bw]}`:'Bank trade'}</button>
+<h3>With players</h3>
+<div class="two"><div><p>You give</p>${R.map(r=>stepper(r,'',st.give[r],p.hand[r],'gm','gp')).join('')}</div>
+<div><p>You ask for</p>${R.map(r=>stepper(r,'',st.want[r],null,'wm','wp')).join('')}</div></div>
+<button class="pri" data-a="offer" ${gs&&ws?'':'disabled'}>Offer ${gs} for ${ws}</button>${resp}`,
+  (a,r)=>{
+   if(a==='bg'){st.bg=r;if(st.bw===r)st.bw=null}
+   if(a==='bw')st.bw=r;
+   if(a==='bank'){const rt=rate(i,st.bg);if(p.hand[st.bg]>=rt&&G.bank[st.bw]>0){give(i,st.bg,-rt);give(i,st.bw,1);log(`${nm(i)} traded ${rt} ${RN[st.bg]} to the bank for 1 ${RN[st.bw]}`,i);st.bg=st.bw=null;render()}}
+   if(a==='gp'&&st.give[r]<p.hand[r]){st.give[r]++;st.want[r]=0;st.resp=null}
+   if(a==='gm'&&st.give[r]>0){st.give[r]--;st.resp=null}
+   if(a==='wp'){st.want[r]++;st.give[r]=0;st.resp=null}
+   if(a==='wm'&&st.want[r]>0){st.want[r]--;st.resp=null}
+   if(a==='offer'){
+    st.resp=[...Array(G.n).keys()].filter(j=>j!==i).map(j=>({j,ok:isBot(j)?botAccept(j,st.give,st.want,i):R.every(x=>P(j).hand[x]>=st.want[x])}));
+    if(!st.resp.some(o=>o.ok))log(`${nm(i)}'s offer found no takers`,i);
+   }
+   if(a==='deal'){const j=+r;
+    if(R.every(x=>p.hand[x]>=st.give[x]&&P(j).hand[x]>=st.want[x])){
+     R.forEach(x=>{if(st.give[x])xfer(i,j,x,st.give[x]);if(st.want[x])xfer(j,i,x,st.want[x])});
+     log(`${nm(i)} traded with ${nm(j)}: ${R.filter(x=>st.give[x]).map(x=>st.give[x]+' '+RN[x]).join(', ')} for ${R.filter(x=>st.want[x]).map(x=>st.want[x]+' '+RN[x]).join(', ')}`,i);
+     R.forEach(x=>{st.give[x]=0;st.want[x]=0});st.resp=null;render();
+    }
+   }
+   draw();
+  });
+ };
+ draw();
+}
+function openCards(){
+ const i=viewer(),p=P(i),canPlay=myTurn()&&i===G.cur&&!G.mode&&(G.phase==='roll'||G.phase==='main')&&!G.devPlayed;
+ const types=['knight','road','mono','plenty','vp'].filter(t=>p.dev.some(d=>d.t===t));
+ const draw=()=>sheet(`${X}<h2>Your charters</h2><p>${G.deck.length} left in the deck. ${G.devPlayed?'You have already played one this turn.':'One per turn; not on the turn you buy it.'}</p>
+${types.length?types.map(t=>{const all=p.dev.filter(d=>d.t===t).length,ready=p.dev.filter(d=>d.t===t&&d.turn<G.turn).length;
+ return `<div class="dc"><b>${DEVN[t]} ×${all}</b><p>${DEVD[t]}</p>${t==='vp'?'':`<button class="sec" data-a="play" data-r="${t}" ${canPlay&&ready&&(t!=='road'||(p.pieces.road&&roadsFor(i).length))?'':'disabled'}>Play</button>`}</div>`}).join(''):'<p>No charters yet. Buy one for 1 stone, 1 wheat and 1 wool.</p>'}`,
+ (a,t)=>{
+  if(a!=='play')return;
+  if(t==='knight'){takeDev(i,'knight');p.knights++;log(`${nm(i)} played a Warden`,i);updateAwards();closeSheet();G.phase='robber';G.mode='robber';render();checkWin();return}
+  if(t==='road'){takeDev(i,'road');G.freeRoads=Math.min(2,p.pieces.road);G.mode='freeRoad';log(`${nm(i)} called a Causeway crew`,i);closeSheet();render();return}
+  if(t==='mono'){sheet(`<h2>Market corner</h2><p>Every opponent hands you all their cards of one resource.</p><div class="row5">${R.map(r=>`<button class="sec" data-a="m" data-r="${r}"><svg><use href="#i-${r}"/></svg>${RN[r]}</button>`).join('')}</div>`,(a,r)=>{takeDev(i,'mono');doMono(i,r);closeSheet();render()},true);return}
+  if(t==='plenty'){const pk=Object.fromEntries(R.map(r=>[r,0]));const d2=()=>{const s=R.reduce((a,r)=>a+pk[r],0);
+   sheet(`<h2>Bounty</h2><p>Choose 2 resources from the bank.</p>${R.map(r=>stepper(r,RN[r],pk[r],Math.min(G.bank[r],s<2?pk[r]+1:pk[r]),'m','p')).join('')}<button class="pri" data-a="ok" ${s===2?'':'disabled'}>Take them</button>`,
+   (a,r)=>{if(a==='m'&&pk[r])pk[r]--;if(a==='p'&&s<2&&pk[r]<G.bank[r])pk[r]++;if(a==='ok'){takeDev(i,'plenty');doPlenty(i,R.flatMap(r=>Array(pk[r]).fill(r)));closeSheet();render();return}d2()},true)};d2();return}
+ });
+ draw();
+}
+function showWin(){
+ const order=[...Array(G.n).keys()].sort((a,b)=>vpAll(b)-vpAll(a));
+ sheet(`<h2>${G.winner===G.lastHuman&&!isBot(G.winner)?(nm(G.winner)==='You'?'You win!':esc(nm(G.winner))+' wins!'):esc(nm(G.winner))+' wins'}</h2><p>Final scores, monuments revealed.</p>
+${order.map(j=>`<div class="rank"><i class="dot" style="--c:${PCOL[P(j).col]}"></i>${esc(nm(j))}<small style="color:var(--mute)">${P(j).dev.filter(d=>d.t==='vp').length} monuments${G.longest===j?' · longest road':''}${G.army===j?' · strongest watch':''}</small><b>${vpAll(j)}</b></div>`).join('')}
+<button class="pri" data-a="again">Play again</button><button class="sec" style="width:100%;margin-top:8px" data-a="setup">Change players or map</button>`,
+ a=>{if(a==='again')newGame(G.opts);if(a==='setup')openNew()},true);
+}
+function openNew(){
+ const o=JSON.parse(JSON.stringify(G?G.opts:{n:4,humans:[true,false,false,false],map:'starter',fast:false}));
+ const draw=()=>sheet(`${X}<h2>New game</h2>
+<h3>Players</h3><div class="row">${[3,4].map(n=>`<button class="sec${o.n===n?' sel':''}" data-a="n" data-r="${n}">${n} players</button>`).join('')}</div>
+<h3>Seats</h3><p>Tap a seat to switch between a person (pass-and-play) and a computer opponent.</p><div class="col">${[...Array(o.n).keys()].map(i=>`<button class="pbtn" data-a="seat" data-r="${i}" style="--c:${PCOL[i]}"><i></i>${PNAME[i]}: ${o.humans[i]?'Person':'Computer'}</button>`).join('')}</div>
+<h3>Map</h3><div class="row"><button class="sec${o.map==='starter'?' sel':''}" data-a="map" data-r="starter">Starter (same each time)</button><button class="sec${o.map==='random'?' sel':''}" data-a="map" data-r="random">Random</button></div>
+<h3>Computer speed</h3><div class="row"><button class="sec${!o.fast?' sel':''}" data-a="fast" data-r="0">Relaxed</button><button class="sec${o.fast?' sel':''}" data-a="fast" data-r="1">Quick</button></div>
+<button class="pri" data-a="go">Start game</button>`,
+ (a,r)=>{if(a==='n')o.n=+r;if(a==='seat')o.humans[+r]=!o.humans[+r];if(a==='map')o.map=r;if(a==='fast')o.fast=r==='1';if(a==='go'){newGame(o);return}draw()});
+ draw();
+}
+let tt=0;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* ---------- render ---------- */
+function renderBoard(){
+ const tg=targets(),T=G.tiles;let s='';
+ G.ports.forEach(pt=>{
+  const e=E[pt.e],m=emid(pt.e),c=H[e.h[0]],dx=m.x-c.x,dy=m.y-c.y,l=Math.hypot(dx,dy),px=m.x+dx/l*34,py=m.y+dy/l*34;
+  s+=`<g class="port"><line x1="${V[e.a].x}" y1="${V[e.a].y}" x2="${px}" y2="${py}"/><line x1="${V[e.b].x}" y1="${V[e.b].y}" x2="${px}" y2="${py}"/><circle cx="${px}" cy="${py}" r="19"/>${pt.t==='any'?`<text x="${px}" y="${py+4}" style="font-size:13px">3:1</text>`:`<use href="#i-${pt.t}" x="${px-10}" y="${py-15}" width="20" height="20"/><text x="${px}" y="${py+14}">2:1</text>`}</g>`;
+ });
+ H.forEach((h,i)=>{
+  const t=T[i],hi=t.n===6||t.n===8;
+  s+=`<g class="tile${G.hl&&t.n===G.hl?' hot':''}"><polygon points="${hexPts(h.x,h.y,S*.97)}" fill="url(#g-${t.t})"/><use href="#a-${t.t}" x="${h.x-S}" y="${h.y-S}" width="${2*S}" height="${2*S}"/>`;
+  if(t.n){const p=pips(t.n);s+=`<circle class="tok" cx="${h.x}" cy="${h.y}" r="18"/><text class="num${hi?' hi':''}" x="${h.x}" y="${h.y+5}">${t.n}</text>${[...Array(p)].map((_,k)=>`<circle class="pip${hi?' hi':''}" cx="${h.x+(k-(p-1)/2)*4.4}" cy="${h.y+11.5}" r="1.6"/>`).join('')}`}
+  s+='</g>';
+ });
+ const r=H[G.robber];s+=`<use href="#squall" x="${r.x-30}" y="${r.y-58}" width="60" height="50"/>`;
+ tg.h.forEach(h=>{s+=`<polygon class="tgth" data-k="h" data-i="${h}" points="${hexPts(H[h].x,H[h].y,S*.9)}"/>`});
+ G.edges.forEach((o,e)=>{if(o==null)return;const a=V[E[e].a],b=V[E[e].b],k=.17,x1=a.x+(b.x-a.x)*k,y1=a.y+(b.y-a.y)*k,x2=b.x+(a.x-b.x)*k,y2=b.y+(a.y-b.y)*k;
+  s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1b1b1b" stroke-width="12" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PCOL[P(o).col]}" stroke-width="7" stroke-linecap="round"/>`});
+ tg.e.forEach(e=>{const a=V[E[e].a],b=V[E[e].b],k=.2,x1=a.x+(b.x-a.x)*k,y1=a.y+(b.y-a.y)*k,x2=b.x+(a.x-b.x)*k,y2=b.y+(a.y-b.y)*k;
+  s+=`<line class="tgte" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="hit" data-k="e" data-i="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="26"/>`});
+ G.verts.forEach((b,v)=>{if(b.o==null)return;const{x,y}=V[v],c=PCOL[P(b.o).col];
+  s+=b.k===1?`<path d="M${x-10},${y+9} V${y-2} L${x},${y-12} L${x+10},${y-2} V${y+9}Z" fill="${c}" stroke="#1b1b1b" stroke-width="2.2" stroke-linejoin="round"/>`
+   :`<path d="M${x-15},${y+11} V${y-3} L${x-7},${y-12} L${x+1},${y-3} V${y-6} H${x+15} V${y+11}Z" fill="${c}" stroke="#1b1b1b" stroke-width="2.2" stroke-linejoin="round"/><rect x="${x+4}" y="${y+1}" width="5" height="5" fill="#1b1b1b" opacity=".5"/>`});
+ tg.v.forEach(v=>{const{x,y}=V[v];s+=`<circle class="tgt" cx="${x}" cy="${y}" r="9"/><circle class="hit" data-k="v" data-i="${v}" cx="${x}" cy="${y}" r="22"/>`});
+ $('layer').innerHTML=s;
+}
+const FACES={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function render(){
+ if(!G)return;
+ const vw=viewer();
+ renderBoard();
+ $('players').style.setProperty('--n',G.n);
+ $('players').innerHTML=G.players.map((p,i)=>`<div class="pl${i===G.cur?' on':''}" style="--c:${PCOL[p.col]}"><div class="pn"><i></i>${esc(p.name)}</div><div class="pv">${i===vw?vpAll(i):vpPub(i)}<small>pts</small></div><div class="ps">${hsize(p)} cards · ${p.dev.length} ch · ${p.knights} w · ${p.rl} rd</div><div class="pb">${G.longest===i?'<span>Road +2</span>':''}${G.army===i?'<span>Watch +2</span>':''}</div></div>`).join('');
+ const d=G.dice;
+ $('dice').innerHTML=d?d.map((n,k)=>`<div class="die${k?' red':''}${G.diceAnim?' roll':''}" aria-label="Die ${n}">${[...Array(9)].map((_,j)=>`<i class="${FACES[n].includes(j)?'on':''}"></i>`).join('')}</div>`).join(''):'';
+ G.diceAnim=false;
+ const cp=P(G.cur),me=myTurn(),txt=statusText();
+ $('status').innerHTML=`<i class="dot" style="--c:${PCOL[cp.col]}"></i><span>${esc(txt)}</span>${me&&['road','village','town'].includes(G.mode)?'<button>Cancel</button>':''}${me&&G.mode==='freeRoad'?'<button>Skip</button>':''}`;
+ const vp=P(vw),tot=hsize(vp);
+ $('hand').innerHTML=R.map(r=>`<div class="rc${vp.hand[r]?'':' zero'}${lastHand&&lastHand.who===vw&&vp.hand[r]>lastHand.h[r]?' up':''}" style="--rc:${RC[r]}" title="${RN[r]}"><svg><use href="#i-${r}"/></svg><b>${vp.hand[r]}</b><small>${RN[r]}</small></div>`).join('')+`<div class="tot${tot>7?' warn':''}"><b>${tot}</b>cards</div>`;
+ lastHand={who:vw,h:{...vp.hand}};
+ const main=me&&G.phase==='main'&&!G.mode;
+ const can=c=>main&&afford(cp,c);
+ $('a-road').disabled=!(G.mode==='road'&&me)&&!(can('road')&&cp.pieces.road>0&&roadsFor(G.cur).length);
+ $('a-village').disabled=!(G.mode==='village'&&me)&&!(can('village')&&cp.pieces.village>0&&spots(G.cur).length);
+ $('a-town').disabled=!(G.mode==='town'&&me)&&!(can('town')&&cp.pieces.town>0&&myVillages(G.cur).length);
+ $('a-charter').disabled=!(can('charter')&&G.deck.length);
+ ['road','village','town'].forEach(m=>$('a-'+m).classList.toggle('act',me&&G.mode===m));
+ $('a-trade').disabled=!main;
+ $('a-cards').disabled=!vp.dev.length;
+ $('a-cards').textContent=`Charters (${vp.dev.length})`;
+ const am=$('a-main');
+ am.textContent=me&&G.phase==='roll'?'Roll dice':'End turn';
+ am.disabled=!(me&&(G.phase==='roll'||(G.phase==='main'&&!G.mode)));
+ $('log').innerHTML=G.log.slice(-6).map(l=>`<div>${l.i>=0?`<i class="dot" style="display:inline-block;width:9px;height:9px;margin-right:5px;--c:${PCOL[P(l.i).col]}"></i>`:''}${esc(l.m)}</div>`).join('');
+ try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}
+}
+function statusText(){
+ const i=G.cur,n=nm(i);
+ if(G.phase==='over')return n==='You'?'You win!':`${n} wins`;
+ if(!myTurn())return G.phase==='discard'?'Waiting for discards…':`${n} is ${G.phase==='setup'?'choosing a spot':'taking their turn'}…`;
+ const who=n==='You'?'':n+': ';
+ switch(G.mode){
+  case 'setupVillage':return who+`Place your ${G.setupIdx<G.n?'first':'second'} village on a glowing corner`;
+  case 'setupRoad':return who+'Add a road touching it';
+  case 'road':return 'Tap a glowing edge to build a road';
+  case 'freeRoad':return `Causeway crew: place ${G.freeRoads} free road${G.freeRoads>1?'s':''}`;
+  case 'village':return 'Tap a glowing corner to build a village';
+  case 'town':return 'Tap one of your villages to raise a town';
+  case 'robber':return 'Move the squall: tap any tile';
+ }
+ if(G.phase==='roll')return who+'Roll the dice, or play a Warden first';
+ if(G.phase==='discard')return 'Waiting for discards…';
+ return who+'Build, trade, or end your turn';
+}
+
+/* ---------- boot ---------- */
+window.tidecrest={newGame,get state(){return G}};
+function boot(d){
+ let s=d&&d.G;
+ if(!s){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
+ if(s&&s.v===1&&s.players&&s.phase!=='over'){G=s;resume()}
+ else newGame({n:4,humans:[true,false,false,false],map:'starter',fast:false});
+}
+window.claude?.hot?.snapshot?.(()=>({G}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
