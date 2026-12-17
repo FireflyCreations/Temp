@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tidecrest</title>
-<meta name="claude:search" content="Tidecrest is a mobile hex-island trading and building board game for 3 or 4 players, played against computer opponents or pass-and-play. Roll dice to harvest clay, timber, stone, wheat and wool, trade with rivals or harbours, and build roads, villages and towns until someone reaches 10 victory points. Illustrated sea-and-island board with a storm squall that blocks tiles, charters, wardens and longest-road bonuses. A settlers-style strategy game.">
+<title>Starcrest</title>
+<meta name="claude:search" content="Starcrest is a space-themed hex trading and building board game for 3 or 4 players, against computer opponents or pass-and-play on one phone. Roll dice to collect scrap, circuits, iridium, rations and biogel from planet sectors, trade at stations, and build hyperlanes, outposts and colonies until someone reaches 10 points. Neon starfield board with a pirate raider, tech cards and randomised clusters. A settlers-style strategy game in space.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--deep:#06262e;--sea:#0b3d48;--panel:#0c2f38;--card:#123f4a;--line:#1f5866;--sand:#f1dca7;--ink:#f7f2e4;--mute:#a7c4c6;--coral:#ff6a4d;--coral2:#e5492c}
+:root{color-scheme:dark;--deep:#070a1c;--sea:#0e1433;--panel:#10173a;--card:#19224f;--line:#2c3872;--sand:#8ff3ff;--ink:#f2f4ff;--mute:#a8b2e0;--coral:#ff4f8b;--coral2:#d63a6a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--deep);color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -18,7 +18,7 @@ button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 button:disabled{cursor:default}
 #app{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-width:1400px;margin:auto}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 4px max(12px,env(safe-area-inset-left,0px))}
-h1{font:400 30px/1.05 'Lilita One',system-ui,sans-serif;margin:0;color:var(--sand);letter-spacing:.5px}
+h1{font:400 30px/1.05 'Lilita One',system-ui,sans-serif;margin:0;color:var(--sand);letter-spacing:.5px;text-shadow:0 0 14px #4ad8ff88}
 header nav{display:flex;gap:6px}
 .ghost{background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:800;font-size:14px;color:var(--mute)}
 .ghost:hover{color:var(--ink);border-color:var(--mute)}
@@ -31,8 +31,8 @@ header nav{display:flex;gap:6px}
 .pv small{font:800 13px Nunito,sans-serif;color:var(--mute);margin-left:3px}
 .ps{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pb{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
-.pb span{font-size:13px;font-weight:800;background:var(--sand);color:#3a2a10;border-radius:6px;padding:0 5px}
-#board-wrap{position:relative;background:radial-gradient(ellipse at 50% 48%,#1e8a95 0%,#0f5b68 42%,#0b3d48 70%,#06262e 100%);overflow:hidden}
+.pb span{font-size:13px;font-weight:800;background:var(--sand);color:#0a1030;border-radius:6px;padding:0 5px}
+#board-wrap{position:relative;background:radial-gradient(ellipse at 22% 28%,#ff4f8b33 0,transparent 42%),radial-gradient(ellipse at 78% 72%,#1fb6d955 0,transparent 48%),radial-gradient(ellipse at 50% 50%,#141c48 0,#070a1c 75%);overflow:hidden}
 #board{width:100%;height:100%;display:block;touch-action:manipulation}
 #dice{position:absolute;top:8px;right:10px;display:flex;gap:6px}
 .die{width:34px;height:34px;background:#fbf6e8;border-radius:8px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:4px;box-shadow:0 3px 0 #b9ad8c}
@@ -78,25 +78,25 @@ header nav{display:flex;gap:6px}
 }
 @media(max-height:700px) and (max-width:899px){#log{display:none}.pb{display:none}.pv{font-size:22px}}
 /* board svg */
-.shore{fill:#e9d49b}
-.shallow{fill:#2ba3a8;opacity:.45}
-.tile polygon{stroke:#5b4a2a;stroke-width:2}
-.tile.hot polygon{stroke:#fff6c8;stroke-width:5}
-.tok{fill:#f8efd6;stroke:#6b5530;stroke-width:1.5}
+.shore{fill:#1a2350;stroke:#3b4a9a;stroke-width:1}
+.shallow{fill:#4ad8ff;opacity:.07}
+.tile polygon{stroke:#4a5aa8;stroke-width:1.5}
+.tile.hot polygon{stroke:#8ff3ff;stroke-width:5}
+.tok{fill:#eef1ff;stroke:#0a0e24;stroke-width:2}
 .num{font:400 19px 'Lilita One',sans-serif;fill:#1f2a2e;text-anchor:middle}
-.num.hi{fill:#c3332a}
-.pip{fill:#1f2a2e}.pip.hi{fill:#c3332a}
-.port circle{fill:#f8f1df;stroke:#7a4f25;stroke-width:2.5}
-.port line{stroke:#8a5a2b;stroke-width:5;stroke-linecap:round}
-.port text{font:900 11px Nunito,sans-serif;fill:#3a2810;text-anchor:middle}
+.num.hi{fill:#e0245e}
+.pip{fill:#1f2a2e}.pip.hi{fill:#e0245e}
+.port circle{fill:#e9f0ff;stroke:#4ad8ff;stroke-width:3}
+.port line{stroke:#4ad8ff;stroke-width:3;stroke-dasharray:4 4;stroke-linecap:round;opacity:.8}
+.port text{font:900 11px Nunito,sans-serif;fill:#141a3a;text-anchor:middle}
 .tgt{fill:#fff;opacity:.85;stroke:#123;stroke-width:2}
 .hit{fill:transparent;stroke:transparent;cursor:pointer}
 .tgte{stroke:#fff;stroke-width:6;stroke-dasharray:6 5;opacity:.9;pointer-events:none;stroke-linecap:round}
 .tgth{fill:#fff;opacity:.12;stroke:#fff;stroke-width:3;cursor:pointer}
 @media(prefers-reduced-motion:no-preference){.tgt,.tgte{animation:glow 1.1s ease-in-out infinite alternate}@keyframes glow{to{opacity:.45}}}
-.wave{fill:none;stroke:#9fe0dc;stroke-width:2.5;stroke-linecap:round;opacity:.35}
+.star{fill:#fff}
 /* sheet */
-#sheet-bg{position:fixed;inset:0;background:#021317cc;display:grid;place-items:end center;z-index:10;padding:12px}
+#sheet-bg{position:fixed;inset:0;background:#03051099;display:grid;place-items:end center;z-index:10;padding:12px}
 #sheet-bg[hidden]{display:none}
 #sheet-bg.cover{background:var(--deep);place-items:center}
 #sheet{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px;width:min(560px,100%);max-height:calc(100% - env(safe-area-inset-top,0px));overflow-y:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
@@ -140,29 +140,29 @@ header nav{display:flex;gap:6px}
 .help li{margin:4px 0}
 .ic{display:inline-flex;align-items:center;gap:2px;vertical-align:middle}
 .ic svg{width:18px;height:18px}
-#toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--sand);color:#2c2210;font-weight:900;padding:8px 16px;border-radius:999px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--sand);color:#0a1030;font-weight:900;padding:8px 16px;border-radius:999px;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="icons"></defs></svg>
 <div id="app">
- <header><h1>Tidecrest</h1><nav><button class="ghost" id="b-help">How to play</button><button class="ghost" id="b-new">New game</button></nav></header>
+ <header><h1>Starcrest</h1><nav><button class="ghost" id="b-help">How to play</button><button class="ghost" id="b-new">New game</button></nav></header>
  <section id="players" aria-label="Players"></section>
  <div id="board-wrap">
-  <svg id="board" viewBox="-305 -282 610 564" role="img" aria-label="Island board"><defs id="bdefs"></defs><g id="sea"></g><g id="layer"></g></svg>
+  <svg id="board" viewBox="-305 -282 610 564" role="img" aria-label="Star cluster board"><defs id="bdefs"></defs><g id="sea"></g><g id="layer"></g></svg>
   <div id="dice"></div>
  </div>
  <section id="panel">
   <div id="status"></div>
   <div id="hand"></div>
   <div id="actions">
-   <button id="a-road">Road<span class="cost"><svg><use href="#i-clay"/></svg><svg><use href="#i-timber"/></svg></span></button>
-   <button id="a-village">Village<span class="cost"><svg><use href="#i-clay"/></svg><svg><use href="#i-timber"/></svg><svg><use href="#i-wheat"/></svg><svg><use href="#i-wool"/></svg></span></button>
-   <button id="a-town">Town<span class="cost"><svg><use href="#i-stone"/></svg><svg><use href="#i-stone"/></svg><svg><use href="#i-stone"/></svg><svg><use href="#i-wheat"/></svg><svg><use href="#i-wheat"/></svg></span></button>
-   <button id="a-charter">Charter<span class="cost"><svg><use href="#i-stone"/></svg><svg><use href="#i-wheat"/></svg><svg><use href="#i-wool"/></svg></span></button>
+   <button id="a-road">Lane<span class="cost"><svg><use href="#i-clay"/></svg><svg><use href="#i-timber"/></svg></span></button>
+   <button id="a-village">Outpost<span class="cost"><svg><use href="#i-clay"/></svg><svg><use href="#i-timber"/></svg><svg><use href="#i-wheat"/></svg><svg><use href="#i-wool"/></svg></span></button>
+   <button id="a-town">Colony<span class="cost"><svg><use href="#i-stone"/></svg><svg><use href="#i-stone"/></svg><svg><use href="#i-stone"/></svg><svg><use href="#i-wheat"/></svg><svg><use href="#i-wheat"/></svg></span></button>
+   <button id="a-charter">Tech<span class="cost"><svg><use href="#i-stone"/></svg><svg><use href="#i-wheat"/></svg><svg><use href="#i-wool"/></svg></span></button>
    <button id="a-trade">Trade</button>
-   <button id="a-cards">Charters</button>
+   <button id="a-cards">Tech</button>
    <button id="a-main">Roll dice</button>
   </div>
   <div id="log" aria-live="polite"></div>
@@ -175,40 +175,42 @@ header nav{display:flex;gap:6px}
  <button class="x" data-a="close" aria-label="Close">×</button>
  <h2>How to play</h2>
  <div class="help">
- <p>Be the first to reach <b>10 victory points on your own turn</b>. There's no combat: you race for the best corners, trade, and chase bonus awards.</p>
+ <p>Be the first to reach <b>10 points on your own turn</b>. There's no combat: you race for the best junctions, trade, and chase bonus awards. Every new game deals a fresh random cluster.</p>
  <h3>Each turn</h3>
  <ul>
-  <li><b>Roll.</b> Every village touching a tile with that number earns 1 resource; a town earns 2. The squall blocks its tile.</li>
-  <li><b>Rolled a 7?</b> Anyone holding more than 7 cards discards half (rounded down). You move the squall and take 1 random card from a player next to it.</li>
-  <li><b>Trade.</b> Offer deals to other players, or trade with the bank: 4:1, 3:1 at a 3:1 harbour, 2:1 at a matching resource harbour.</li>
+  <li><b>Roll.</b> Every outpost touching a sector with that number earns 1 resource; a colony earns 2. The raider blocks its sector.</li>
+  <li><b>Rolled a 7?</b> Anyone holding more than 7 cards discards half (rounded down). You move the raider and take 1 random card from a player next to it.</li>
+  <li><b>Trade.</b> Offer deals to other players, or trade with the bank: 4:1, 3:1 at a 3:1 station, 2:1 at a matching resource station.</li>
   <li><b>Build and buy</b> as much as you can afford, then end your turn.</li>
  </ul>
  <h3>Costs</h3>
  <table>
-  <tr><td>Road</td><td>1 clay, 1 timber. Must join your roads or buildings.</td></tr>
-  <tr><td>Village</td><td>1 clay, 1 timber, 1 wheat, 1 wool. 1 point. At least two edges from any other building.</td></tr>
-  <tr><td>Town</td><td>3 stone, 2 wheat. Upgrades a village. 2 points, earns double.</td></tr>
-  <tr><td>Charter</td><td>1 stone, 1 wheat, 1 wool. A hidden card: you can't play it the turn you buy it, and you can play only one per turn.</td></tr>
+  <tr><td>Lane</td><td>1 scrap, 1 circuits. Must join your lanes or buildings.</td></tr>
+  <tr><td>Outpost</td><td>1 scrap, 1 circuits, 1 rations, 1 biogel. 1 point. At least two lanes from any other building.</td></tr>
+  <tr><td>Colony</td><td>3 iridium, 2 rations. Upgrades an outpost. 2 points, earns double.</td></tr>
+  <tr><td>Tech card</td><td>1 iridium, 1 rations, 1 biogel. Hidden: you can't play it the turn you buy it, and you can play only one per turn.</td></tr>
  </table>
- <h3>Charters (25)</h3>
+ <h3>Sectors</h3>
+ <ul><li>Scrapyard moon: scrap. Data-forge world: circuits. Asteroid belt: iridium. Hydroponic world: rations. Ocean planet: biogel. The black hole produces nothing and is where the raider starts.</li></ul>
+ <h3>Tech cards (25)</h3>
  <ul>
-  <li><b>Warden</b> (14): move the squall and steal. 3+ played earns <b>Strongest watch</b>.</li>
-  <li><b>Causeway crew</b> (2): build 2 free roads. <b>Market corner</b> (2): take every card of one resource from all opponents. <b>Bounty</b> (2): take 2 resources from the bank.</li>
-  <li><b>Monument</b> (5): 1 hidden point.</li>
+  <li><b>Escort</b> (14): move the raider and steal. 3+ played earns <b>Biggest fleet</b>.</li>
+  <li><b>Lane crew</b> (2): open 2 free lanes. <b>Embargo</b> (2): take every card of one resource from all opponents. <b>Salvage</b> (2): take 2 resources from the bank.</li>
+  <li><b>Relic</b> (5): 1 hidden point.</li>
  </ul>
  <h3>Bonus awards: 2 points each</h3>
  <ul>
-  <li><b>Longest road</b>: 5+ connected roads, passes to anyone who beats it. A rival's village can cut your road.</li>
-  <li><b>Strongest watch</b>: 3+ wardens played, passes to anyone who plays more.</li>
+  <li><b>Longest lane</b>: 5+ connected lanes, passes to anyone who beats it. A rival's outpost can cut your lane.</li>
+  <li><b>Biggest fleet</b>: 3+ escorts played, passes to anyone who plays more.</li>
  </ul>
  <h3>Setup</h3>
- <p>Each player places a village and a road, then a second pair in reverse order. Your second village pays out one card from each tile it touches.</p>
+ <p>Each player places an outpost and a lane, then a second pair in reverse order. Your second outpost pays out one card from each sector it touches.</p>
  <h3>Strategy</h3>
  <ul>
-  <li>Prioritise pips: 6s and 8s (red numbers) come up most often, then 5s and 9s.</li>
-  <li>Pick an engine: stone, wheat and wool for towns and charters, or clay and timber for fast expansion and harbours.</li>
+  <li>Prioritise pips: 6s and 8s (pink numbers) come up most often, then 5s and 9s.</li>
+  <li>Pick an engine: iridium, rations and biogel for colonies and tech, or scrap and circuits for fast expansion and stations.</li>
   <li>Don't hold more than 7 cards at the end of your turn.</li>
-  <li>Going for both awards makes you the squall's favourite target. Time your last push so you reach 10 in a single turn.</li>
+  <li>Going for both awards makes you the raider's favourite target. Time your last push so you reach 10 in a single turn.</li>
  </ul>
  </div>
 </template>
@@ -216,14 +218,14 @@ header nav{display:flex;gap:6px}
 <script>
 {
 const R=['clay','timber','stone','wheat','wool'];
-const RN={clay:'Clay',timber:'Timber',stone:'Stone',wheat:'Wheat',wool:'Wool'};
-const RC={clay:'#e08a5e',timber:'#6fb06a',stone:'#b7bcc4',wheat:'#f1cf55',wool:'#d8eeb0'};
+const RN={clay:'Scrap',timber:'Circuits',stone:'Iridium',wheat:'Rations',wool:'Biogel'};
+const RC={clay:'#d98a5c',timber:'#5fd39a',stone:'#b9b2ff',wheat:'#f2c552',wool:'#ff8ac4'};
 const COST={road:{clay:1,timber:1},village:{clay:1,timber:1,wheat:1,wool:1},town:{stone:3,wheat:2},charter:{stone:1,wheat:1,wool:1}};
-const PCOL=['#e5483b','#3b86e8','#f2a516','#f4f0e6'];
-const PNAME=['Red','Blue','Gold','Ivory'];
-const DEVN={knight:'Warden',road:'Causeway crew',mono:'Market corner',plenty:'Bounty',vp:'Monument'};
-const DEVD={knight:'Move the squall and take a card from a neighbour. Counts toward Strongest watch.',road:'Build 2 roads for free.',mono:'Name a resource. Every opponent hands you all of theirs.',plenty:'Take any 2 resources from the bank.',vp:'1 hidden victory point. Counts automatically.'};
-const S=60,SQ=Math.sqrt(3),KEY='tidecrest-save-v1';
+const PCOL=['#ff4d6d','#3fa9ff','#ffd23f','#b6ff5c'];
+const PNAME=['Red','Blue','Gold','Lime'];
+const DEVN={knight:'Escort',road:'Lane crew',mono:'Embargo',plenty:'Salvage',vp:'Relic'};
+const DEVD={knight:'Move the raider and take a card from a neighbour. Counts toward Biggest fleet.',road:'Open 2 lanes for free.',mono:'Name a resource. Every opponent hands you all of theirs.',plenty:'Take any 2 resources from the bank.',vp:'1 hidden victory point. Counts automatically.'};
+const S=60,SQ=Math.sqrt(3),KEY='starcrest-save-v1';
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -257,29 +259,29 @@ const COAST=E.map((_,i)=>i).filter(i=>E[i].h.length===1).sort((a,b)=>{const A=em
 
 /* ---------- art ---------- */
 {
- const tree=(x,y,s=1)=>`<rect x="${x-2}" y="${y+6*s}" width="4" height="${7*s}" fill="#5a3a1e"/><path d="M${x},${y-16*s} L${x+11*s},${y+8*s} L${x-11*s},${y+8*s}Z" fill="#1d5a2c"/><path d="M${x},${y-16*s} L${x+11*s},${y+8*s} L${x+2},${y+8*s}Z" fill="#164a23"/>`;
- const sheep=(x,y,f=1)=>`<ellipse cx="${x+3}" cy="${y+8}" rx="10" ry="2.5" fill="#0002"/><ellipse cx="${x}" cy="${y}" rx="9" ry="6.5" fill="#fbfbf3" stroke="#6b6b5e" stroke-width="1.2"/><circle cx="${x+8*f}" cy="${y-2}" r="3.6" fill="#2d2a26"/><path d="M${x-5} ${y+5}v4M${x+4} ${y+5}v4" stroke="#2d2a26" stroke-width="2"/>`;
- const sheaf=(x,y)=>`<path d="M${x} ${y+10}V${y-6}M${x-4} ${y+10}L${x-1} ${y-4}M${x+4} ${y+10}L${x+1} ${y-4}" stroke="#8a6512" stroke-width="1.6"/>${[-8,-3,2].map(d=>`<ellipse cx="${x-2.4}" cy="${y+d}" rx="2.2" ry="3.4" fill="#b8860f"/><ellipse cx="${x+2.4}" cy="${y+d}" rx="2.2" ry="3.4" fill="#d9a420"/>`).join('')}`;
+ const crater=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#0003"/><circle cx="${x-r*.25}" cy="${y-r*.25}" r="${r*.55}" fill="#ffffff14"/>`;
+ const planet=(x,y,r,a,b,extra='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${a}"/><path d="M${x-r*.2},${y-r} A${r},${r} 0 0 1 ${x-r*.2},${y+r} A${r*.7},${r} 0 0 0 ${x-r*.2},${y-r}Z" fill="${b}" transform="rotate(-35 ${x} ${y})"/>${extra}<circle cx="${x-r*.38}" cy="${y-r*.38}" r="${r*.22}" fill="#fff4"/>`;
+ const rock=(x,y,k,c)=>`<path d="M${x-7*k},${y+2*k} L${x-3*k},${y-6*k} L${x+5*k},${y-5*k} L${x+8*k},${y+3*k} L${x+1*k},${y+7*k}Z" fill="${c}" stroke="#1a1638" stroke-width="1.2"/><path d="M${x-3*k},${y-6*k} L${x+5*k},${y-5*k} L${x+1*k},${y-1*k}Z" fill="#ffffff40"/>`;
  const art={
-  timber:[[-26,-26],[4,-36],[29,-20],[-36,14],[30,18],[-12,34],[14,36]].map(([x,y])=>tree(x,y,.95)).join(''),
-  clay:`<path d="M-52 30 Q-28 -10 -2 30Z" fill="#a24a28"/><path d="M-20 30 Q-28 -10 -2 30Z" fill="#8c3d20"/><path d="M6 -20 Q30 -52 52 -14Z" fill="#a24a28"/>${[[-40,-30],[-28,-30],[-34,-37],[18,22],[30,22],[24,15]].map(([x,y])=>`<rect x="${x}" y="${y}" width="11" height="6.5" rx="1" fill="#e48a5c" stroke="#6b2a12" stroke-width="1.2"/>`).join('')}`,
-  stone:`<path d="M-50 32 L-24 -30 L2 32Z" fill="#7a808a"/><path d="M-24 -30 L2 32 L-14 32Z" fill="#5f646d"/><path d="M-6 32 L22 -42 L50 32Z" fill="#6c717b"/><path d="M22 -42 L50 32 L30 32Z" fill="#555a62"/><path d="M-24 -30 L-16 -12 L-22 -16 L-30 -11Z" fill="#fff"/><path d="M22 -42 L31 -20 L23 -25 L14 -19Z" fill="#fff"/>`,
-  wheat:[[-30,-28],[-14,-34],[2,-38],[18,-32],[32,-24],[-38,22],[-22,30],[22,30],[38,20],[-6,38],[8,38]].map(([x,y])=>sheaf(x,y)).join(''),
-  wool:sheep(-22,-28)+sheep(20,-30,-1)+sheep(-26,26,1)+sheep(24,28,-1)+[[-42,0],[42,0],[0,-44],[0,44]].map(([x,y])=>`<path d="M${x-5} ${y+3}l3-7 2 7 3-8 2 8" stroke="#5f9a35" stroke-width="2" fill="none"/>`).join(''),
-  dunes:`<path d="M-48 -18 Q-22 -38 4 -18 T 50 -22" stroke="#c9ad73" stroke-width="3" fill="none"/><path d="M-50 22 Q-24 4 2 22 T 48 18" stroke="#c9ad73" stroke-width="3" fill="none"/><path d="M-38 38 Q-14 26 12 38" stroke="#c9ad73" stroke-width="3" fill="none"/><ellipse cx="34" cy="-38" rx="7" ry="4" fill="#a99567"/><ellipse cx="-30" cy="0" rx="5" ry="3" fill="#a99567"/>`
+  clay:planet(-4,-30,19,'#9a6a52','#5e3a2c',crater(-10,-34,4)+crater(4,-24,3)+crater(-2,-40,2.5))+`<path d="M-40 18 l9 -4 3 6 -8 3z" fill="#8a7a70"/><path d="M30 24 l10 -2 -2 8 -9 -1z" fill="#a86a4a"/><rect x="-26" y="34" width="10" height="5" fill="#7d6f66" transform="rotate(20 -21 36)"/><circle cx="34" cy="-8" r="2" fill="#c98b5a"/>`,
+  timber:planet(-2,-30,19,'#1f8a62','#0d4a35',`<path d="M-14 -36h8v6h10M-4 -22v-6h12M6 -40v6" stroke="#7dffc0" stroke-width="1.6" fill="none"/><circle cx="4" cy="-30" r="1.8" fill="#7dffc0"/><circle cx="8" cy="-22" r="1.8" fill="#7dffc0"/>`)+`<path d="M-42 24h10v8h8M28 20h10v10" stroke="#5fd39a" stroke-width="1.6" fill="none" opacity=".7"/>`,
+  stone:rock(-28,-28,1.6,'#8a7fd6')+rock(4,-38,1.2,'#a79cf0')+rock(28,-22,1.4,'#7a70c4')+rock(-34,22,1.1,'#9b90e6')+rock(32,26,1.3,'#8a7fd6')+rock(-4,38,.9,'#b7adff')+`<path d="M-50 0 Q0 -14 50 0" stroke="#b9b2ff55" stroke-width="2" fill="none"/>`,
+  wheat:`<ellipse cx="0" cy="-30" rx="32" ry="7" fill="none" stroke="#f2c552" stroke-width="3" opacity=".8"/>`+planet(0,-30,16,'#c99a2e','#7a5a12',`<path d="M-15 -34h30M-15 -26h30" stroke="#f7dd8a" stroke-width="2"/>`)+`<path d="M-32 -30 A32 7 0 0 0 32 -30" stroke="#f2c552" stroke-width="3" fill="none"/><path d="M-40 30 a8 8 0 0 1 16 0z M24 30 a8 8 0 0 1 16 0z" fill="#9fe7ff88" stroke="#f2c552" stroke-width="1.5"/>`,
+  wool:planet(-2,-30,19,'#2b8fd6','#155a92',`<path d="M-14 -36 q6 -6 12 0 t10 2 M-12 -24 q8 4 16 -2" stroke="#ff8ac4" stroke-width="3" fill="none" stroke-linecap="round"/>`)+`<circle cx="-34" cy="26" r="5" fill="#ff8ac4aa"/><circle cx="-27" cy="31" r="3" fill="#ff8ac4aa"/><circle cx="32" cy="22" r="4" fill="#ff8ac4aa"/>`,
+  dunes:`<circle cx="0" cy="0" r="46" fill="url(#bh)"/><ellipse cx="0" cy="0" rx="44" ry="11" fill="none" stroke="#ff9a4d" stroke-width="3" opacity=".8" transform="rotate(-18)"/><circle cx="0" cy="0" r="20" fill="#000"/><path d="M-44 -1 A44 11 0 0 1 44 1" stroke="#ffd27a" stroke-width="2" fill="none" transform="rotate(-18)"/>`
  };
- const grad={clay:['#de8a5b','#b9572f'],timber:['#4c9c54','#2c6d37'],stone:['#a6abb3','#7f848d'],wheat:['#f3d462','#d9a62b'],wool:['#bfe384','#8bc456'],dunes:['#f1e0b0','#d9bf88']};
+ const grad={clay:['#352631','#1d141c'],timber:['#103a36','#08211f'],stone:['#2a2556','#161433'],wheat:['#3a3018','#1f1a0a'],wool:['#14304f','#0a1a30'],dunes:['#0c0a16','#000']};
  $('bdefs').innerHTML=Object.entries(grad).map(([k,[a,b]])=>`<linearGradient id="g-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('')
   +Object.entries(art).map(([k,v])=>`<symbol id="a-${k}" viewBox="-60 -60 120 120">${v}</symbol>`).join('')
-  +`<symbol id="squall" viewBox="0 0 60 50"><ellipse cx="30" cy="46" rx="18" ry="3" fill="#0004"/><path d="M27 26 L19 42 L28 38 L24 50 L38 31 L29 34 L34 26Z" fill="#ffd23f" stroke="#7a5a00" stroke-width="1.5"/><circle cx="17" cy="20" r="11" fill="#3a4654"/><circle cx="31" cy="13" r="13" fill="#46525f"/><circle cx="44" cy="20" r="10" fill="#3a4654"/><rect x="9" y="18" width="43" height="12" rx="6" fill="#2b3540"/><circle cx="27" cy="9" r="5" fill="#66727e"/><circle cx="24" cy="21" r="2" fill="#fff"/><circle cx="36" cy="21" r="2" fill="#fff"/></symbol>`;
- $('icons').innerHTML=`<symbol id="i-clay" viewBox="0 0 24 24"><rect x="2" y="13" width="9.5" height="6" rx="1" fill="#c8643b" stroke="#5a2412" stroke-width="1.3"/><rect x="12.5" y="13" width="9.5" height="6" rx="1" fill="#b55531" stroke="#5a2412" stroke-width="1.3"/><rect x="7" y="6" width="9.5" height="6" rx="1" fill="#d6744a" stroke="#5a2412" stroke-width="1.3"/></symbol>
-<symbol id="i-timber" viewBox="0 0 24 24"><rect x="2" y="8" width="18" height="9" rx="4.5" fill="#9b6a3c" stroke="#4a2e14" stroke-width="1.3"/><ellipse cx="19" cy="12.5" rx="3" ry="4.5" fill="#e6bb82" stroke="#4a2e14" stroke-width="1.3"/><path d="M5 11h9M7 14h8" stroke="#6e4522" stroke-width="1.2"/></symbol>
-<symbol id="i-stone" viewBox="0 0 24 24"><path d="M3 19 L6 10 L12 5 L19 8 L22 17 L15 21Z" fill="#9aa0a8" stroke="#3d4148" stroke-width="1.3"/><path d="M6 10 L12 5 L13 11 L8 14Z" fill="#c4c9cf"/></symbol>
-<symbol id="i-wheat" viewBox="0 0 24 24"><path d="M12 22V5" stroke="#7a5a10" stroke-width="1.6"/>${[6,10,14].map(y=>`<ellipse cx="9.5" cy="${y}" rx="2.4" ry="3.6" fill="#e6b62f" stroke="#7a5a10" stroke-width="1"/><ellipse cx="14.5" cy="${y}" rx="2.4" ry="3.6" fill="#f0c94a" stroke="#7a5a10" stroke-width="1"/>`).join('')}</symbol>
-<symbol id="i-wool" viewBox="0 0 24 24">${[[8,10,5],[15,9,5.5],[18,15,4.5],[11,15,5.5],[6,15,3.8]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fbfbf4" stroke="#6b6b5e" stroke-width="1.2"/>`).join('')}</symbol>`;
+  +`<radialGradient id="bh"><stop offset=".4" stop-color="#ff7a3d55"/><stop offset="1" stop-color="#ff7a3d00"/></radialGradient><symbol id="squall" viewBox="0 0 60 50"><ellipse cx="30" cy="47" rx="16" ry="2.5" fill="#0006"/><path d="M4 30 L14 24 L26 22 L50 14 L56 22 L50 30 L26 32 L14 32Z" fill="#3a3f52" stroke="#ff4d6d" stroke-width="2" stroke-linejoin="round"/><path d="M26 22 L34 8 L42 17Z" fill="#2a2e3e" stroke="#ff4d6d" stroke-width="2" stroke-linejoin="round"/><path d="M26 32 L34 42 L42 30Z" fill="#2a2e3e" stroke="#ff4d6d" stroke-width="2" stroke-linejoin="round"/><path d="M4 30 L-2 27 L-2 33Z" fill="#ff8a3d"/><circle cx="46" cy="21" r="3" fill="#ff4d6d"/><path d="M14 27 h10" stroke="#ff4d6d" stroke-width="2"/></symbol>`;
+ $('icons').innerHTML=`<symbol id="i-clay" viewBox="0 0 24 24"><path d="M3 7 L15 4 L21 9 L19 19 L6 20 L3 13Z" fill="#c98b5a" stroke="#4a2a18" stroke-width="1.3"/><path d="M3 13 L12 11 L19 19" stroke="#7a4a2a" stroke-width="1.2" fill="none"/><circle cx="7" cy="8" r="1.3" fill="#4a2a18"/><circle cx="16" cy="7" r="1.3" fill="#4a2a18"/><circle cx="15" cy="16" r="1.3" fill="#4a2a18"/></symbol>
+<symbol id="i-timber" viewBox="0 0 24 24"><path d="M8 2v4M12 2v4M16 2v4M8 18v4M12 18v4M16 18v4M2 8h4M2 12h4M2 16h4M18 8h4M18 12h4M18 16h4" stroke="#1d5a42" stroke-width="1.6"/><rect x="5" y="5" width="14" height="14" rx="2" fill="#2fb47e" stroke="#0e3a29" stroke-width="1.3"/><rect x="9" y="9" width="6" height="6" rx="1" fill="#0e3a29"/></symbol>
+<symbol id="i-stone" viewBox="0 0 24 24"><path d="M12 2 L19 9 L12 22 L5 9Z" fill="#9b8ff0" stroke="#2a2260" stroke-width="1.3"/><path d="M5 9 H19 M12 2 L9 9 L12 22 L15 9Z" stroke="#2a2260" stroke-width="1" fill="#c6bfff"/></symbol>
+<symbol id="i-wheat" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="3" fill="#e9b93a" stroke="#5a420a" stroke-width="1.3"/><rect x="5" y="9" width="14" height="6" fill="#fff3c4" stroke="#5a420a" stroke-width="1"/><path d="M9 12h6" stroke="#5a420a" stroke-width="1.4"/></symbol>
+<symbol id="i-wool" viewBox="0 0 24 24"><path d="M12 3 C17 9 19 12 19 15 A7 7 0 0 1 5 15 C5 12 7 9 12 3Z" fill="#ff7fbf" stroke="#6a1840" stroke-width="1.3"/><circle cx="9.5" cy="14" r="2" fill="#ffd0e8"/><circle cx="14" cy="17" r="1.2" fill="#ffd0e8"/></symbol>`;
  // sea + shore (static)
- const waves=[[-270,-240],[200,-250],[-280,180],[240,200],[-150,-262],[110,262],[-40,-270],[270,-60],[-290,40],[285,90],[-200,255]];
- $('sea').innerHTML=waves.map(([x,y])=>`<path class="wave" d="M${x-14} ${y} q7 -7 14 0 t14 0"/>`).join('')
+ const sr=mulberry(7),stars=[...Array(90)].map(()=>[sr()*610-305,sr()*564-282,sr()*1.3+.3,sr()*.7+.2]);
+ $('sea').innerHTML=stars.map(([x,y,r,o])=>`<circle class="star" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" opacity="${o.toFixed(2)}"/>`).join('')
   +H.map(h=>`<polygon class="shallow" points="${hexPts(h.x,h.y,S*1.42)}"/>`).join('')
   +H.map(h=>`<polygon class="shore" points="${hexPts(h.x,h.y,S*1.14)}"/>`).join('');
 }
@@ -320,7 +322,7 @@ function newGame(o){
   cur:0,phase:'setup',setupOrder:[...order,...order.slice().reverse()],setupIdx:0,setupLast:null,dice:null,rolled:false,devPlayed:false,
   turn:1,longest:null,army:null,log:[],mode:null,freeRoads:0,winner:null,lastHuman:Math.max(0,players.findIndex(p=>!p.bot)),botOffered:false,hl:0};
  lastHand=null;closeSheet();
- log(`New island. ${o.map==='starter'?'Starter map.':'Random map.'} Place your villages.`);
+ log(`New star cluster. ${o.map==='starter'?'Starter map.':'Random map.'} Place your outposts.`);
  setupStep();
 }
 
@@ -354,10 +356,10 @@ function updateAwards(){
  let h=G.longest;
  if(h!=null&&!(L[h]>=5&&L.every((l,j)=>j===h||l<=L[h])))h=null;
  if(h==null){const m=Math.max(...L),w=L.map((l,j)=>l===m?j:-1).filter(j=>j>=0);if(m>=5&&w.length===1)h=w[0]}
- if(h!==G.longest){G.longest=h;log(h!=null?`Longest road goes to ${nm(h)} (${L[h]})`:'Longest road is up for grabs',h)}
+ if(h!==G.longest){G.longest=h;log(h!=null?`Longest lane goes to ${nm(h)} (${L[h]})`:'Longest lane is up for grabs',h)}
  let a=G.army;
  G.players.forEach((p,j)=>{if(p.knights>=3&&(a==null||p.knights>P(a).knights))a=j});
- if(a!==G.army){G.army=a;log(`Strongest watch goes to ${nm(a)} (${P(a).knights} wardens)`,a)}
+ if(a!==G.army){G.army=a;log(`Biggest fleet goes to ${nm(a)} (${P(a).knights} escorts)`,a)}
 }
 function checkWin(){
  if(G.winner!=null)return true;
@@ -367,7 +369,7 @@ function checkWin(){
 }
 function produce(sum){
  const claims=Object.fromEntries(R.map(r=>[r,{}]));
- H.forEach((h,hi)=>{const t=G.tiles[hi];if(t.n!==sum)return;if(hi===G.robber){log(`The squall blocks ${RN[t.t]==null?'':RN[t.t].toLowerCase()} on ${sum}`);return}
+ H.forEach((h,hi)=>{const t=G.tiles[hi];if(t.n!==sum)return;if(hi===G.robber){log(`The raider blocks ${RN[t.t].toLowerCase()} on ${sum}`);return}
   h.v.forEach(v=>{const b=G.verts[v];if(b.o!=null)claims[t.t][b.o]=(claims[t.t][b.o]||0)+b.k})});
  const got={};
  R.forEach(r=>{const c=claims[r],ks=Object.keys(c),tot=ks.reduce((a,k)=>a+c[k],0);if(!tot)return;
@@ -385,18 +387,18 @@ function steal(i,j){
  log(`${nm(i)} took a card from ${nm(j)}`,i);
  if(i===viewer())toast(`You took 1 ${RN[r]}`);else if(j===viewer())toast(`${nm(i)} took your ${RN[r]}`);
 }
-function moveRobber(i,h){G.robber=h;const t=G.tiles[h];log(`${nm(i)} sent the squall to ${t.t==='dunes'?'the dunes':t.n+' '+RN[t.t].toLowerCase()}`,i)}
+function moveRobber(i,h){G.robber=h;const t=G.tiles[h];log(`${nm(i)} sent the raider to ${t.t==='dunes'?'the black hole':t.n+' '+RN[t.t].toLowerCase()}`,i)}
 function placeVillage(i,v){G.verts[v]={o:i,k:1};P(i).pieces.village--}
 function placeTown(i,v){G.verts[v].k=2;P(i).pieces.town--;P(i).pieces.village++}
 function placeRoad(i,e){G.edges[e]=i;P(i).pieces.road--}
 function buyCharter(i){
  pay(i,'charter');const t=G.deck.pop();P(i).dev.push({t,turn:G.turn});
- log(`${nm(i)} bought a charter`,i);
+ log(`${nm(i)} bought a tech card`,i);
  if(!isBot(i))toast(`You drew: ${DEVN[t]}`);
 }
 const takeDev=(i,t)=>{const p=P(i),k=p.dev.findIndex(d=>d.t===t&&d.turn<G.turn);if(k<0)return false;p.dev.splice(k,1);G.devPlayed=true;return true};
-function doMono(i,r){let n=0;G.players.forEach((q,j)=>{if(j!==i&&q.hand[r]){n+=q.hand[r];xfer(j,i,r,q.hand[r])}});log(`${nm(i)} cornered the market: ${n} ${RN[r]}`,i)}
-function doPlenty(i,rs){rs.forEach(r=>{if(G.bank[r]>0)give(i,r,1)});log(`${nm(i)} claimed a bounty`,i)}
+function doMono(i,r){let n=0;G.players.forEach((q,j)=>{if(j!==i&&q.hand[r]){n+=q.hand[r];xfer(j,i,r,q.hand[r])}});log(`${nm(i)} declared an embargo and seized ${n} ${RN[r]}`,i)}
+function doPlenty(i,rs){rs.forEach(r=>{if(G.bank[r]>0)give(i,r,1)});log(`${nm(i)} claimed salvage`,i)}
 
 /* ---------- flow ---------- */
 function setupStep(){
@@ -407,7 +409,7 @@ function setupStep(){
 function setupVillage(i,v){
  placeVillage(i,v);G.setupLast=v;G.mode='setupRoad';
  if(G.setupIdx>=G.n){const got=[];V[v].h.forEach(h=>{const t=G.tiles[h].t;if(t!=='dunes'){give(i,t,1);got.push(RN[t])}});log(`${nm(i)} settled and collected ${got.join(', ')||'nothing'}`,i)}
- else log(`${nm(i)} placed a village`,i);
+ else log(`${nm(i)} placed an outpost`,i);
 }
 function setupRoad(i,e){placeRoad(i,e);G.mode=null;G.setupIdx++;setupStep()}
 function startTurn(){
@@ -512,7 +514,7 @@ async function botRobber(i){
  if(vs.length)steal(i,vs[0]);
  render();
 }
-async function botKnight(i){takeDev(i,'knight');P(i).knights++;log(`${nm(i)} played a Warden`,i);updateAwards();await botRobber(i)}
+async function botKnight(i){takeDev(i,'knight');P(i).knights++;log(`${nm(i)} launched an Escort`,i);updateAwards();await botRobber(i)}
 function botKnightPre(i){
  const p=P(i);if(G.devPlayed||!p.dev.some(d=>d.t==='knight'&&d.turn<G.turn))return false;
  if(H[G.robber].v.some(v=>G.verts[v].o===i))return true;
@@ -523,7 +525,7 @@ async function botAct(i){
  if(!G.devPlayed){
   if(has('knight')&&p.knights+1>=3&&G.army!==i&&(G.army==null||p.knights+1>P(G.army).knights)){await botKnight(i);return true}
   if(has('road')&&p.pieces.road>0&&bestRoad(i)!=null){
-   takeDev(i,'road');log(`${nm(i)} called a Causeway crew`,i);
+   takeDev(i,'road');log(`${nm(i)} called a Lane crew`,i);
    for(let n=0;n<2&&p.pieces.road>0;n++){const e=bestRoad(i);if(e==null)break;placeRoad(i,e);updateAwards();render();await sleep(D())}
    return true;
   }
@@ -540,11 +542,11 @@ async function botAct(i){
    if(c>=4){takeDev(i,'mono');doMono(i,r);return true}
   }
  }
- if(afford(p,'town')&&p.pieces.town>0){const vs=myVillages(i);if(vs.length){const v=maxBy(vs,prodScore);pay(i,'town');placeTown(i,v);log(`${nm(i)} raised a town`,i);return true}}
+ if(afford(p,'town')&&p.pieces.town>0){const vs=myVillages(i);if(vs.length){const v=maxBy(vs,prodScore);pay(i,'town');placeTown(i,v);log(`${nm(i)} founded a colony`,i);return true}}
  const sp=spots(i);
- if(sp.length&&afford(p,'village')&&p.pieces.village>0){const v=maxBy(sp,v=>vScore(i,v));pay(i,'village');placeVillage(i,v);log(`${nm(i)} built a village`,i);return true}
+ if(sp.length&&afford(p,'village')&&p.pieces.village>0){const v=maxBy(sp,v=>vScore(i,v));pay(i,'village');placeVillage(i,v);log(`${nm(i)} built an outpost`,i);return true}
  if(afford(p,'road')&&p.pieces.road>0&&(goal==='road'||(hurtless(p,goal,'road')&&(sp.length<2||p.rl>=4)))){
-  const e=bestRoad(i);if(e!=null){pay(i,'road');placeRoad(i,e);log(`${nm(i)} built a road`,i);return true}
+  const e=bestRoad(i);if(e!=null){pay(i,'road');placeRoad(i,e);log(`${nm(i)} opened a lane`,i);return true}
  }
  if(afford(p,'charter')&&G.deck.length&&(goal==='charter'||hurtless(p,goal,'charter'))){buyCharter(i);return true}
  if(goal){
@@ -627,13 +629,13 @@ async function onTarget(k,x){
  const i=G.cur,p=P(i);
  if(k==='v'){
   if(G.mode==='setupVillage'&&free(x)){setupVillage(i,x);render();return}
-  if(G.mode==='village'&&canVillage(i,x)&&afford(p,'village')){pay(i,'village');placeVillage(i,x);log(`${nm(i)} built a village`,i);G.mode=null}
-  else if(G.mode==='town'&&G.verts[x].o===i&&G.verts[x].k===1&&afford(p,'town')){pay(i,'town');placeTown(i,x);log(`${nm(i)} raised a town`,i);G.mode=null}
+  if(G.mode==='village'&&canVillage(i,x)&&afford(p,'village')){pay(i,'village');placeVillage(i,x);log(`${nm(i)} built an outpost`,i);G.mode=null}
+  else if(G.mode==='town'&&G.verts[x].o===i&&G.verts[x].k===1&&afford(p,'town')){pay(i,'town');placeTown(i,x);log(`${nm(i)} founded a colony`,i);G.mode=null}
   else return;
  }else if(k==='e'){
   if(G.mode==='setupRoad'){setupRoad(i,x);return}
-  if(G.mode==='road'&&canRoad(i,x)&&afford(p,'road')){pay(i,'road');placeRoad(i,x);log(`${nm(i)} built a road`,i);G.mode=null}
-  else if(G.mode==='freeRoad'&&canRoad(i,x)){placeRoad(i,x);G.freeRoads--;log(`${nm(i)} laid a free road`,i);if(G.freeRoads<=0||!p.pieces.road||!roadsFor(i).length)G.mode=null}
+  if(G.mode==='road'&&canRoad(i,x)&&afford(p,'road')){pay(i,'road');placeRoad(i,x);log(`${nm(i)} opened a lane`,i);G.mode=null}
+  else if(G.mode==='freeRoad'&&canRoad(i,x)){placeRoad(i,x);G.freeRoads--;log(`${nm(i)} opened a free lane`,i);if(G.freeRoads<=0||!p.pieces.road||!roadsFor(i).length)G.mode=null}
   else return;
  }else if(k==='h'){
   if(G.mode!=='robber'||x===G.robber)return;
@@ -730,29 +732,29 @@ function openTrade(){
 function openCards(){
  const i=viewer(),p=P(i),canPlay=myTurn()&&i===G.cur&&!G.mode&&(G.phase==='roll'||G.phase==='main')&&!G.devPlayed;
  const types=['knight','road','mono','plenty','vp'].filter(t=>p.dev.some(d=>d.t===t));
- const draw=()=>sheet(`${X}<h2>Your charters</h2><p>${G.deck.length} left in the deck. ${G.devPlayed?'You have already played one this turn.':'One per turn; not on the turn you buy it.'}</p>
+ const draw=()=>sheet(`${X}<h2>Your tech</h2><p>${G.deck.length} left in the deck. ${G.devPlayed?'You have already played one this turn.':'One per turn; not on the turn you buy it.'}</p>
 ${types.length?types.map(t=>{const all=p.dev.filter(d=>d.t===t).length,ready=p.dev.filter(d=>d.t===t&&d.turn<G.turn).length;
- return `<div class="dc"><b>${DEVN[t]} ×${all}</b><p>${DEVD[t]}</p>${t==='vp'?'':`<button class="sec" data-a="play" data-r="${t}" ${canPlay&&ready&&(t!=='road'||(p.pieces.road&&roadsFor(i).length))?'':'disabled'}>Play</button>`}</div>`}).join(''):'<p>No charters yet. Buy one for 1 stone, 1 wheat and 1 wool.</p>'}`,
+ return `<div class="dc"><b>${DEVN[t]} ×${all}</b><p>${DEVD[t]}</p>${t==='vp'?'':`<button class="sec" data-a="play" data-r="${t}" ${canPlay&&ready&&(t!=='road'||(p.pieces.road&&roadsFor(i).length))?'':'disabled'}>Play</button>`}</div>`}).join(''):'<p>No tech yet. Buy a card for 1 iridium, 1 rations and 1 biogel.</p>'}`,
  (a,t)=>{
   if(a!=='play')return;
-  if(t==='knight'){takeDev(i,'knight');p.knights++;log(`${nm(i)} played a Warden`,i);updateAwards();closeSheet();G.phase='robber';G.mode='robber';render();checkWin();return}
-  if(t==='road'){takeDev(i,'road');G.freeRoads=Math.min(2,p.pieces.road);G.mode='freeRoad';log(`${nm(i)} called a Causeway crew`,i);closeSheet();render();return}
-  if(t==='mono'){sheet(`<h2>Market corner</h2><p>Every opponent hands you all their cards of one resource.</p><div class="row5">${R.map(r=>`<button class="sec" data-a="m" data-r="${r}"><svg><use href="#i-${r}"/></svg>${RN[r]}</button>`).join('')}</div>`,(a,r)=>{takeDev(i,'mono');doMono(i,r);closeSheet();render()},true);return}
+  if(t==='knight'){takeDev(i,'knight');p.knights++;log(`${nm(i)} launched an Escort`,i);updateAwards();closeSheet();G.phase='robber';G.mode='robber';render();checkWin();return}
+  if(t==='road'){takeDev(i,'road');G.freeRoads=Math.min(2,p.pieces.road);G.mode='freeRoad';log(`${nm(i)} called a Lane crew`,i);closeSheet();render();return}
+  if(t==='mono'){sheet(`<h2>Embargo</h2><p>Every opponent hands you all their cards of one resource.</p><div class="row5">${R.map(r=>`<button class="sec" data-a="m" data-r="${r}"><svg><use href="#i-${r}"/></svg>${RN[r]}</button>`).join('')}</div>`,(a,r)=>{takeDev(i,'mono');doMono(i,r);closeSheet();render()},true);return}
   if(t==='plenty'){const pk=Object.fromEntries(R.map(r=>[r,0]));const d2=()=>{const s=R.reduce((a,r)=>a+pk[r],0);
-   sheet(`<h2>Bounty</h2><p>Choose 2 resources from the bank.</p>${R.map(r=>stepper(r,RN[r],pk[r],Math.min(G.bank[r],s<2?pk[r]+1:pk[r]),'m','p')).join('')}<button class="pri" data-a="ok" ${s===2?'':'disabled'}>Take them</button>`,
+   sheet(`<h2>Salvage</h2><p>Choose 2 resources from the bank.</p>${R.map(r=>stepper(r,RN[r],pk[r],Math.min(G.bank[r],s<2?pk[r]+1:pk[r]),'m','p')).join('')}<button class="pri" data-a="ok" ${s===2?'':'disabled'}>Take them</button>`,
    (a,r)=>{if(a==='m'&&pk[r])pk[r]--;if(a==='p'&&s<2&&pk[r]<G.bank[r])pk[r]++;if(a==='ok'){takeDev(i,'plenty');doPlenty(i,R.flatMap(r=>Array(pk[r]).fill(r)));closeSheet();render();return}d2()},true)};d2();return}
  });
  draw();
 }
 function showWin(){
  const order=[...Array(G.n).keys()].sort((a,b)=>vpAll(b)-vpAll(a));
- sheet(`<h2>${G.winner===G.lastHuman&&!isBot(G.winner)?(nm(G.winner)==='You'?'You win!':esc(nm(G.winner))+' wins!'):esc(nm(G.winner))+' wins'}</h2><p>Final scores, monuments revealed.</p>
-${order.map(j=>`<div class="rank"><i class="dot" style="--c:${PCOL[P(j).col]}"></i>${esc(nm(j))}<small style="color:var(--mute)">${P(j).dev.filter(d=>d.t==='vp').length} monuments${G.longest===j?' · longest road':''}${G.army===j?' · strongest watch':''}</small><b>${vpAll(j)}</b></div>`).join('')}
+ sheet(`<h2>${G.winner===G.lastHuman&&!isBot(G.winner)?(nm(G.winner)==='You'?'You win!':esc(nm(G.winner))+' wins!'):esc(nm(G.winner))+' wins'}</h2><p>Final scores, relics revealed.</p>
+${order.map(j=>`<div class="rank"><i class="dot" style="--c:${PCOL[P(j).col]}"></i>${esc(nm(j))}<small style="color:var(--mute)">${P(j).dev.filter(d=>d.t==='vp').length} relics${G.longest===j?' · longest lane':''}${G.army===j?' · biggest fleet':''}</small><b>${vpAll(j)}</b></div>`).join('')}
 <button class="pri" data-a="again">Play again</button><button class="sec" style="width:100%;margin-top:8px" data-a="setup">Change players or map</button>`,
  a=>{if(a==='again')newGame(G.opts);if(a==='setup')openNew()},true);
 }
 function openNew(){
- const o=JSON.parse(JSON.stringify(G?G.opts:{n:4,humans:[true,false,false,false],map:'starter',fast:false}));
+ const o=JSON.parse(JSON.stringify(G?G.opts:{n:4,humans:[true,false,false,false],map:'random',fast:false}));
  const draw=()=>sheet(`${X}<h2>New game</h2>
 <h3>Players</h3><div class="row">${[3,4].map(n=>`<button class="sec${o.n===n?' sel':''}" data-a="n" data-r="${n}">${n} players</button>`).join('')}</div>
 <h3>Seats</h3><p>Tap a seat to switch between a person (pass-and-play) and a computer opponent.</p><div class="col">${[...Array(o.n).keys()].map(i=>`<button class="pbtn" data-a="seat" data-r="${i}" style="--c:${PCOL[i]}"><i></i>${PNAME[i]}: ${o.humans[i]?'Person':'Computer'}</button>`).join('')}</div>
@@ -781,12 +783,12 @@ function renderBoard(){
  const r=H[G.robber];s+=`<use href="#squall" x="${r.x-30}" y="${r.y-58}" width="60" height="50"/>`;
  tg.h.forEach(h=>{s+=`<polygon class="tgth" data-k="h" data-i="${h}" points="${hexPts(H[h].x,H[h].y,S*.9)}"/>`});
  G.edges.forEach((o,e)=>{if(o==null)return;const a=V[E[e].a],b=V[E[e].b],k=.17,x1=a.x+(b.x-a.x)*k,y1=a.y+(b.y-a.y)*k,x2=b.x+(a.x-b.x)*k,y2=b.y+(a.y-b.y)*k;
-  s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1b1b1b" stroke-width="12" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PCOL[P(o).col]}" stroke-width="7" stroke-linecap="round"/>`});
+  s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PCOL[P(o).col]}" stroke-opacity=".3" stroke-width="15" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PCOL[P(o).col]}" stroke-width="6" stroke-linecap="round"/>`});
  tg.e.forEach(e=>{const a=V[E[e].a],b=V[E[e].b],k=.2,x1=a.x+(b.x-a.x)*k,y1=a.y+(b.y-a.y)*k,x2=b.x+(a.x-b.x)*k,y2=b.y+(a.y-b.y)*k;
   s+=`<line class="tgte" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="hit" data-k="e" data-i="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="26"/>`});
  G.verts.forEach((b,v)=>{if(b.o==null)return;const{x,y}=V[v],c=PCOL[P(b.o).col];
-  s+=b.k===1?`<path d="M${x-10},${y+9} V${y-2} L${x},${y-12} L${x+10},${y-2} V${y+9}Z" fill="${c}" stroke="#1b1b1b" stroke-width="2.2" stroke-linejoin="round"/>`
-   :`<path d="M${x-15},${y+11} V${y-3} L${x-7},${y-12} L${x+1},${y-3} V${y-6} H${x+15} V${y+11}Z" fill="${c}" stroke="#1b1b1b" stroke-width="2.2" stroke-linejoin="round"/><rect x="${x+4}" y="${y+1}" width="5" height="5" fill="#1b1b1b" opacity=".5"/>`});
+  s+=b.k===1?`<path d="M${x-11},${y+8} V${y+2} A11,11 0 0 1 ${x+11},${y+2} V${y+8}Z" fill="${c}" stroke="#05070f" stroke-width="2.2" stroke-linejoin="round"/><path d="M${x-5},${y-3} A6,6 0 0 1 ${x+1},${y-7}" stroke="#fff9" stroke-width="2" fill="none"/>`
+   :`<path d="M${x-16},${y+11} V${y+4} A8,8 0 0 1 ${x-2},${y+1} V${y-14} H${x+5} V${y-1} A9,9 0 0 1 ${x+16},${y+4} V${y+11}Z" fill="${c}" stroke="#05070f" stroke-width="2.2" stroke-linejoin="round"/><circle cx="${x+1.5}" cy="${y-16}" r="3" fill="#fff"/>`});
  tg.v.forEach(v=>{const{x,y}=V[v];s+=`<circle class="tgt" cx="${x}" cy="${y}" r="9"/><circle class="hit" data-k="v" data-i="${v}" cx="${x}" cy="${y}" r="22"/>`});
  $('layer').innerHTML=s;
 }
@@ -796,7 +798,7 @@ function render(){
  const vw=viewer();
  renderBoard();
  $('players').style.setProperty('--n',G.n);
- $('players').innerHTML=G.players.map((p,i)=>`<div class="pl${i===G.cur?' on':''}" style="--c:${PCOL[p.col]}"><div class="pn"><i></i>${esc(p.name)}</div><div class="pv">${i===vw?vpAll(i):vpPub(i)}<small>pts</small></div><div class="ps">${hsize(p)} cards · ${p.dev.length} ch · ${p.knights} w · ${p.rl} rd</div><div class="pb">${G.longest===i?'<span>Road +2</span>':''}${G.army===i?'<span>Watch +2</span>':''}</div></div>`).join('');
+ $('players').innerHTML=G.players.map((p,i)=>`<div class="pl${i===G.cur?' on':''}" style="--c:${PCOL[p.col]}"><div class="pn"><i></i>${esc(p.name)}</div><div class="pv">${i===vw?vpAll(i):vpPub(i)}<small>pts</small></div><div class="ps">${hsize(p)} cards · ${p.dev.length} tech · ${p.rl} lane</div><div class="pb">${G.longest===i?'<span>Lane +2</span>':''}${G.army===i?'<span>Fleet +2</span>':''}</div></div>`).join('');
  const d=G.dice;
  $('dice').innerHTML=d?d.map((n,k)=>`<div class="die${k?' red':''}${G.diceAnim?' roll':''}" aria-label="Die ${n}">${[...Array(9)].map((_,j)=>`<i class="${FACES[n].includes(j)?'on':''}"></i>`).join('')}</div>`).join(''):'';
  G.diceAnim=false;
@@ -814,7 +816,7 @@ function render(){
  ['road','village','town'].forEach(m=>$('a-'+m).classList.toggle('act',me&&G.mode===m));
  $('a-trade').disabled=!main;
  $('a-cards').disabled=!vp.dev.length;
- $('a-cards').textContent=`Charters (${vp.dev.length})`;
+ $('a-cards').textContent=`Tech (${vp.dev.length})`;
  const am=$('a-main');
  am.textContent=me&&G.phase==='roll'?'Roll dice':'End turn';
  am.disabled=!(me&&(G.phase==='roll'||(G.phase==='main'&&!G.mode)));
@@ -827,15 +829,15 @@ function statusText(){
  if(!myTurn())return G.phase==='discard'?'Waiting for discards…':`${n} is ${G.phase==='setup'?'choosing a spot':'taking their turn'}…`;
  const who=n==='You'?'':n+': ';
  switch(G.mode){
-  case 'setupVillage':return who+`Place your ${G.setupIdx<G.n?'first':'second'} village on a glowing corner`;
-  case 'setupRoad':return who+'Add a road touching it';
-  case 'road':return 'Tap a glowing edge to build a road';
-  case 'freeRoad':return `Causeway crew: place ${G.freeRoads} free road${G.freeRoads>1?'s':''}`;
-  case 'village':return 'Tap a glowing corner to build a village';
-  case 'town':return 'Tap one of your villages to raise a town';
-  case 'robber':return 'Move the squall: tap any tile';
+  case 'setupVillage':return who+`Place your ${G.setupIdx<G.n?'first':'second'} outpost on a glowing junction`;
+  case 'setupRoad':return who+'Add a lane touching it';
+  case 'road':return 'Tap a glowing edge to open a lane';
+  case 'freeRoad':return `Lane crew: open ${G.freeRoads} free lane${G.freeRoads>1?'s':''}`;
+  case 'village':return 'Tap a glowing junction to build an outpost';
+  case 'town':return 'Tap one of your outposts to found a colony';
+  case 'robber':return 'Move the raider: tap any sector';
  }
- if(G.phase==='roll')return who+'Roll the dice, or play a Warden first';
+ if(G.phase==='roll')return who+'Roll the dice, or launch an Escort first';
  if(G.phase==='discard')return 'Waiting for discards…';
  return who+'Build, trade, or end your turn';
 }
@@ -846,7 +848,7 @@ function boot(d){
  let s=d&&d.G;
  if(!s){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
  if(s&&s.v===1&&s.players&&s.phase!=='over'){G=s;resume()}
- else newGame({n:4,humans:[true,false,false,false],map:'starter',fast:false});
+ else newGame({n:4,humans:[true,false,false,false],map:'random',fast:false});
 }
 window.claude?.hot?.snapshot?.(()=>({G}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
