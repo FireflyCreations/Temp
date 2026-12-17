@@ -26,6 +26,19 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
 #top{display:flex;justify-content:space-between;align-items:center;padding:6px var(--pad) 0}
 #top .disp{font-size:22px;color:var(--lava)}
 #menu{background:var(--rock);color:var(--ink);min-width:44px;padding:0 12px}
+#spot{position:fixed;inset:0;z-index:8;display:grid;place-items:center;background:#0a0605eb;padding:20px;text-align:center;cursor:pointer}
+#spot[hidden]{display:none}
+#spot .sc{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#spot .card{width:124px;height:178px;cursor:pointer}
+#spot .card svg{width:84px;height:84px}
+#spot .sc.many .card{width:92px;height:132px}#spot .sc.many .card svg{width:60px;height:60px}#spot .sc.many small{display:none}
+#spot p{font:400 24px/1.2 'Lilita One',sans-serif;margin:18px auto 6px;max-width:20ch}
+#spot small{color:var(--dim);font-size:13px}
+#spot.in .sc{animation:deal .35s ease-out}#spot.in p{animation:up .3s ease-out}
+@keyframes deal{from{transform:scale(.5) translateY(40px);opacity:0}}
+.card.back{padding:0;overflow:hidden;background:var(--lava)}.card.back svg{width:100%!important;height:100%!important;margin:0}
+#paceSeg button{width:auto;padding:0 14px}
+
 #opps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:6px var(--pad)}
 .opp{width:72px;text-align:center;padding:4px 4px 3px;border-radius:14px;background:var(--rock);box-shadow:inset 0 0 0 2px transparent;position:relative;transition:box-shadow .2s,opacity .3s}
 .opp.turn{box-shadow:inset 0 0 0 3px var(--ember)}
@@ -110,7 +123,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
 </head>
 <body>
 <div id="app">
-  <header id="top"><span class="disp">Lava Beans</span><button id="menu" aria-label="Menu">Menu</button></header>
+  <header id="top"><span class="disp">Lava Beans</span><button id="menu">Menu</button></header>
   <section id="opps" aria-label="Opponents"></section>
   <section id="table">
     <svg class="scene" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -151,6 +164,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
   <h1>Lava Beans</h1>
   <p>Draw cards, dodge the eruption, and be the last bean standing.</p>
   <div class="seg" id="opN"><span>Opponents</span><button aria-pressed="false">1</button><button aria-pressed="false">2</button><button aria-pressed="true">3</button><button aria-pressed="false">4</button></div>
+  <div class="seg" id="paceSeg"><span>Pace</span><button data-p="relaxed">Relaxed</button><button data-p="normal">Normal</button><button data-p="quick">Quick</button></div>
   <div class="stack">
     <button id="go">Start game</button>
     <button id="cont" class="ghost" hidden>Continue game</button>
@@ -158,6 +172,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
   </div>
 </div>
 <div id="modal" hidden><div class="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="spot" hidden role="status" aria-live="assertive"><div><div class="sc"></div><p></p><small>Tap to skip</small></div></div>
 <div id="flash"></div>
 <script>
 {
@@ -217,9 +232,14 @@ const cardHTML=(c,big,extra='')=>{const t=T[c.t];return `<div class="card k-${t.
 
 let G=null,runToken=0,paused=false,waiters=[],endHuman=null,busy=false,sel=[],lastHandIds=new Set(),opponents=3,savedSnap=null;
 
+const PACE={relaxed:1.7,normal:1,quick:.5};
+let pace='relaxed';try{pace=PACE[localStorage.getItem('lavaBeansPace')]?localStorage.getItem('lavaBeansPace'):pace}catch(e){}
+let skipFn=null;
+const fac=()=>PACE[pace]*(G&&G.fast?.35:1);
 async function sleep(ms){
   const t=runToken;
-  await new Promise(r=>setTimeout(r,G&&G.fast?ms/3:ms));
+  await new Promise(r=>{const h=setTimeout(r,ms*fac());skipFn=()=>{clearTimeout(h);r()}});
+  skipFn=null;
   while(paused)await new Promise(r=>waiters.push(r));
   if(t!==runToken)throw 'stale';
 }
@@ -238,6 +258,27 @@ function known(p){const out=[];for(let i=0;i<p.know.length;i++){const c=G.deck[G
 const sorted=h=>h.slice().sort((a,b)=>ORD.indexOf(a.t)-ORD.indexOf(b.t));
 
 function say(m){G.log.push(m);if(G.log.length>30)G.log.shift();renderLog()}
+let BACK='';
+async function spot(cards,text,ms=1500){
+  const s=$('spot'),list=cards||[];
+  s.querySelector('.sc').className='sc'+(list.length>3?' many':'');
+  s.querySelector('.sc').innerHTML=list.map(c=>c==='back'?`<div class="card big back">${BACK}</div>`:cardHTML(c,true)).join('');
+  s.querySelector('p').textContent=text;
+  s.hidden=false;s.classList.remove('in');void s.offsetWidth;s.classList.add('in');
+  try{await sleep(ms)}finally{s.hidden=true}
+}
+async function tell(text,cards,ms=1400){say(text);render();await spot(cards,text,ms)}
+function fly(p){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const from=$('deck'),to=p.human?$('hand'):document.querySelectorAll('.opp')[G.players.filter(q=>!q.human).indexOf(p)];
+  if(!to||!from.animate)return;
+  const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
+  const el=document.createElement('div');el.innerHTML=BACK;
+  el.style.cssText=`position:fixed;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;z-index:7;pointer-events:none;border-radius:14px;overflow:hidden`;
+  document.body.appendChild(el);
+  const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+Math.min(b.height,140)/2-(a.top+a.height/2);
+  el.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(.35)`,opacity:.5}],{duration:650*PACE[pace],easing:'ease-in'}).onfinish=()=>el.remove();
+}
 
 /* ---------- setup ---------- */
 function build(nBots){
@@ -305,21 +346,22 @@ async function draw(p){
   const c=G.deck.pop();
   G.players.forEach(q=>{if(q.know[0]===c.id)q.know.shift();else q.know=[]});
   if(c.t!=='eruption'){
+    fly(p);
+    if(!p.human)await sleep(350);
     p.hand.push(c);
     say(p.human?`You drew ${T[c.t].n}.`:`${p.name} drew a card.`);
-    render();return 'ok';
+    render();if(!p.human)await sleep(500);return 'ok';
   }
   boomFx();
-  say(`${who(p)} drew an Eruption!`);render();
-  await sleep(900);
+  await tell(`${who(p)} drew an Eruption!`,[c],1600);
   const b=p.hand.findIndex(x=>x.t==='bucket');
   if(b<0){
     p.alive=false;G.discard.push(...p.hand,c);p.hand=[];
-    say(p.human?'No Bucket — you’re out!':`${p.name} had no Bucket and is out!`);
-    render();await sleep(700);return 'dead';
+    await tell(p.human?'No Bucket — you’re toast!':`${p.name} had no Bucket and is toast!`,[c],1600);
+    return 'dead';
   }
-  G.discard.push(p.hand.splice(b,1)[0]);
-  say(`${who(p)} doused it with a Bucket.`);render();
+  const bk=p.hand.splice(b,1)[0];G.discard.push(bk);
+  await tell(`${who(p)} doused it with a Bucket!`,[bk],1300);
   let pos;
   if(p.human){
     const n=G.deck.length;
@@ -327,14 +369,14 @@ async function draw(p){
     pos=await ask({title:'Hide the Eruption',text:`Slip it back into the pile of ${n} cards. Nobody else sees where.`,buttons:opts});
     if(pos<0)pos=rnd(n+1);
   }else{
-    await sleep(500);
     pos=Math.random()<.5?0:rnd(G.deck.length+1);
   }
   G.deck.splice(G.deck.length-pos,0,c);
   G.players.forEach(q=>q.know=[]);
   if(pos===0)p.know=[c.id];
-  say(p.human?`You hid it ${pos===0?'right on top':'in the pile'}.`:`${p.name} hid it back in the pile.`);
-  render();return 'ok';
+  if(p.human){say(`You hid it ${pos===0?'right on top':'in the pile'}.`);render()}
+  else await tell(`${p.name} secretly hid the Eruption back in the pile.`,['back'],1400);
+  return 'ok';
 }
 
 /* ---------- playing cards ---------- */
@@ -353,41 +395,41 @@ function pool(exclude){const ids=new Set(exclude.map(c=>c.id));return [...new Ma
 async function act(p,cards,target,named){
   cards.forEach(c=>{p.hand.splice(p.hand.indexOf(c),1);G.discard.push(c)});
   const t=combo(cards);
-  say(`${who(p)} play${p.human?'':'s'} ${label(cards)}${target?` on ${obj(target)}`:''}${named?`, asking for ${T[named].n}`:''}.`);
-  render();await sleep(p.human?250:600);
+  const msg=`${who(p)} play${p.human?'':'s'} ${label(cards)}${target?` on ${obj(target)}`:''}${named?`, asking for ${T[named].n}`:''}.`;
+  if(p.human){say(msg);render();await sleep(250)}else await tell(msg,cards,1700);
   const ok=await nahChain(p,t,target,cards);
   render();
   if(!ok)return null;
   switch(t){
-    case 'duck':say(`${who(p)} duck${p.human?'':'s'} out of drawing.`);return {kind:'duck'};
+    case 'duck':say(`${who(p)} duck${p.human?'':'s'} out of drawing.`);render();return {kind:'duck'};
     case 'potato':return {kind:'potato'};
     case 'quake':shuffle(G.deck);G.players.forEach(q=>q.know=[]);say('The ground rumbles. The pile is shuffled.');quakeFx();render();return null;
-    case 'spyglass':{const top=G.deck.slice(-3).reverse();p.know=top.map(c=>c.id);if(p.human)await peek(top);else say(`${p.name} peeks at the top of the pile.`);render();return null}
+    case 'spyglass':{const top=G.deck.slice(-3).reverse();p.know=top.map(c=>c.id);if(p.human)await peek(top);render();return null}
     case 'bribe':{
       if(!target.hand.length){say(`${target.name} has nothing to give.`);return null}
       const c=target.human?await ask({title:`${p.name} bribes you`,text:'Pick a card to hand over.',cards:sorted(target.hand)}):worst(target);
       target.hand.splice(target.hand.indexOf(c),1);p.hand.push(c);
-      say(p.human?`${target.name} hands you ${T[c.t].n}.`:target.human?`You hand ${p.name} your ${T[c.t].n}.`:`${target.name} hands ${p.name} a card.`);
-      render();return null}
+      await tell(p.human?`${target.name} hands you ${T[c.t].n}.`:target.human?`You hand ${p.name} your ${T[c.t].n}.`:`${target.name} hands ${p.name} a card.`,[p.human||target.human?c:'back'],1300);
+      return null}
     case 'pair':{
       if(!target.hand.length){say(`${target.name} has nothing to steal.`);return null}
       const c=target.hand[rnd(target.hand.length)];
       target.hand.splice(target.hand.indexOf(c),1);p.hand.push(c);
-      say(p.human?`You steal ${T[c.t].n} from ${target.name}!`:target.human?`${p.name} steals your ${T[c.t].n}!`:`${p.name} steals a card from ${target.name}.`);
-      render();return null}
+      await tell(p.human?`You steal ${T[c.t].n} from ${target.name}!`:target.human?`${p.name} steals your ${T[c.t].n}!`:`${p.name} steals a card from ${target.name}.`,[p.human||target.human?c:'back'],1400);
+      return null}
     case 'triple':{
       const c=target.hand.find(x=>x.t===named);
-      if(!c){say(`${target.human?'You don’t':target.name+' doesn’t'} have ${T[named].n}. No luck!`);return null}
+      if(!c){await tell(`${target.human?'You don’t':target.name+' doesn’t'} have ${T[named].n}. No luck!`,null,1200);return null}
       target.hand.splice(target.hand.indexOf(c),1);p.hand.push(c);
-      say(`${target.human?'You hand':target.name+' hands'} ${obj(p)} ${T[named].n}.`);
-      render();return null}
+      await tell(`${target.human?'You hand':target.name+' hands'} ${obj(p)} ${T[named].n}.`,[c],1300);
+      return null}
     case 'five':{
       const opts=pool(cards);
       if(!opts.length){say('There’s nothing worth taking in the played pile.');return null}
       const c=p.human?await ask({title:'Take a card',text:'Pick any card from the played pile.',cards:sorted(opts)}):opts.slice().sort((a,b)=>(VAL[b.t]||1)-(VAL[a.t]||1))[0];
       G.discard.splice(G.discard.indexOf(c),1);p.hand.push(c);
-      say(`${who(p)} take${p.human?'':'s'} ${T[c.t].n} from the played pile.`);
-      render();return null}
+      await tell(`${who(p)} take${p.human?'':'s'} ${T[c.t].n} from the played pile.`,[c],1300);
+      return null}
   }
   return null;
 }
@@ -409,10 +451,9 @@ async function nahChain(actor,t,target,cards){
       }
     }
     if(!r)break;
-    G.discard.push(r.hand.splice(r.hand.findIndex(c=>c.t==='nah'),1)[0]);
+    const nc=r.hand.splice(r.hand.findIndex(c=>c.t==='nah'),1)[0];G.discard.push(nc);
     blocked=!blocked;last=r;
-    say(blocked?`${who(r)} play${r.human?'':'s'} Nah and block${r.human?'':'s'} ${actor===r?'it':whose(actor)+' '+label(cards).replace(/^a /,'')}.`:`${who(r)} play${r.human?'':'s'} Nah right back. It’s on again!`);
-    render();await sleep(700);
+    {const m=blocked?`${who(r)} play${r.human?'':'s'} Nah and block${r.human?'':'s'} ${actor===r?'it':whose(actor)+' '+label(cards).replace(/^a /,'')}.`:`${who(r)} play${r.human?'':'s'} Nah right back. It’s on again!`;if(r.human){say(m);render();await sleep(400)}else await tell(m,[nc],1500)}
   }
   return !blocked;
 }
@@ -600,10 +641,16 @@ $('drawBtn').onclick=onDraw;
 $('playBtn').onclick=onPlay;
 $('hand').onclick=e=>{const c=e.target.closest('.card');if(c)onCard(+c.dataset.id)};
 $('hand').onkeydown=e=>{const c=e.target.closest('.card');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();onCard(+c.dataset.id)}};
+BACK=$('deck').querySelector('svg').outerHTML;
+$('spot').onclick=()=>skipFn&&skipFn();
+function setPace(v){pace=v;try{localStorage.setItem('lavaBeansPace',v)}catch(e){}document.querySelectorAll('#paceSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===v))}
+setPace(pace);
+$('paceSeg').onclick=e=>{const b=e.target.closest('button');if(b)setPace(b.dataset.p)};
 $('menu').onclick=async()=>{
   if(!G||!$('modal').hidden)return;
   paused=true;
-  const v=await ask({title:'Paused',buttons:[{label:'Resume',value:'r'},{label:'How to play',value:'h',cls:'ghost'},{label:'Quit to menu',value:'q',cls:'ghost'}]});
+  const v=await ask({title:'Paused',buttons:[{label:'Resume',value:'r'},{label:`Pace: ${pace[0].toUpperCase()+pace.slice(1)}`,value:'p',cls:'ghost'},{label:'How to play',value:'h',cls:'ghost'},{label:'Quit to menu',value:'q',cls:'ghost'}]});
+  if(v==='p'){const n=await ask({title:'Pace',text:'How fast the other beans move.',buttons:Object.keys(PACE).map(k=>({label:k[0].toUpperCase()+k.slice(1)+(k===pace?' ✓':''),value:k,cls:k===pace?'':'ghost'}))});setPace(n)}
   if(v==='h')await rules();
   if(v==='q'){showStart();return}
   resume();
