@@ -40,7 +40,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
 #spot.in .sc{animation:deal .35s ease-out}#spot.in p{animation:up .3s ease-out}
 @keyframes deal{from{transform:scale(.5) translateY(40px);opacity:0}}
 .card.back{padding:0;overflow:hidden;background:var(--lava)}.card.back svg{width:100%!important;height:100%!important;margin:0}
-#paceSeg button{width:auto;padding:0 14px}
+#paceSeg button,#expSeg button{width:auto;padding:0 14px}
 
 #opps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:6px var(--pad)}
 .opp{width:72px;text-align:center;padding:4px 4px 3px;border-radius:14px;background:var(--rock);box-shadow:inset 0 0 0 2px transparent;position:relative;transition:box-shadow .2s,opacity .3s}
@@ -167,6 +167,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:2
   <h1>Lava Beans</h1>
   <p>Draw cards, dodge the eruption, and be the last bean standing.</p>
   <div class="seg" id="opN"><span>Opponents</span><button aria-pressed="false">1</button><button aria-pressed="false">2</button><button aria-pressed="true">3</button><button aria-pressed="false">4</button></div>
+  <div class="seg" id="expSeg"><span>Aftershock expansion</span><button data-e="0">Off</button><button data-e="1">On</button></div>
   <div class="seg" id="paceSeg"><span>Pace</span><button data-p="relaxed">Relaxed</button><button data-p="normal">Normal</button><button data-p="quick">Quick</button></div>
   <div class="stack">
     <button id="go">Start game</button>
@@ -196,11 +197,18 @@ const T={
   has:{n:'Has-Bean',c:'#c99a10',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.',f:'Peaked at the 2009 science fair. Still brings it up.'},
   gassy:{n:'Gassy Bean',c:'#9bbf3a',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.',f:'The musical fruit. Tone deaf.'},
   jitter:{n:'Jitter Bean',c:'#7a4a2a',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.',f:'Espresso number six. Can hear colours now.'},
-  refried:{n:'Refried',pl:'Refried Beans',c:'#7a5c8a',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.',f:'Refried twice. Still in pyjamas. Thriving, honestly.'}
+  refried:{n:'Refried',pl:'Refried Beans',c:'#7a5c8a',k:'pet',s:'Combo card',d:'Does nothing on its own. Use it in a combo: 2 matching cards steal a random card, 3 matching let you name a card to take, 5 different let you dig through the played pile.',f:'Refried twice. Still in pyjamas. Thriving, honestly.'},
+  rumble:{n:'Rumble',k:'boom',c:'#8a2a0a',s:'2nd draw: out!',d:'The first time it’s drawn, it goes back in the pile face-up where everyone can see it. The second time, you’re out — a Bucket can’t save you.',f:'It’s fine. It’s just rumbling. It’s fine.'},
+  uturn:{n:'U-Turn',k:'act',c:'#5ec4a8',s:'Reverse, no draw',d:'Reverse the turn order and end your turn without drawing.',f:'Nope. Backing out of this whole thing.'},
+  backdoor:{n:'Back Door',k:'act',c:'#9a7a5a',s:'Draw from bottom',d:'End your turn by drawing the bottom card of the pile instead of the top.',f:'Left without saying goodbye. Classic.'},
+  warp:{n:'Time Warp',k:'act',c:'#b7a2e8',s:'Rearrange top 3',d:'Look at the top 3 cards and put them back in any order you like.',f:'Fixed the timeline. Broke three others.'},
+  sniper:{n:'Sniper Spud',k:'act',c:'#e05a3a',s:'Pick who takes 2',d:'End your turn without drawing. Pick any player — they take 2 turns.',f:'Nothing personal. Okay, a little personal.'},
+  mystery:{n:'Mystery',pl:'Mystery beans',k:'pet',c:'#5a5a6a',s:'Wild bean',d:'Wild card: counts as any bean card in a pair or three of a kind.',f:'Could be anyone. Probably a pinto.'}
 };
+const EXP=['rumble','uturn','backdoor','warp','sniper','mystery'];
 const ORD=Object.keys(T);
 const PETS=['human','has','gassy','jitter','refried'];
-const VAL={bucket:10,nah:7,potato:6,duck:5,spyglass:4,bribe:3,quake:3};
+const VAL={bucket:10,nah:7,potato:6,sniper:6,duck:5,uturn:5,backdoor:5,spyglass:4,warp:4,bribe:3,quake:3,mystery:3};
 const BOTS=[{name:'Pinto',col:'#d9a77a',face:'smug'},{name:'Lima',col:'#b9d77e',face:'deadpan'},{name:'Navy',col:'#efe6d2',face:'wired'},{name:'Adzuki',col:'#a8323e',face:'cool'}];
 const K='#2a1d18';
 const DK='stroke="#2a1d18" stroke-linecap="round" stroke-linejoin="round" fill="none"';
@@ -213,6 +221,8 @@ const FACE={
   smug:c=>`${LIDS(c)}<path d="M3.6 -9.2 q2.6 -1.8 5.2 -.2" ${DK} stroke-width="1.4"/><path d="M0 2.6 Q3.8 4.8 7 1" ${DK} stroke-width="1.8"/>`,
   wired:`<circle cx="-1.2" cy="-5" r="3.5" fill="#fff" stroke="${K}" stroke-width=".6"/><circle cx="6.8" cy="-5" r="3.5" fill="#fff" stroke="${K}" stroke-width=".6"/><circle cx="-1.2" cy="-5" r=".9" fill="${K}"/><circle cx="6.8" cy="-5" r=".9" fill="${K}"/><rect x="-.6" y="1.4" width="7.4" height="3.6" rx="1" fill="#fff" stroke="${K}" stroke-width="1"/><path d="M1.9 1.4 v3.6 M4.3 1.4 v3.6" stroke="${K}" stroke-width=".8"/>`,
   sad:`<circle cx="-1" cy="-4.5" r="1.7" fill="${K}"/><circle cx="6" cy="-4.5" r="1.7" fill="${K}"/><path d="M-3.6 -7.6 L.4 -9.4 M9 -7.6 L5 -9.4" ${DK} stroke-width="1.5"/><path d="M0 4 Q3 1.6 6 4" ${DK} stroke-width="1.8"/><path d="M-2 -1.5 q-1.3 2.6 0 3.2 q1.3 -.6 0 -3.2Z" fill="#2ec4d6"/>`,
+  dizzy:`<circle cx="-1" cy="-5" r="2.4" fill="none" stroke="${K}" stroke-width="1"/><circle cx="-1" cy="-5" r=".9" fill="${K}"/><circle cx="6.5" cy="-5" r="2.4" fill="none" stroke="${K}" stroke-width="1"/><circle cx="6.5" cy="-5" r=".9" fill="${K}"/><path d="M-.5 3.4 q1.5 -1.6 3 0 t3 0" ${DK} stroke-width="1.5"/>`,
+  mask:`<rect x="-5" y="-8.4" width="15" height="6" rx="3" fill="#7a5c8a"/><path d="M-2 -5.6 q1.5 1 3 0 M4.5 -5.6 q1.5 1 3 0" stroke="#fff" stroke-width=".9" fill="none"/><path d="M.5 3.4 h5" ${DK} stroke-width="1.8"/>`,
   cool:`<rect x="-4.5" y="-8" width="6.5" height="4.5" rx="1.5" fill="${K}"/><rect x="3.5" y="-8" width="6.5" height="4.5" rx="1.5" fill="${K}"/><path d="M2 -6.5 h1.5" stroke="${K}" stroke-width="1.5"/><path d="M0 2.4 Q3.8 4.8 7 1" ${DK} stroke-width="1.8"/>`
 };
 const BODY='M0 -17 C10 -17 14 -8 13 2 C12 12 6 17 -1 17 C-9 17 -13 11 -12 5 C-11 1 -7 0 -7 -3 C-7 -6 -12 -8 -11 -12 C-10 -16 -5 -17 0 -17Z';
@@ -235,19 +245,86 @@ const ART={
   jitter:`<path d="M10 20 l-4 -2 M9 28 h-5 M50 20 l4 -2 M51 28 h5" stroke="#e89a10" stroke-width="2" stroke-linecap="round"/>${bean({c:'#7a4a2a',face:'wired',arms:'M-10 3 L-17 -2 M12 0 L19 -5'})}<rect x="8" y="22" width="7" height="8" rx="1.2" fill="#fff" stroke="${K}" stroke-width="1"/><rect x="45" y="18" width="7" height="8" rx="1.2" fill="#fff" stroke="${K}" stroke-width="1"/><rect x="5" y="50" width="6" height="7" rx="1" fill="#fff" stroke="${K}" stroke-width=".9"/><rect x="48" y="50" width="6" height="7" rx="1" fill="#fff" stroke="${K}" stroke-width=".9"/><rect x="41" y="52" width="6" height="5" rx="1" fill="#fff" stroke="${K}" stroke-width=".9" transform="rotate(80 44 54.5)"/>`,
   refried:`<rect x="3" y="30" width="54" height="18" rx="5" fill="#7a5c8a"/><rect x="3" y="22" width="11" height="26" rx="5" fill="#8a6c9a"/><rect x="46" y="26" width="11" height="22" rx="5" fill="#8a6c9a"/><rect x="7" y="48" width="4" height="5" fill="#4a3a5a"/><rect x="49" y="48" width="4" height="5" fill="#4a3a5a"/>${bean({x:30,y:27,r:-78,s:.95,c:'#a8323e',face:'deadpan',arms:'M-10 3 L-14 12 M12 0 L19 3',legs:'M-4 16 L-5 22 M5 16 L6 22'})}<rect x="40" y="10" width="6" height="9" rx="1.3" fill="#c0c7cc"/><rect x="40" y="12" width="6" height="3" fill="#2ec4d6"/><path d="M14 18 q2 -2 4 0" stroke="${K}" stroke-width=".8" fill="none"/>`
 };
+const NOTE=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0 v-8 l5 -1.5 v8" stroke="${K}" stroke-width="1.3" fill="none"/><ellipse cx="-1.2" cy="0" rx="1.8" ry="1.3" fill="${K}"/><ellipse cx="3.8" cy="-1.5" rx="1.8" ry="1.3" fill="${K}"/></g>`;
+const T6=(x,y,t,sz=6,col=K,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${sz}" font-family="Lilita One,Impact,sans-serif" fill="${col}">${t}</text>`;
+Object.assign(ART,{
+  rumble:`<path d="M2 14 l3 3 M2 24 h4 M58 14 l-3 3 M58 24 h-4" stroke="#e89a10" stroke-width="2" stroke-linecap="round"/><path d="M5 50 L22 14 L38 14 L55 50Z" fill="#4a3027"/><path d="M22 14 L38 14 L34 20 L30 16 L26 21Z" fill="#ff5a1f"/><path d="M27 23 l3 5 l-2 4 l3 5 M41 31 l-3 4 l2 3 M18 38 l3 2" stroke="#ff5a1f" stroke-width="1.5" fill="none"/><path d="M26 10 q-2 -4 1 -7 M33 10 q2 -4 -1 -7" stroke="#8a8078" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="0" y="50" width="60" height="10" fill="#6b4434"/>${bean({x:46,y:42,s:.5,c:'#f2c14e',face:'shock',arms:'M-10 3 L0 8 M12 0 L3 8'})}${DROP(54,30,.7)}`,
+  uturn:`<path d="M44 26 V18 a11 11 0 0 0 -22 0 v6" stroke="#5ec4a8" stroke-width="4.5" fill="none"/><path d="M15 22 l7 8 l7 -8Z" fill="#5ec4a8"/>${bean({x:32,y:38,s:.85,c:'#efe6d2',face:'deadpan',arms:'M-10 3 L-16 -2 M12 0 L18 -5',legs:'M-4 16 L-9 21 M5 16 L1 22'})}<path d="M48 44 h7 M50 49 h7" stroke="#c9a27e" stroke-width="1.6" stroke-linecap="round"/>`,
+  backdoor:`<rect x="32" y="2" width="18" height="6" fill="#2f8f3a"/>${T6(41,6.6,'EXIT',5,'#fff')}<rect x="30" y="9" width="24" height="47" fill="${K}"/><path d="M54 9 L45 13 V52 L54 56Z" fill="#9a7a5a"/><circle cx="47" cy="34" r="1.3" fill="#ffd23f"/>${bean({x:30,y:34,c:'#d9a77a',face:'smug',arms:'M-10 3 L-16 -3 M12 0 L16 8',legs:'M-4 16 L-10 21 M5 16 L10 22'})}`,
+  warp:`<circle cx="30" cy="30" r="25" fill="none" stroke="#b7a2e8" stroke-width="2" stroke-dasharray="5 4"/><circle cx="30" cy="30" r="19" fill="none" stroke="#d8cbf5" stroke-width="1.5" stroke-dasharray="3 3"/>${bean({x:27,y:34,c:'#9fd3ff',face:'wired',arms:'M-10 3 L-16 9 M12 0 L18 -3',on:'<path d="M-7 -15 l-4 -6 M-2 -17 l-1 -8 M3 -17 l2 -7 M8 -15 l5 -5" stroke="#2a1d18" stroke-width="1.6" stroke-linecap="round"/>'})}<path d="M44 23 h10 l-5 6.5 l5 6.5 h-10 l5 -6.5Z" fill="#ffd23f" stroke="${K}" stroke-width=".9"/>`,
+  sniper:`${bean({x:20,y:34,c:'#b9d77e',face:'smug',arms:'M-10 3 L-3 1 M12 0 L22 8',on:'<rect x="-12" y="-12.5" width="26" height="4" fill="#2f8f3a"/><path d="M-12 -10.5 l-4 3 M-12 -10.5 l-5 -1" stroke="#2f8f3a" stroke-width="1.6"/>'})}<path d="M44 52 V40 M44 40 L39 29 M44 40 L50 29" stroke="#6b4a2f" stroke-width="2.6" stroke-linecap="round"/><path d="M39 29 Q33 33 27 35 M50 29 Q38 37 27 35" stroke="#c0392b" stroke-width="1"/><ellipse cx="27" cy="35" rx="4.5" ry="3.2" fill="#c98b4f"/>`,
+  mystery:`${T6(9,18,'?',13,'#8a7aa8')}${T6(52,14,'?',10,'#8a7aa8')}${T6(50,48,'?',12,'#8a7aa8')}${bean({c:'#8a7aa8',face:'<circle cx="-1" cy="-5" r="1.3" fill="#2a1d18"/><circle cx="6.5" cy="-5" r="1.3" fill="#2a1d18"/>',arms:'M-10 3 L-17 6 M12 0 L18 6',on:'<circle cx="-1" cy="-5" r="3.2" fill="none" stroke="#2a1d18" stroke-width="1.4"/><circle cx="6.5" cy="-5" r="3.2" fill="none" stroke="#2a1d18" stroke-width="1.4"/><path d="M2.2 -5 h1.1 M-4.2 -5 l-3 -1" stroke="#2a1d18" stroke-width="1.2"/><path d="M-3.5 -9.5 h5 M3.8 -9.5 h5" stroke="#2a1d18" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="3" cy="-.6" rx="2.4" ry="3" fill="#e8a08a"/><path d="M-2.5 3 q2.7 -2 5.5 0 q2.7 -2 5.5 0 q-2.7 3 -5.5 1 q-2.8 2 -5.5 -1Z" fill="#2a1d18"/>'})}`
+});
+const ALT={
+  eruption:[
+    [`<path d="M20 14 q-3 -5 1 -9 q2 4 -1 9 M30 12 q-3 -5 1 -9 M40 15 q-3 -5 1 -8" stroke="#8a8078" stroke-width="2" fill="none" stroke-linecap="round"/>${bean({c:'#6b5a52',face:'deadpan',arms:'M-10 3 L-17 8 M12 0 L18 -10'})}<path d="M48 25 v-12" stroke="#c9a27e" stroke-width="1.4"/><path d="M48 13 l8 2 l-8 3Z" fill="#fff"/><path d="M22 40 l3 2 M33 44 l2 -2 M25 24 l2 1" stroke="#ff5a1f" stroke-width="1.3"/>`,'Well done. Not the good kind.'],
+    [`<path d="M8 46 L24 16 L36 16 L52 46Z" fill="#4a3027"/><path d="M24 16 L36 16 L30 5Z" fill="#ff5a1f"/><circle cx="23" cy="6" r="3" fill="#ffb02e"/><circle cx="38" cy="4" r="2.5" fill="#ffb02e"/><path d="M30 16 Q26 30 32 42" stroke="#ff5a1f" stroke-width="3" fill="none"/>${bean({x:24,y:36,c:'#ff7eb6',face:'happy',arms:'M-10 3 L-16 9 M12 0 L22 -14'})}<rect x="44" y="15" width="8" height="13" rx="1.5" fill="${K}"/><rect x="45" y="16.5" width="6" height="9" fill="#9fd3ff"/>`,'Worth it for the photo.']
+  ],
+  bucket:[
+    [`<path d="M32 57 L41 41 L49 41 L58 57Z" fill="#6b4434"/><path d="M41 41 h8 l-4 5Z" fill="#ff5a1f"/><path d="M41 37 q2 -3 0 -6 M48 37 q2 -3 0 -6" stroke="#9a8f86" stroke-width="1.5" fill="none"/>${bean({x:18,y:34,c:'#b9d77e',face:'smug',arms:'M-10 3 L-16 9 M12 0 L18 -8'})}<g transform="rotate(40 36 22)"><path d="M29 16 H43 L41 28 H31Z" fill="#3a86c8"/><rect x="28" y="14.5" width="16" height="2.5" rx="1" fill="#2c6aa0"/></g><path d="M43 29 q2 5 1 10" stroke="#2ec4d6" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,'Volcanology degree finally paying off.'],
+    [`${bean({x:30,y:21,c:'#f2c14e',face:'sleep',arms:'',legs:''})}<path d="M13 30 H47 L42 57 H18Z" fill="#3a86c8"/><rect x="11" y="27.5" width="38" height="4.5" rx="2" fill="#2c6aa0"/><path d="M19 29 L11 33 M41 29 L49 33" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="44" cy="25" rx="4" ry="3" fill="#ffd23f"/><circle cx="46.5" cy="21.5" r="2.4" fill="#ffd23f"/><path d="M48.5 21.5 l2.5 .8 l-2.5 .8Z" fill="#ff8a3d"/>${DROP(8,22,.8)}${DROP(53,36,.8)}`,'Self-care is a bucket of cold water.']
+  ],
+  duck:[
+    [`<path d="M24 53 v5 M36 53 v5" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/><path d="M10 26 L30 20 L50 26 V54 H10Z" fill="#c9a27e"/><path d="M10 26 L30 20 L50 26 L30 31Z" fill="#b08a5a"/><rect x="17" y="35" width="14" height="6" rx="3" fill="${K}"/><circle cx="21" cy="38" r="1.6" fill="#fff"/><circle cx="27" cy="38" r="1.6" fill="#fff"/>${T6(40,49,'FRAGILE',5.5,'#c0392b')}<path d="M34 44 h12" stroke="${K}" stroke-width="1"/>`,'Nobody in here but us boxes.'],
+    [`<rect x="0" y="51" width="60" height="9" fill="#b8d86b"/>${bean({x:24,y:38,r:90,c:'#d9a77a',face:'',arms:'M-10 3 L-14 12 M12 0 L16 9',legs:'M-4 16 L-6 22 M5 16 L7 22'})}<path d="M50 51 V32" stroke="#6b4a2f" stroke-width="2"/><rect x="41" y="22" width="18" height="11" rx="1.5" fill="#fff" stroke="${K}" stroke-width="1"/>${T6(50,30.5,'BRB',8,'#c0392b')}`,'Not dead. Just not doing this.']
+  ],
+  potato:[
+    [`${bean({x:22,y:34,c:'#b9d77e',face:'shock',arms:'M-10 3 L-16 9 M12 0 L21 -4'})}<rect x="31" y="26" width="9" height="8" rx="3.5" fill="#ff4d6d"/><ellipse cx="45" cy="27" rx="8" ry="5.5" fill="#c98b4f"/><circle cx="42" cy="26" r="1.1" fill="#7a4f28"/><circle cx="47" cy="28" r="1.1" fill="#7a4f28"/><path d="M41 20 q1.5 -3 0 -5.5 M47 19 q1.5 -3 0 -5.5" stroke="#ff5a1f" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M54 22 l4 -3 M55 27 h4 M54 32 l4 3" stroke="#e89a10" stroke-width="1.6" stroke-linecap="round"/>`,'Here. A gift. Don’t ask questions.'],
+    [`${bean({x:21,y:34,c:'#efe6d2',face:'smug',arms:'M-10 3 L-16 9 M12 1 L16 8'})}<rect x="33" y="36" width="22" height="17" rx="1.5" fill="#ff4d6d"/><rect x="42.5" y="36" width="3" height="17" fill="#ffd23f"/><path d="M44 36 q-8 -7 -2 -8 q2 0 2 8 q0 -8 2 -8 q6 1 -2 8" fill="#ffd23f"/><path d="M50 36 q1 -5 5 -7" stroke="${K}" stroke-width="1.1" fill="none"/>${SPARK(55.5,28,.6)}`,'Happy birthday. Run.']
+  ],
+  quake:[
+    [`<path d="M4 22 L1 20 M4 32 H0 M56 22 L59 20 M56 32 H60" stroke="#e89a10" stroke-width="2" stroke-linecap="round"/><rect x="9" y="5" width="42" height="52" rx="4" fill="#e8e4dc" stroke="${K}" stroke-width="1.2"/><rect x="9" y="5" width="42" height="9" rx="4" fill="#c9c2b0"/><circle cx="15" cy="9.5" r="1.6" fill="#ff4d6d"/><circle cx="20" cy="9.5" r="1.6" fill="#4cc46c"/><circle cx="30" cy="35" r="16" fill="#9fd3ff" stroke="#8a8078" stroke-width="3"/>${bean({x:30,y:36,s:.55,r:140,c:'#a8323e',face:'dizzy'})}`,'Spin cycle. Again.'],
+    [`<path d="M4 20 L1 17 M4 30 H0 M56 20 L59 17 M56 30 H60" stroke="#e89a10" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="28" r="21" fill="#dff4ff" stroke="#9fd3ff" stroke-width="2"/>${bean({x:30,y:30,s:.6,c:'#f2c14e',face:'deadpan'})}${[[18,16],[40,14],[24,10],[44,30],[14,32],[36,22],[20,40],[42,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.3" fill="#9fd3ff"/>`).join('')}<path d="M13 45 H47 L51 57 H9Z" fill="#6b4a2f"/>`,'Every. Single. Time.']
+  ],
+  spyglass:[
+    [`${bean({x:30,y:27,c:'#c9a27e',face:'smug',arms:'M-10 3 L-14 14 M12 0 L15 14',legs:'',on:'<path d="M-11.5 -9 Q0 -24 13.5 -9 L12.5 -6 Q0 -17 -10.5 -6Z" fill="#7a5c8a"/><circle cx="13.5" cy="-4" r="1.6" fill="#ffd23f"/>'})}<circle cx="30" cy="45" r="10" fill="#b7a2e8"/><circle cx="26.5" cy="41.5" r="3" fill="#fff" opacity=".55"/><rect x="19" y="53" width="22" height="5" rx="1.5" fill="#6b4a2f"/>${SPARK(47,42,.6)}${SPARK(13,40,.5)}`,'Fortune teller. Mostly vibes.'],
+    [`<rect x="4" y="4" width="52" height="52" fill="#2a2238"/><rect x="16" y="26" width="28" height="9" fill="#f2c14e"/><circle cx="25" cy="30.5" r="2.4" fill="#fff"/><circle cx="35" cy="30.5" r="2.4" fill="#fff"/><circle cx="25.6" cy="31" r="1.2" fill="${K}"/><circle cx="35.6" cy="31" r="1.2" fill="${K}"/>${[4,10,16,22,35,41,47].map(y=>`<rect x="4" y="${y}" width="52" height="${y===22?4.5:5}" rx="1" fill="#efe6d2"/>`).join('')}<path d="M18 26.5 v-3 M21 26.5 v-3 M38 34.5 v3 M41 34.5 v3" stroke="#f2c14e" stroke-width="2.6" stroke-linecap="round"/><path d="M52 4 V40" stroke="#c9c2b0" stroke-width="1"/>`,'Just checking. For a friend.']
+  ],
+  bribe:[
+    [`${bean({x:17,y:34,c:'#a8323e',face:'cool',arms:'M-10 3 L-15 10 M12 0 L16 -3',on:TIE})}<g transform="rotate(-6 45 27)"><rect x="32" y="17" width="27" height="17" rx="1.5" fill="#fff" stroke="${K}" stroke-width="1"/><path d="M35 22 h12 M35 26 h8" stroke="#8a8078" stroke-width="1"/>${T6(57,31,'$1,000,000',5.2,'#2f8f3a','end')}</g>`,'Totally normal donation. To you. Personally.'],
+    [`${bean({x:24,y:34,c:'#efe6d2',face:'sad',arms:'M-10 3 L-16 9 M12 1 L19 2'})}<circle cx="47" cy="36" r="8" fill="#d9a35a"/><circle cx="45" cy="33" r="1.2" fill="#5a3a1e"/><circle cx="49" cy="38.5" r="1.2" fill="#5a3a1e"/><circle cx="44" cy="39.5" r="1" fill="#5a3a1e"/><circle cx="54" cy="31" r="3.4" fill="#fff6ea"/>`,'It’s all I have. It’s a good cookie.']
+  ],
+  nah:[
+    [`<rect x="2" y="22" width="7" height="34" rx="2" fill="#4a3a5a"/>${bean({x:25,y:30,c:'#d9a77a',face:'mask',arms:'M-10 3 L-14 8 M12 0 L19 -5'})}<circle cx="45" cy="24" r="3.2" fill="#d9a77a"/><path d="M8 36 H56 V54 H8Z" fill="#9fd3ff"/><path d="M8 36 H56" stroke="#2c6aa0" stroke-width="2"/>${T6(32,50,'NAH',11,'#2c6aa0')}${T6(46,16,'z',8,'#2f6fd6')}${T6(51,10,'Z',10,'#2f6fd6')}`,'Do not disturb. Ever.'],
+    [`${bean({c:'#ff7eb6',face:'sleep',arms:'M-10 3 L-16 -2 M12 0 L18 -6',on:'<path d="M-12 -4 Q0 -27 14 -4" stroke="#2a1d18" stroke-width="2.4" fill="none"/><rect x="-14.5" y="-8" width="5.5" height="10" rx="2.4" fill="#2a1d18"/><rect x="11" y="-8" width="5.5" height="10" rx="2.4" fill="#2a1d18"/>'})}${NOTE(48,16)}${NOTE(8,20,.8)}${NOTE(52,40,.7)}`,'Didn’t hear you. Won’t.']
+  ],
+  human:[
+    [`<rect x="26" y="5" width="31" height="23" rx="1.5" fill="#fff" stroke="${K}" stroke-width="1"/><path d="M29 10 L36 14 L42 12 L53 24" stroke="#ff4d6d" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M50 24.5 h3.5 v-3.5" stroke="#ff4d6d" stroke-width="2" fill="none"/>${bean({x:17,y:38,c:'#c9c2b0',face:'deadpan',arms:'M-10 3 L-15 10 M12 0 L21 -9',on:TIE})}`,'Per my last email.'],
+    [`<rect x="0" y="46" width="60" height="4" fill="#6b4a2f"/><rect x="5" y="50" width="4" height="10" fill="#6b4a2f"/><rect x="51" y="50" width="4" height="10" fill="#6b4a2f"/><path d="M8 46 L12 30 H28 L26 46Z" fill="#8a8f99"/>${bean({x:36,y:38,r:62,s:.9,c:'#c9c2b0',face:'sleep',arms:'M-10 3 L-12 10 M12 0 L14 8',legs:''})}<rect x="47" y="38" width="6" height="8" rx="1" fill="#fff" stroke="${K}" stroke-width=".9"/>${T6(44,20,'z',8,'#2f6fd6')}${T6(50,13,'Z',11,'#2f6fd6')}`,'Out of office. Spiritually.']
+  ],
+  has:[
+    [`${bean({x:24,c:'#c9a27e',face:'sad',arms:'M-10 3 L-2 9 M12 0 L6 7'})}<g transform="rotate(-28 28 44)"><ellipse cx="20" cy="44" rx="8" ry="6.5" fill="#c0392b"/><circle cx="20" cy="44" r="2" fill="${K}"/><rect x="27" y="42.5" width="24" height="3" fill="#6b4a2f"/><rect x="50" y="41.5" width="5" height="5" rx="1" fill="${K}"/></g>`,'One hit, 1997. Still touring the garage.'],
+    [`${bean({c:'#c9a27e',face:'sad',arms:'M-10 3 L-15 10 M12 0 L18 -8'})}<path d="M43 29 h11 v-13 h-4 v-8 a2 2 0 0 0 -4 0 v8 h-3Z" fill="#ffd23f" stroke="#c99a10" stroke-width="1"/>${T6(48.5,26,'#1',6.5,'#c0392b')}`,'Employee of the month. March, 2011.']
+  ],
+  gassy:[
+    [`<rect x="6" y="2" width="48" height="56" fill="#a8a096"/><rect x="10" y="6" width="40" height="52" fill="#e8e4dc"/><rect x="24" y="2" width="12" height="4" fill="${K}"/>${T6(30,5.6,'G',4.5,'#ff5a1f')}<circle cx="18" cy="44" r="7" fill="#b8d86b" opacity=".85"/><circle cx="16" cy="30" r="5" fill="#b8d86b" opacity=".7"/><circle cx="44" cy="46" r="5.5" fill="#b8d86b" opacity=".75"/>${bean({x:31,y:34,c:'#e8833a',face:'smug',arms:'M-10 3 L-15 10 M12 0 L16 9'})}`,'Taking the stairs? Smart.'],
+    [`${bean({x:30,y:28,c:'#e8833a',face:'smug',arms:'M-10 3 L-17 -1 M12 0 L18 -4',legs:''})}<path d="M4 34 H56 V44 Q56 54 46 54 H14 Q4 54 4 44Z" fill="#fff" stroke="${K}" stroke-width="1.2"/><path d="M12 54 v4 M48 54 v4" stroke="${K}" stroke-width="2"/>${[[10,33,4],[17,31,3.5],[42,32,4],[50,33,3.4],[35,30,3]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#9fd3ff" stroke-width=".8"/>`).join('')}<circle cx="24" cy="31" r="3.4" fill="#b8d86b"/><circle cx="27" cy="24" r="2.2" fill="#b8d86b"/>`,'Jacuzzi mode: activated.']
+  ],
+  jitter:[
+    [`<path d="M51 4 V56 M45 56 h12" stroke="#8a8078" stroke-width="2"/><path d="M45 6 h12 v12 q0 4 -6 4 q-6 0 -6 -4Z" fill="#7a4a2a" stroke="${K}" stroke-width=".8"/><path d="M51 22 Q51 34 41 32" stroke="#7a4a2a" stroke-width="1.6" fill="none"/>${bean({x:26,c:'#7a4a2a',face:'wired',arms:'M-10 3 L-17 -2 M12 0 L15 -2'})}`,'It’s called self-care.'],
+    [`<circle cx="48" cy="11" r="8" fill="#fff" stroke="${K}" stroke-width="1.2"/><path d="M48 11 L52 13 M48 11 L44.5 8.5" stroke="${K}" stroke-width="1.3" stroke-linecap="round"/>${T6(48,26,'3:47 AM',6,'#c0392b')}${bean({x:24,y:36,c:'#7a4a2a',face:'wired',arms:'M-10 3 L-16 9 M12 0 L17 1'})}<rect x="40" y="33" width="6" height="11" rx="3" fill="#4a4a4a"/><path d="M43 44 v9 M38 53 h10" stroke="${K}" stroke-width="1.5"/>`,'Started a podcast. Then two more.']
+  ],
+  refried:[
+    [`${bean({x:30,y:34,c:'#a8323e',face:'deadpan',arms:'M-10 3 L-15 6 M12 0 L18 2',legs:''})}<path d="M4 56 Q4 38 16 40 Q30 47 44 40 Q56 38 56 56Z" fill="#e8833a"/><rect x="47" y="33" width="4" height="8" rx="1" fill="${K}"/><circle cx="49" cy="35" r=".9" fill="#ff4d6d"/>`,'Became one with the beanbag. No regrets.'],
+    [`<g transform="rotate(-12 30 34)"><rect x="4" y="23" width="44" height="23" rx="11.5" fill="#f2d49b"/><path d="M12 24 q8 10 0 21 M21 23.5 q8 10 0 22" stroke="#d9b06b" stroke-width="1.5" fill="none"/><circle cx="47" cy="34.5" r="10" fill="#a8323e"/><g transform="translate(44.5 35.5)">${FACE.deadpan('#a8323e')}</g></g>`,'Burrito mode. Do not unroll.']
+  ]
+};
+const artOf=c=>c.v&&ALT[c.t]&&ALT[c.t][c.v-1]?ALT[c.t][c.v-1][0]:ART[c.t];
+const flav=c=>c.v&&ALT[c.t]&&ALT[c.t][c.v-1]?ALT[c.t][c.v-1][1]:T[c.t].f;
 const avatar=(col,face)=>`<svg class="av" viewBox="0 0 60 60" aria-hidden="true">${bean({x:30,y:29,s:1.1,c:col,face:face||'happy'})}</svg>`;
 const svg=t=>`<svg viewBox="0 0 60 60" aria-hidden="true">${ART[t]}</svg>`;
-const cardHTML=(c,big,extra='')=>{const t=T[c.t];return `<div class="card k-${t.k}${big?' big':''}" style="--c:${t.c}" data-id="${c.id}" ${extra}><b>${t.n}</b>${svg(c.t)}${big?`<small>${t.s}</small>`:''}</div>`};
+const cardHTML=(c,big,extra='')=>{const t=T[c.t];return `<div class="card k-${t.k}${big?' big':''}" style="--c:${t.c}" data-id="${c.id}" ${extra}><b>${t.n}</b><svg viewBox="0 0 60 60" aria-hidden="true">${artOf(c)}</svg>${big?`<small>${t.s}</small>`:''}</div>`};
 
 let G=null,runToken=0,paused=false,waiters=[],endHuman=null,busy=false,sel=[],lastHandIds=new Set(),opponents=3,savedSnap=null;
 
 const PACE={relaxed:1.7,normal:1,quick:.5};
 let pace='relaxed';try{pace=PACE[localStorage.getItem('lavaBeansPace')]?localStorage.getItem('lavaBeansPace'):pace}catch(e){}
 let skipFn=null;
-const fac=()=>PACE[pace]*(G&&G.fast?.35:1);
+let turbo=false,simAll=false;
+const fac=()=>turbo?0:PACE[pace]*(G&&G.fast?.35:1);
 async function sleep(ms){
   const t=runToken;
-  await new Promise(r=>{const h=setTimeout(r,ms*fac());skipFn=()=>{clearTimeout(h);r()}});
+  if(turbo)await null;else await new Promise(r=>{const h=setTimeout(r,ms*fac());skipFn=()=>{clearTimeout(h);r()}});
   skipFn=null;
   while(paused)await new Promise(r=>waiters.push(r));
   if(t!==runToken)throw 'stale';
@@ -261,8 +338,11 @@ const obj=p=>p.human?'you':p.name;
 const alive=()=>G.players.filter(p=>p.alive);
 const others=p=>G.players.filter(q=>q.alive&&q!==p);
 const has=(p,t)=>p.hand.find(c=>c.t===t);
-const booms=()=>G.deck.filter(c=>c.t==='eruption').length;
-function nextAlive(p){let i=G.players.indexOf(p);do{i=(i+1)%G.players.length}while(!G.players[i].alive);return G.players[i]}
+const booms=()=>G.deck.filter(c=>c.t==='eruption'||c.t==='rumble').length;
+const rumbleAt=()=>{const i=G.deck.findIndex(c=>c.up);return i<0?-1:G.deck.length-1-i};
+const posText=(d,n)=>d===0?'on top':d>=n-1&&n>1?'at the bottom':`${d+1}${['st','nd','rd'][d]||'th'} from the top`;
+const deadly=c=>c&&(c.t==='eruption'||(c.t==='rumble'&&c.up));
+function nextAlive(p){const L=G.players.length;let i=G.players.indexOf(p);do{i=(i+(G.dir||1)+L)%L}while(!G.players[i].alive);return G.players[i]}
 function known(p){const out=[];for(let i=0;i<p.know.length;i++){const c=G.deck[G.deck.length-1-i];if(c&&c.id===p.know[i])out.push(c);else break}return out}
 const sorted=h=>h.slice().sort((a,b)=>ORD.indexOf(a.t)-ORD.indexOf(b.t));
 
@@ -273,13 +353,13 @@ async function spot(cards,text,ms=1500){
   s.querySelector('.sc').className='sc'+(list.length>3?' many':'');
   s.querySelector('.sc').innerHTML=list.map(c=>c==='back'?`<div class="card big back">${BACK}</div>`:cardHTML(c,true)).join('');
   s.querySelector('p').textContent=text;
-  const one=list.length===1&&list[0]!=='back'?T[list[0].t]:null;s.querySelector('em').textContent=one?`“${one.f}”`:'';
+  const one=list.length===1&&list[0]!=='back'?list[0]:null;s.querySelector('em').textContent=one?`“${flav(one)}”`:'';
   s.hidden=false;s.classList.remove('in');void s.offsetWidth;s.classList.add('in');
   try{await sleep(ms)}finally{s.hidden=true}
 }
 async function tell(text,cards,ms=1400){say(text);render();await spot(cards,text,ms)}
 function fly(p){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(turbo||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const from=$('deck'),to=p.human?$('hand'):document.querySelectorAll('.opp')[G.players.filter(q=>!q.human).indexOf(p)];
   if(!to||!from.animate)return;
   const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
@@ -291,24 +371,28 @@ function fly(p){
 }
 
 /* ---------- setup ---------- */
-function build(nBots){
-  let id=0;const mk=t=>({id:id++,t});
+function build(nBots,exp){
+  let id=0;const vc={};const mk=t=>({id:id++,t,v:(vc[t]=(vc[t]??-1)+1)%(1+(ALT[t]?ALT[t].length:0))});
   const base=[];const add=(t,n)=>{for(let i=0;i<n;i++)base.push(mk(t))};
   add('nah',5);add('potato',4);add('duck',4);add('quake',4);add('spyglass',5);add('bribe',4);PETS.forEach(p=>add(p,4));
+  if(exp){add('uturn',4);add('backdoor',4);add('warp',4);add('sniper',3);add('mystery',4)}
+  shuffle(base);
   shuffle(base);
   const bots=shuffle(BOTS.slice()).slice(0,nBots);
-  const players=[{name:'You',col:'#f2c14e',human:true},...bots].map(p=>({...p,human:!!p.human,hand:[],alive:true,know:[]}));
+  const players=[{name:simAll?'Bot0':'You',col:'#f2c14e',human:!simAll},...bots].map(p=>({...p,human:!!p.human,hand:[],alive:true,know:[]}));
   players.forEach(p=>{p.hand.push(mk('bucket'));for(let i=0;i<7;i++)p.hand.push(base.pop())});
   const deck=base;
-  for(let i=1;i<players.length;i++)deck.push(mk('eruption'));
+  for(let i=exp?2:1;i<players.length;i++)deck.push(mk('eruption'));
+  if(exp)deck.push(mk('rumble'));
   for(let i=0;i<Math.min(2,6-players.length);i++)deck.push(mk('bucket'));
   shuffle(deck);
-  return {players,deck,discard:[],cur:0,turns:1,log:[],phase:'wait',fast:false};
+  return {players,deck,discard:[],cur:rnd(players.length),dir:1,exp:!!exp,turns:1,log:[],phase:'wait',fast:false};
 }
 function newGame(n){
-  runToken++;resume();G=build(n);endHuman=null;busy=false;sel=[];lastHandIds=new Set(me().hand.map(c=>c.id));
+  runToken++;resume();G=build(n,expOn);endHuman=null;busy=false;sel=[];lastHandIds=new Set(me().hand.map(c=>c.id));
   $('start').hidden=true;$('modal').hidden=true;
   say(`You and ${others(me()).map(p=>p.name).join(', ')} wash up on the island. Each of you holds a Bucket.`);
+  say(`${G.players[G.cur].human?'You go':G.players[G.cur].name+' goes'} first.`);
   run();
 }
 function save(){savedSnap=JSON.stringify(G);try{localStorage.setItem('lavaBeans2',savedSnap)}catch(e){}}
@@ -326,7 +410,7 @@ async function run(){
       G.phase=p.human?'you':'bot';save();render();
       const r=p.human?await humanTurn():await botTurn(p);
       if(token!==runToken)return;
-      if(r.kind==='potato'){const n=G.turns>1?G.turns+2:2;advance();G.turns=n;say(`${G.players[G.cur].human?'You have':G.players[G.cur].name+' has'} ${n} turns to take.`)}
+      if(r.kind==='potato'){const n=G.turns>1?G.turns+2:2;if(r.target&&r.target.alive)G.cur=G.players.indexOf(r.target);else advance();G.turns=n;say(`${G.players[G.cur].human?'You have':G.players[G.cur].name+' has'} ${n} turns to take.`)}
       else if(r.kind==='dead'){
         advance();G.turns=1;
         if(p.human&&alive().length>1){
@@ -342,7 +426,7 @@ async function run(){
     }
   }catch(e){if(e!=='stale')console.error(e)}
 }
-function advance(){do{G.cur=(G.cur+1)%G.players.length}while(!G.players[G.cur].alive)}
+function advance(){G.cur=G.players.indexOf(nextAlive(G.players[G.cur]))}
 
 async function gameOver(w){
   G.phase='over';clearSave();render();
@@ -352,9 +436,27 @@ async function gameOver(w){
 }
 
 /* ---------- drawing ---------- */
-async function draw(p){
-  const c=G.deck.pop();
-  G.players.forEach(q=>{if(q.know[0]===c.id)q.know.shift();else q.know=[]});
+async function draw(p,bottom){
+  const c=bottom?G.deck.shift():G.deck.pop();
+  if(!bottom)G.players.forEach(q=>{if(q.know[0]===c.id)q.know.shift();else q.know=[]});
+  if(c.t==='rumble'){
+    if(c.up){
+      boomFx();
+      await tell(`${who(p)} drew the face-up Rumble. No Bucket can help with this one.`,[c],1700);
+      p.alive=false;G.discard.push(...p.hand);p.hand=[];
+      await tell(p.human?'You’re toast!':`${p.name} is toast!`,[c],1300);
+      return 'dead';
+    }
+    c.up=true;quakeFx();
+    await tell(`${who(p)} drew the Rumble! It goes back face-up — everyone will see where.`,[c],1700);
+    const n=G.deck.length;let pos;
+    if(p.human){
+      pos=await ask({title:'Put the Rumble back',text:`Everyone can see where it goes. Whoever draws it next is out.`,buttons:[{label:'On top',value:0},{label:'2nd from top',value:1},{label:'3rd from top',value:2},{label:'Middle',value:Math.floor(n/2)},{label:'Bottom',value:n}].filter(o=>o.value<=n)});
+    }else pos=Math.random()<.6?0:Math.min(n,1+rnd(3));
+    G.deck.splice(G.deck.length-pos,0,c);G.players.forEach(q=>q.know=[]);
+    await tell(`${who(p)} put${p.human?'':'s'} the Rumble ${posText(pos,n+1)}.`,[c],1300);
+    return 'ok';
+  }
   if(c.t!=='eruption'){
     fly(p);
     if(!p.human)await sleep(350);
@@ -363,7 +465,7 @@ async function draw(p){
     render();if(!p.human)await sleep(500);return 'ok';
   }
   boomFx();
-  await tell(`${who(p)} drew an Eruption!`,[c],1600);
+  await tell(`${who(p)} drew an Eruption${bottom?' from the bottom':''}!`,[c],1600);
   const b=p.hand.findIndex(x=>x.t==='bucket');
   if(b<0){
     p.alive=false;G.discard.push(...p.hand,c);p.hand=[];
@@ -393,15 +495,17 @@ async function draw(p){
 function combo(cards){
   const n=cards.length,k=new Set(cards.map(c=>c.t)).size;
   if(n===1)return cards[0].t;
-  if(k===1&&n===2)return 'pair';
-  if(k===1&&n===3)return 'triple';
+  const nw=cards.filter(c=>c.t!=='mystery'),kt=new Set(nw.map(c=>c.t)).size;
+  const ok=kt<=1&&(nw.length===n||nw.every(c=>T[c.t].k==='pet'));
+  if(ok&&n===2)return 'pair';
+  if(ok&&n===3)return 'triple';
   if(n===5&&k===5)return 'five';
   return null;
 }
 const COMBO={pair:'Steal a random card from a player.',triple:'Name a card. If the player you pick has one, they must give it to you.',five:'Take any card you like from the played pile.'};
 const descOf=k=>COMBO[k]||T[k].d;
-function label(cards){const t=cards[0].t,k=combo(cards),n=T[t].n,pl=T[t].pl||(t==='potato'?'Hot Spuds':n+'s');return k==='pair'?`a pair of ${pl}`:k==='triple'?`three ${pl}`:k==='five'?'five different cards':n}
-function pool(exclude){const ids=new Set(exclude.map(c=>c.id));return [...new Map(G.discard.filter(c=>c.t!=='eruption'&&!ids.has(c.id)).map(c=>[c.t,c])).values()]}
+function label(cards){const t=(cards.find(c=>c.t!=='mystery')||cards[0]).t,k=combo(cards),n=T[t].n,pl=T[t].pl||(t==='potato'?'Hot Spuds':n+'s');return k==='pair'?`a pair of ${pl}`:k==='triple'?`three ${pl}`:k==='five'?'five different cards':n}
+function pool(exclude){const ids=new Set(exclude.map(c=>c.id));return [...new Map(G.discard.filter(c=>T[c.t].k!=='boom'&&!ids.has(c.id)).map(c=>[c.t,c])).values()]}
 async function act(p,cards,target,named){
   cards.forEach(c=>{p.hand.splice(p.hand.indexOf(c),1);G.discard.push(c)});
   const t=combo(cards);
@@ -413,6 +517,15 @@ async function act(p,cards,target,named){
   switch(t){
     case 'duck':say(`${who(p)} duck${p.human?'':'s'} out of drawing.`);render();return {kind:'duck'};
     case 'potato':return {kind:'potato'};
+    case 'uturn':G.dir=-(G.dir||1);say('Turn order reversed!');render();return {kind:'duck'};
+    case 'sniper':return {kind:'potato',target};
+    case 'backdoor':{const d=await draw(p,true);return {kind:d==='dead'?'dead':'draw'}}
+    case 'warp':{
+      const top=G.deck.slice(-3).reverse();
+      const order=p.human?await reorder(top):top.slice().sort((a,b)=>deadly(a)-deadly(b));
+      G.deck.splice(G.deck.length-top.length,top.length,...order.slice().reverse());
+      G.players.forEach(q=>q.know=[]);p.know=order.map(c=>c.id);
+      say(`${who(p)} rearranged the top of the pile.`);render();return null}
     case 'quake':shuffle(G.deck);G.players.forEach(q=>q.know=[]);say('The ground rumbles. The pile is shuffled.');quakeFx();render();return null;
     case 'spyglass':{const top=G.deck.slice(-3).reverse();p.know=top.map(c=>c.id);if(p.human)await peek(top);render();return null}
     case 'bribe':{
@@ -480,7 +593,7 @@ function worst(p){
   const v=c=>VAL[c.t]??(p.hand.filter(x=>x.t===c.t).length>1?2:1);
   return p.hand.slice().sort((a,b)=>v(a)-v(b)+Math.random()*.1)[0];
 }
-function findSet(p,n){for(const t of PETS){const m=p.hand.filter(c=>c.t===t);if(m.length>=n)return m.slice(0,n)}return null}
+function findSet(p,n){const w=p.hand.filter(c=>c.t==='mystery');for(const t of PETS){const m=p.hand.filter(c=>c.t===t);if(m.length&&m.length+w.length>=n)return m.concat(w).slice(0,n)}return null}
 function findFive(p){
   if(has(p,'bucket')||!pool([]).some(c=>c.t==='bucket'))return null;
   const one=[...new Map(p.hand.map(c=>[c.t,c])).values()].sort((a,b)=>(VAL[a.t]||1)-(VAL[b.t]||1));
@@ -492,9 +605,10 @@ function richest(p){const o=others(p).filter(q=>q.hand.length);if(!o.length)retu
 async function botTurn(b){
   await sleep(800);
   for(let s=0;s<5;s++){
-    const k=known(b),top=k[0],bucket=!!has(b,'bucket'),risk=booms()/G.deck.length;
+    const k=known(b),dk=G.deck[G.deck.length-1],top=k[0]||(dk&&dk.up?dk:null),bucket=!!has(b,'bucket'),risk=booms()/G.deck.length;
+    const bottomOk=G.deck.length>1&&!deadly(G.deck[0]);
     let play=null,target=null,named=null;
-    if(top&&top.t==='eruption')play=has(b,'potato')||has(b,'duck')||(!bucket&&has(b,'quake'))||null;
+    if(deadly(top)){const doomed=top.t==='rumble'||!bucket;play=has(b,'potato')||has(b,'sniper')||has(b,'duck')||has(b,'uturn')||(bottomOk&&has(b,'backdoor'))||has(b,'warp')||(doomed&&has(b,'quake'))||null;if(play&&play.t==='sniper')target=richest(b)||others(b)[0]}
     else if(top)play=null;
     else{
       const pair=findSet(b,2),triple=findSet(b,3),five=findFive(b);
@@ -503,12 +617,13 @@ async function botTurn(b){
       else if(triple&&Math.random()<.6){play=triple;target=richest(b);named=Math.random()<.75?'bucket':'nah'}
       else if(pair&&Math.random()<.55){play=pair;target=richest(b)}
       else if(has(b,'bribe')&&Math.random()<.35){play=has(b,'bribe');target=richest(b)}
-      else if(!bucket&&risk>.18&&Math.random()<.7)play=has(b,'potato')||has(b,'duck')||null;
+      else if(has(b,'warp')&&risk>.15&&Math.random()<.5)play=has(b,'warp');
+      else if(!bucket&&risk>.18&&Math.random()<.7){play=has(b,'potato')||has(b,'sniper')||has(b,'duck')||has(b,'uturn')||(bottomOk&&has(b,'backdoor'))||null;if(play&&play.t==='sniper')target=richest(b)||others(b)[0]}
       else if(bucket&&risk>.35&&Math.random()<.3)play=has(b,'potato')||null;
     }
     if(!play)break;
     const cards=Array.isArray(play)?play:[play];
-    if(['pair','triple','bribe'].includes(combo(cards))&&!target)break;
+    if(['pair','triple','bribe','sniper'].includes(combo(cards))&&!target)break;
     const r=await act(b,cards,target,named);
     if(r)return r;
     await sleep(650);
@@ -530,7 +645,7 @@ function validPlay(cards){
     return {ok:false,msg:'Combos are 2 or 3 cards with the same name, or 5 cards with different names. Tap a card again to unselect it.'};
   }
   const k=T[t].k;
-  if(k==='act')return {ok:true,target:t==='bribe',label:`Play ${T[t].n}`};
+  if(k==='act')return {ok:true,target:t==='bribe'||t==='sniper',label:`Play ${T[t].n}`};
   if(k==='pet')return {ok:false,msg:'Bean cards only work in combos.'};
   if(k==='nah')return {ok:false,msg:'Save it — you’ll be asked when someone else acts.'};
   return {ok:false,msg:'It works on its own when you draw an Eruption.'};
@@ -546,15 +661,15 @@ async function onPlay(){
   const v=validPlay(cards);if(!v.ok)return;
   let target=null;
   if(v.target){
-    const opts=others(me()).filter(q=>q.hand.length);
-    if(!opts.length){say('Nobody has any cards to take.');return}
     const ck=combo(cards);
-    target=opts.length===1?opts[0]:await ask({title:'Pick a player',text:ck==='pair'?'Steal a random card from…':ck==='triple'?'Who do you want to ask for a card?':'Who has to hand you a card?',buttons:[...opts.map(q=>({label:`${q.name} · ${q.hand.length} cards`,value:q})),{label:'Cancel',value:null,cls:'ghost'}]});
+    const opts=others(me()).filter(q=>ck==='sniper'||q.hand.length);
+    if(!opts.length){say('Nobody has any cards to take.');return}
+    target=opts.length===1?opts[0]:await ask({title:'Pick a player',text:ck==='sniper'?'Who has to take 2 turns?':ck==='pair'?'Steal a random card from…':ck==='triple'?'Who do you want to ask for a card?':'Who has to hand you a card?',buttons:[...opts.map(q=>({label:`${q.name} · ${q.hand.length} cards`,value:q})),{label:'Cancel',value:null,cls:'ghost'}]});
     if(!target)return;
   }
   let named=null;
   if(combo(cards)==='triple'){
-    named=await ask({title:'Name a card',text:`If ${target.name} has one, they must hand it over.`,buttons:[...ORD.filter(t=>t!=='eruption').map(t=>({label:T[t].n,value:t})),{label:'Cancel',value:null,cls:'ghost'}]});
+    named=await ask({title:'Name a card',text:`If ${target.name} has one, they must hand it over.`,buttons:[...ORD.filter(t=>T[t].k!=='boom'&&(G.exp||!EXP.includes(t))).map(t=>({label:T[t].n,value:t})),{label:'Cancel',value:null,cls:'ghost'}]});
     if(!named)return;
   }
   busy=true;sel=[];
@@ -567,10 +682,19 @@ function onCard(id){
   else if(!sel.length&&T[c.t].k==='pet'){const m=h.find(x=>x.t===c.t&&x.id!==id);sel=m?[id,m.id]:[id]}
   else{
     const next=[...sel,id],ts=next.map(x=>h.find(y=>y.id===x).t),k=new Set(ts).size;
-    const okSoFar=(k===1&&next.length<=3)||(k===next.length&&next.length<=5);
+    const cs=next.map(x=>h.find(y=>y.id===x)),cb=combo(cs);
+    const okSoFar=(k===1&&next.length<=3)||cb==='pair'||cb==='triple'||(k===next.length&&next.length<=5);
     sel=okSoFar&&!(sel.length===1&&T[h.find(y=>y.id===sel[0]).t].k==='act'&&k>1)?next:[id];
   }
   render();
+}
+async function reorder(cards){
+  const left=cards.slice(),out=[];
+  while(left.length>1){
+    const c=await ask({title:'Time Warp',text:out.length?`Now pick the card to go ${['','2nd','3rd'][out.length]} from the top.`:'These are the top cards. Pick the one to put on top.',cards:left});
+    out.push(c);left.splice(left.indexOf(c),1);
+  }
+  return out.concat(left);
 }
 async function peek(top){
   await ask({title:'Spyglass',text:'The top of the pile, left to right. Only you saw this.',html:`<div class="pick">${top.map((c,i)=>`<div>${cardHTML(c,true)}<div class="lbl">${['Top','2nd','3rd'][i]}</div></div>`).join('')}</div>`,buttons:[{label:'Got it',value:1}]});
@@ -603,7 +727,8 @@ function render(){
   const top=G.discard[G.discard.length-1];
   $('discard').outerHTML=top?`<div id="discard">${cardHTML(top,true)}</div>`:'<div id="discard" class="slot">Empty</div>';
   const b=booms(),risk=b/Math.max(1,G.deck.length);
-  $('risk').innerHTML=`${b} eruption${b===1?'':'s'} hidden in ${G.deck.length} cards<div class="bar"><i style="width:${Math.min(100,risk*100*2.5)}%"></i></div>`;
+  const ra=rumbleAt(),hasR=G.deck.some(c=>c.t==='rumble');
+  $('risk').innerHTML=`${b} danger card${b===1?'':'s'} in ${G.deck.length} cards${ra>=0?`<div><b style="color:var(--lava)">Rumble is face-up, ${posText(ra,G.deck.length)}</b></div>`:''}<div class="bar"><i style="width:${Math.min(100,risk*100*2.5)}%"></i></div>`;
   $('plume').style.transform=`scale(${.7+Math.min(1,risk*3)*.6})`;
   const k=h.alive?known(h):[];
   $('seen').innerHTML=k.length?`Top of pile: ${k.map(c=>`<span class="chip" style="--c:${T[c.t].c}">${T[c.t].n}</span>`).join(' ')}`:'';
@@ -617,7 +742,7 @@ function render(){
   let hint;
   if(!h.alive)hint=G.phase==='over'?'':'You’re out. Watching the others…';
   else if(cards.length>1){const l=label(cards);hint=v.ok?`<b>${l[0].toUpperCase()+l.slice(1)}:</b> ${COMBO[combo(cards)]}`:v.msg}
-  else if(cards.length){const t=T[cards[0].t];hint=`<b>${t.n}:</b> ${t.d} <i>“${t.f}”</i>`}
+  else if(cards.length){const t=T[cards[0].t];hint=`<b>${t.n}:</b> ${t.d} <i>“${flav(cards[0])}”</i>`}
   else if(yours)hint='Play cards if you like, then <b>draw</b> to end your turn. Tap a card to see what it does.';
   else hint=G.phase==='over'?'':'Waiting for the others…';
   $('hint').innerHTML=hint;
@@ -626,7 +751,7 @@ function boomFx(){document.body.classList.remove('boom');void document.body.offs
 function quakeFx(){$('app').animate?.([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}],{duration:350,iterations:2})}
 
 /* ---------- menus ---------- */
-const RULES=`<ol><li>On your turn, play as many cards as you like — or none.</li><li>Then <b>draw one card</b> to end your turn.</li><li>Draw an <b>Eruption</b> without a <b>Bucket</b> and your bean is toast. With one, you douse it and secretly hide it back in the pile anywhere.</li><li>Last bean standing wins.</li></ol><div class="rules">${['eruption','bucket','duck','potato','quake','spyglass','bribe','nah'].map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div><h2>Combos</h2><ul><li><b>2 matching cards</b> (any two with the same name): steal a random card from a player.</li><li><b>3 matching cards</b>: name a card. If that player has one, they must hand it over.</li><li><b>5 different cards</b>: take any card from the played pile.</li></ul><div class="rules">${PETS.map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div><p>Human Bean, Has-Bean, Gassy Bean, Jitter Bean and Refried do nothing on their own — save them for combos. Any action or combo can be cancelled with a Nah.</p>`;
+const RULES=`<ol><li>On your turn, play as many cards as you like — or none.</li><li>Then <b>draw one card</b> to end your turn.</li><li>Draw an <b>Eruption</b> without a <b>Bucket</b> and your bean is toast. With one, you douse it and secretly hide it back in the pile anywhere.</li><li>Last bean standing wins.</li></ol><div class="rules">${['eruption','bucket','duck','potato','quake','spyglass','bribe','nah'].map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div><h2>Combos</h2><ul><li><b>2 matching cards</b> (any two with the same name): steal a random card from a player.</li><li><b>3 matching cards</b>: name a card. If that player has one, they must hand it over.</li><li><b>5 different cards</b>: take any card from the played pile.</li></ul><div class="rules">${PETS.map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div><p>Human Bean, Has-Bean, Gassy Bean, Jitter Bean and Refried do nothing on their own — save them for combos. Any action or combo can be cancelled with a Nah.</p><h2>Aftershock expansion</h2><p>Optional — switch it on from the start screen. Adds 20 cards. The Rumble replaces one Eruption, so there’s still one fewer danger card than players.</p><div class="rules">${EXP.map(t=>`<div>${cardHTML({id:-1,t},true)}<div class="lbl">“${T[t].f}”</div></div>`).join('')}</div>`;
 function rules(){return ask({title:'How to play',html:RULES,buttons:[{label:'Got it',value:1}]})}
 function showStart(){
   runToken++;resume();
@@ -655,6 +780,10 @@ BACK=$('deck').querySelector('svg').outerHTML;
 $('spot').onclick=()=>skipFn&&skipFn();
 function setPace(v){pace=v;try{localStorage.setItem('lavaBeansPace',v)}catch(e){}document.querySelectorAll('#paceSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===v))}
 setPace(pace);
+let expOn=false;try{expOn=localStorage.getItem('lavaBeansExp')==='1'}catch(e){}
+function setExp(v){expOn=v;try{localStorage.setItem('lavaBeansExp',v?'1':'0')}catch(e){}document.querySelectorAll('#expSeg button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.e==='1')===v))}
+setExp(expOn);
+$('expSeg').onclick=e=>{const b=e.target.closest('button');if(b)setExp(b.dataset.e==='1')};
 $('paceSeg').onclick=e=>{const b=e.target.closest('button');if(b)setPace(b.dataset.p)};
 $('menu').onclick=async()=>{
   if(!G||!$('modal').hidden)return;
@@ -669,7 +798,7 @@ $('menu').onclick=async()=>{
 window.claude?.hot?.snapshot(()=>savedSnap?{g:savedSnap}:{});
 const start=d=>{if(d&&d.g)savedSnap=d.g;showStart()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-window.__lava={get G(){return G}};
+window.__lava={get G(){return G},sim:(n,e)=>{turbo=true;simAll=true;expOn=!!e;newGame(n)},gallery:()=>ORD.flatMap(t=>[0,1,2].map(v=>cardHTML({id:-1,t,v},true))).join('')};
 }
 </script>
 </body>
