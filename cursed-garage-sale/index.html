@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#2a1838">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Cursed Garage Sale</title>
-<meta name="claude:search" content="A comedy-horror mobile card game set at a suburban garage sale full of haunted movie props, played against one to three computer rivals. Draw items, pair up cursed dolls, radios, tapes and black cats for special powers, collect sets, then shout I'll take it all or risk a Final Offer. A set-collection, push-your-luck card game with receipt-style scoring.">
+<meta name="claude:search" content="A comedy-horror mobile card game with optional expansion cards, neighbourhood rule events, a step-by-step tutorial, a cheat sheet and a copyable game log, set at a suburban garage sale full of haunted movie props, played against one to three computer rivals. Draw items, pair up cursed dolls, radios, tapes and black cats for special powers, collect sets, then shout I'll take it all or risk a Final Offer. A set-collection, push-your-luck card game with receipt-style scoring.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -20,8 +20,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min
 button:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.35;cursor:default}
 #app{max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:10px;padding:10px 12px 14px}
-header{display:flex;align-items:center;gap:8px;padding-bottom:14px;background:radial-gradient(circle,#ffe08a 0 3px,#ffe08a44 4px,transparent 7px) 0 100%/30px 14px repeat-x}
-h1{font:400 clamp(18px,5.2vw,26px)/1.05 'Permanent Marker',sans-serif;margin:0;flex:1;color:var(--moon);white-space:nowrap}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:14px;background:radial-gradient(circle,#ffe08a 0 3px,#ffe08a44 4px,transparent 7px) 0 100%/30px 14px repeat-x}
+h1{font:400 clamp(18px,5.2vw,26px)/1.05 'Permanent Marker',sans-serif;margin:0;flex:1 1 100%;color:var(--moon);white-space:nowrap}
+#rnd{flex:1}
 .ghost{background:#ffffff14;padding:0 14px}
 .meta{font-size:13px;color:var(--dim)}
 #opps{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
@@ -90,12 +91,22 @@ padding:5px 2px;border:3px solid var(--c);box-shadow:0 3px 0 #0006;position:rela
 .ref .e{font-size:22px}
 .receipt{background:#fffdf5;color:#222;font:14px/1.4 "Courier New",monospace;padding:14px;border-radius:4px;box-shadow:0 4px 0 #0005}
 .receipt p{margin:8px 0}.rc{text-align:center;font-weight:700}.rl{display:flex;justify-content:space-between;gap:8px}.rl b{margin-top:10px}.rh{font-size:16px;margin:2px 0}.tot{border-top:1px dashed #999;font-weight:700;margin-bottom:6px}
+.row .ghost2,.opt.ghost2{background:#ffffff1c;color:var(--ink)}
+#ev{background:#ffb83d22;border:1px dashed var(--acc);text-align:left;padding:6px 12px;font-size:14px;line-height:1.35}
+.evp{background:#ffb83d22;border-radius:10px;padding:8px}
+.demo{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0;font-weight:700}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opts label{display:flex;gap:12px;align-items:center;text-align:left;background:#ffffff12;padding:10px 12px;border-radius:12px;min-height:44px;font-size:15px;cursor:pointer}
+.opts input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+textarea{width:100%;font:13px/1.4 "Courier New",monospace;background:#fffdf5;color:#222;border-radius:8px;padding:10px;border:0}
+.rules ol{margin:0;padding-left:20px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
-  <header><h1>Cursed Garage Sale</h1><span class="meta" id="rnd"></span><button class="ghost" id="bRules">Rules</button><button class="ghost" id="bNew">New</button></header>
+  <header><h1>Cursed Garage Sale</h1><span class="meta" id="rnd"></span><button class="ghost" id="bHelp">Help</button><button class="ghost" id="bLog">Log</button><button class="ghost" id="bNew">New</button></header>
+  <button id="ev" hidden></button>
   <section id="opps"></section>
   <section id="table">
     <button class="stack" id="deckBtn" aria-label="Draw two from the sale box"><div class="deck" id="deckN">0</div><small>Sale box</small></button>
@@ -125,60 +136,96 @@ padding:5px 2px;border:3px solid var(--c);box-shadow:0 3px 0 #0006;position:rela
   <p>The credits rolled, the survivors moved to Florida, and every haunted prop is on the lawn. Outbid your rivals before the curse follows you home.</p>
   <p class="meta">How many rival collectors?</p>
   <div class="row"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button></div>
-  <div class="row"><button class="ghost" id="bRules2" style="background:#ffffff18;color:inherit">How to play</button></div>
+  <div class="opts">
+    <label><input type="checkbox" id="optX"><span><b>Extra items</b> · coupons, Ouija boards, a basement key, a doll hospital and a monkey’s paw</span></label>
+    <label><input type="checkbox" id="optE"><span><b>Neighbourhood events</b> · a new rule twist each sale</span></label>
+  </div>
+  <div class="row"><button class="ghost2" id="bTut">Tutorial</button><button class="ghost2" id="bSheet">Cheat sheet</button></div>
 </div></div>
 
 <script>
 {
 const T={
- fox:{n:8,e:'🪆',name:'Porcelain Doll',tag:'Dig',kind:'duo',ab:'Pair: take any item from a bargain table. She chose you.'},
- owl:{n:7,e:'📻',name:'Possessed Radio',tag:'Extra turn',kind:'duo',ab:'Pair: take another full turn. It keeps tuning back to your station.'},
- frog:{n:7,e:'📼',name:'Unlabeled VHS',tag:'Draw',kind:'duo',ab:'Pair: draw the top card of the sale box. Seven days. Whatever.'},
- hawk:{n:4,e:'🐈‍⬛',name:'Black Cat',tag:'Steal',kind:'duo',ab:'With a Ladder: steal a random item from a rival.'},
- mouse:{n:4,e:'🪜',name:'Ladder',tag:'Steal',kind:'duo',ab:'With a Black Cat: steal a random item from a rival.'},
- acorn:{n:6,e:'🕰️',name:'Grandfather Clock',tag:'0·2·4·6·8·10',kind:'set',ab:'0/2/4/6/8/10 pts for 1–6. They chime louder together.'},
- mush:{n:5,e:'🎵',name:'Music Box',tag:'0·3·6·9·12',kind:'set',ab:'0/3/6/9/12 pts for 1–5. Don’t wind it.'},
- fly:{n:3,e:'🔮',name:'Crystal Ball',tag:'1·3·5',kind:'set',ab:'1/3/5 pts for 1–3.'},
- lamp:{n:2,e:'📕',name:'Cookbook Page',tag:'0·5',kind:'set',ab:'0/5 pts for 1–2. One page is useless; two make a recipe.'},
- oak:{n:1,e:'✝️',name:'Retired Exorcist',tag:'+1 per 📻',kind:'mult',ab:'+1 pt per Possessed Radio.'},
- pond:{n:1,e:'🧢',name:'Video Store Clerk',tag:'+1 per 📼',kind:'mult',ab:'+1 pt per Unlabeled VHS.'},
- jar:{n:1,e:'🃏',name:'Madame Zorinda',tag:'+2 per 🔮',kind:'mult',ab:'+2 pts per Crystal Ball. She saw this coming.'},
- keeper:{n:1,e:'👵',name:"Grandma's Ghost",tag:'+3 per 📕',kind:'mult',ab:'+3 pts per Cookbook Page. “That’s my recipe.”'},
- spirit:{n:4,e:'🪞',name:'Haunted Mirror',tag:'Stickers',kind:'spirit',ab:'Each scores 1 pt per item of a different sticker colour: your largest, then next largest. Own all 4 and you buy the whole house (instant win).'}
+ fox:{n:8,e:'🪆',name:'Porcelain Doll',tag:'Dig',kind:'duo',q:'Pair → take any item from a bargain table',d:'Pair: take any item from a bargain table. She chose you.'},
+ owl:{n:7,e:'📻',name:'Possessed Radio',tag:'Extra turn',kind:'duo',q:'Pair → take another turn',d:'Pair: take another full turn. It keeps tuning back to your station.'},
+ frog:{n:7,e:'📼',name:'Unlabeled VHS',tag:'Draw',kind:'duo',q:'Pair → draw the top card of the box',d:'Pair: draw the top card of the sale box. Seven days. Whatever.'},
+ hawk:{n:4,e:'🐈‍⬛',name:'Black Cat',tag:'Steal',kind:'duo',q:'+ Ladder → steal a random item',d:'With a Ladder: steal a random item from a rival.'},
+ mouse:{n:4,e:'🪜',name:'Ladder',tag:'Steal',kind:'duo',q:'+ Black Cat → steal a random item',d:'With a Black Cat: steal a random item from a rival.'},
+ acorn:{n:6,e:'🕰️',name:'Grandfather Clock',tag:'0·2·4·6·8·10',kind:'set',q:'1–6 owned → 0·2·4·6·8·10',d:'0/2/4/6/8/10 pts for 1–6. They chime louder together.'},
+ mush:{n:5,e:'🎵',name:'Music Box',tag:'0·3·6·9·12',kind:'set',q:'1–5 owned → 0·3·6·9·12',d:'0/3/6/9/12 pts for 1–5. Don’t wind it.'},
+ fly:{n:3,e:'🔮',name:'Crystal Ball',tag:'1·3·5',kind:'set',q:'1–3 owned → 1·3·5',d:'1/3/5 pts for 1–3.'},
+ lamp:{n:2,e:'📕',name:'Cookbook Page',tag:'0·5',kind:'set',q:'1–2 owned → 0·5',d:'0/5 pts for 1–2. One page is useless; two make a recipe.'},
+ oak:{n:1,e:'✝️',name:'Retired Exorcist',tag:'+1 per 📻',kind:'mult',q:'+1 per Radio',d:'+1 pt per Possessed Radio.'},
+ pond:{n:1,e:'🧢',name:'Video Store Clerk',tag:'+1 per 📼',kind:'mult',q:'+1 per VHS',d:'+1 pt per Unlabeled VHS.'},
+ jar:{n:1,e:'🃏',name:'Madame Zorinda',tag:'+2 per 🔮',kind:'mult',q:'+2 per Crystal Ball',d:'+2 pts per Crystal Ball. She saw this coming.'},
+ keeper:{n:1,e:'👵',name:"Grandma's Ghost",tag:'+3 per 📕',kind:'mult',q:'+3 per Cookbook Page',d:'+3 pts per Cookbook Page. “That’s my recipe.”'},
+ spirit:{n:4,e:'🪞',name:'Haunted Mirror',tag:'Stickers',kind:'spirit',q:'Scores a sticker-colour group · own all 4 to win',d:'Each scores 1 pt per item of a different sticker colour: your largest group, then the next largest. Own all 4 and you buy the whole house (instant win).'},
+ coupon:{n:3,x:1,e:'🎟️',name:'Cursed Coupon',tag:'Trio +2',kind:'extra',q:'Play with a pair → trio worth 3, power cancelled',d:'Play it together with a pair to make a trio worth 3 pts instead of 1. The pair’s power is cancelled. Worth nothing in hand.'},
+ ouija:{n:2,x:1,e:'👻',name:'Ouija Board',tag:'Spook',kind:'duo',q:'+ Black Cat → rivals may only draw from the box until your next turn',d:'With a Black Cat (1 pt): spook every rival. Until your next turn they can only draw from the sale box, and can’t play pairs or end the sale.'},
+ skey:{n:1,x:1,e:'🗝️',name:'Basement Key',tag:'Peek 5',kind:'duo',q:'+ Doll → look at the top 5, keep 1',d:'With a Porcelain Doll (1 pt): look at the top 5 cards of the sale box, keep 1, shuffle the rest back.'},
+ hosp:{n:1,x:1,e:'🧸',name:'Doll Hospital',tag:'+1 per 🪆',kind:'mult',q:'+1 per Doll',d:'+1 pt per Porcelain Doll.'},
+ paw:{n:1,x:1,e:'🐒',name:"Monkey's Paw",tag:'Wish',kind:'wild',q:'Fills one gap in a set you started',d:'Counts as one more item in a set you already started (clock, music box, crystal ball or cookbook page). Be careful what you wish for.'}
 };
-const ORDER=Object.keys(T),COL=['red','yellow','green','blue','pink','orange'];
+const EV={
+ rain:{e:'🌧️',name:'Rain Shower',d:'Soggy boxes: every Grandfather Clock scores a flat 2.'},
+ termites:{e:'🐜',name:'Termites',d:'Every Music Box scores only 1.'},
+ blackout:{e:'🔌',name:'Power Outage',d:'Haunted Mirrors score nothing (all 4 still wins).'},
+ seance:{e:'🕯️',name:'Séance Next Door',d:'Own 3 Haunted Mirrors to win instantly.'},
+ early:{e:'⏰',name:'Early Birds',d:'You need a haul of 10+ to end the sale.'},
+ nohaggle:{e:'🚫',name:'No Haggling',d:'Nobody can yell “I’ll take it all!”. Only Final Offers end the sale.'},
+ estate:{e:'🏚️',name:'Estate Sale',d:'From the sale box, draw 3 and keep 1. The others go one on each table.'},
+ rewind:{e:'⏪',name:'Be Kind, Rewind',d:'VHS pairs draw 2 cards instead of 1.'},
+ twofer:{e:'✌️',name:'Two for One',d:'Black Cat + Ladder steals 2 random items.'},
+ nosy:{e:'👀',name:'Nosy Neighbour',d:'When you put a set item (clock, music box, crystal ball, cookbook page) on a table, draw the top card of the box.'},
+ match:{e:'🏷️',name:'Sticker Match',d:'If both tables show the same sticker colour when you end your turn, take one of them.'}
+};
+const ORDER=Object.keys(T),COL=['red','yellow','green','blue','pink','orange'],MAXS={acorn:6,mush:5,fly:3,lamp:2};
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 let G=null,busy=false;
 
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const makeDeck=()=>{const d=[];let id=0;ORDER.forEach((t,k)=>{for(let i=0;i<T[t].n;i++)d.push({id:id++,t,c:t==='spirit'?'white':COL[(i+k*2)%6]})});return shuffle(d)};
+const ev=t=>!!(G&&G.event===t);
+const need=()=>ev('early')?10:7;
+const makeDeck=()=>{const d=[];let id=0;ORDER.forEach((t,k)=>{if(T[t].x&&!G.opts.x)return;for(let i=0;i<T[t].n;i++)d.push({id:id++,t,c:t==='spirit'||t==='paw'?'white':COL[(i+k*2)%6]})});return shuffle(d)};
 const cnt=(cs,t)=>cs.filter(c=>c.t===t).length;
 const all=p=>p.hand.concat(p.played.flat());
 const cur=()=>G.players[G.cur];
-const colors=cs=>{const m={};cs.forEach(c=>{if(c.t!=='spirit')m[c.c]=(m[c.c]||0)+1});return Object.values(m).sort((a,b)=>b-a)};
+const spooked=()=>!!(G.spook&&G.spook.by!==G.cur);
+const colors=cs=>{const m={};cs.forEach(c=>{if(c.c!=='white')m[c.c]=(m[c.c]||0)+1});return Object.values(m).sort((a,b)=>b-a)};
 const colorBonus=cs=>colors(cs)[0]||0;
-function score(cs){
- const n=t=>cnt(cs,t),a=n('acorn'),m=n('mush');
- let s=(n('fox')>>1)+(n('owl')>>1)+(n('frog')>>1)+Math.min(n('hawk'),n('mouse'));
- s+=a?(a-1)*2:0;s+=m?(m-1)*3:0;s+=[0,1,3,5][n('fly')];s+=[0,0,5][n('lamp')];
- if(n('oak'))s+=n('owl');if(n('pond'))s+=n('frog');if(n('jar'))s+=2*n('fly');if(n('keeper'))s+=3*n('lamp');
- const k=n('spirit');if(k){const cl=colors(cs);for(let i=0;i<k;i++)s+=cl[i]||0}
+function core(cs){
+ const n=t=>cnt(cs,t),a=n('acorn'),m=n('mush'),f=n('fox');
+ let dp=0;for(let u=0;u<=Math.min(n('skey'),f);u++)dp=Math.max(dp,u+((f-u)>>1));
+ let s=dp+(n('owl')>>1)+(n('frog')>>1)+Math.min(n('hawk'),n('mouse')+n('ouija'));
+ s+=2*cs.filter(c=>c.t==='coupon'&&c.on).length;
+ s+=ev('rain')?a*2:a?(a-1)*2:0;
+ s+=ev('termites')?m:m?(m-1)*3:0;
+ s+=[0,1,3,5][n('fly')];s+=[0,0,5][n('lamp')];
+ if(n('oak'))s+=n('owl');if(n('pond'))s+=n('frog');if(n('jar'))s+=2*n('fly');if(n('keeper'))s+=3*n('lamp');if(n('hosp'))s+=f;
+ const k=n('spirit');if(k&&!ev('blackout')){const cl=colors(cs);for(let i=0;i<k;i++)s+=cl[i]||0}
  return s}
-// AI hand value: score plus promise of unfinished sets
+function score(cs){let s=core(cs);if(cnt(cs,'paw'))for(const t in MAXS){const k=cnt(cs,t);if(k&&k<MAXS[t])s=Math.max(s,core(cs.concat({t,c:'white'})))}return s}
 function val(cs){
  const n=t=>cnt(cs,t);let v=score(cs);
  ['fox','owl','frog'].forEach(t=>v+=(n(t)%2)*.45);
- v+=Math.abs(n('hawk')-n('mouse'))*.4;
+ v+=Math.abs(n('hawk')-n('mouse')-n('ouija'))*.4+n('skey')*.4+n('paw')+cs.filter(c=>c.t==='coupon'&&!c.on).length*.8;
  if(n('acorn')===1)v+=.6;if(n('mush')===1)v+=.8;if(n('lamp')===1)v+=1.6;
- if(n('oak')&&!n('owl'))v+=.5;if(n('pond')&&!n('frog'))v+=.5;if(n('jar')&&!n('fly'))v+=.8;if(n('keeper')&&!n('lamp'))v+=.8;
+ if(n('oak')&&!n('owl'))v+=.5;if(n('pond')&&!n('frog'))v+=.5;if(n('jar')&&!n('fly'))v+=.8;if(n('keeper')&&!n('lamp'))v+=.8;if(n('hosp')&&!n('fox'))v+=.5;
  v+=n('spirit')*1.2+colorBonus(cs)*.15;
  return v}
-const pairOf=(a,b)=>a.t===b.t&&['fox','owl','frog'].includes(a.t)?a.t:(a.t+b.t==='hawkmouse'||a.t+b.t==='mousehawk')?'steal':null;
+const pairOf=(a,b)=>{const k=[a.t,b.t].sort().join();return a.t===b.t&&['fox','owl','frog'].includes(a.t)?a.t:k==='hawk,mouse'?'steal':k==='hawk,ouija'?'spook':k==='fox,skey'?'basement':null};
+const playable=cs=>{
+ if(cs.length===2)return pairOf(cs[0],cs[1]);
+ if(cs.length===3){const r=cs.filter(c=>c.t!=='coupon');return r.length===2&&pairOf(r[0],r[1])?'trio':null}
+ return null};
 const lbl=c=>`${T[c.t].e} ${T[c.t].name}`;
-const cardHTML=(c,x='')=>`<div class="card ${c.c} ${x}" data-id="${c.id}" tabindex="0" role="button" aria-label="${T[c.t].name}, ${c.c}"><b>${T[c.t].e}</b><span>${T[c.t].name}</span><i>${T[c.t].tag}</i></div>`;
+const cardHTML=(c,x='')=>`<div class="card ${c.c} ${x}" data-id="${c.id}" tabindex="0" role="button" aria-label="${T[c.t].name}, ${c.c} sticker"><b>${T[c.t].e}</b><span>${T[c.t].name}</span><i>${T[c.t].tag}</i></div>`;
 const mini=c=>`<span class="mini ${c.c}" style="background:var(--c)">${T[c.t].e}</span>`;
 const sortHand=h=>h.sort((a,b)=>ORDER.indexOf(a.t)-ORDER.indexOf(b.t)||COL.indexOf(a.c)-COL.indexOf(b.c));
-function log(s){G.log.push(s);G.log=G.log.slice(-20)}
+const who=p=>p.ai?p.name:'You';
+function log(s){G.log.push(s);if(G.log.length>3000)G.log.shift()}
 
 function ask(title,body,opts){
  return new Promise(res=>{
@@ -187,56 +234,81 @@ function ask(title,body,opts){
   $('modal').hidden=false;
   $('mo').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('modal').hidden=true;res(opts[b.dataset.i].val)};
  })}
+const tableOpt=i=>({html:`Table ${i+1}${cardHTML(G.piles[i].at(-1))}`,val:i,cls:'copt'});
 
 /* ---------- game flow ---------- */
-function newGame(nOpp){
+async function newGame(nOpp,opts){
  const names=['Deb','Pastor Gil','Trevor'];
  G={players:[{name:'You',ai:false,hand:[],played:[],total:0}].concat(names.slice(0,nOpp).map(n=>({name:n,ai:true,hand:[],played:[],total:0}))),
-  target:{2:40,3:35,4:30}[nOpp+1],round:0,starter:Math.random()*(nOpp+1)|0,log:[],sel:[]};
- $('setup').hidden=true;newRound()}
+  target:{2:40,3:35,4:30}[nOpp+1],round:0,starter:Math.random()*(nOpp+1)|0,log:[],sel:[],opts,evDeck:[]};
+ $('setup').hidden=true;
+ if(!store.get('cgs-tut',0))await tutorial();
+ log(`New game: you vs ${names.slice(0,nOpp).join(', ')}. First to ${G.target}.${opts.x?' Extra items on.':''}${opts.e?' Neighbourhood events on.':''}`);
+ newRound()}
 function newRound(){
  G.round++;G.deck=makeDeck();G.piles=[[G.deck.pop()],[G.deck.pop()]];
  G.players.forEach(p=>{p.hand=[];p.played=[]});
- Object.assign(G,{cur:G.starter,dare:null,extra:false,phase:'draw',sel:[],summary:null,pending:null});
- log(`Round ${G.round}. ${cur().name==='You'?'You start':cur().name+' starts'}.`);startTurn()}
+ Object.assign(G,{cur:G.starter,dare:null,spook:null,extra:false,phase:'draw',sel:[],summary:null,pending:null,event:null});
+ log(`— Sale ${G.round} — ${cur().ai?cur().name+' starts':'You start'}.`);
+ if(G.opts.e){if(!G.evDeck.length)G.evDeck=shuffle(Object.keys(EV));G.event=G.evDeck.pop();log(`Neighbourhood event: ${EV[G.event].e} ${EV[G.event].name}. ${EV[G.event].d}`)}
+ startTurn()}
 function startTurn(){
+ if(G.spook&&G.spook.by===G.cur){G.spook=null;log('The spooky feeling fades.')}
  if(G.dare&&G.cur===G.dare.caller)return endRound({type:'dare',caller:G.cur});
  if(!G.deck.length){log('Everything sold. The cops shut the sale down. Nobody scores.');return endRound(null)}
  G.phase='draw';G.sel=[];render();
  if(cur().ai)aiTurn()}
 function nextTurn(){
- if(G.extra){G.extra=false;log(`${cur().name==='You'?'You take':cur().name+' takes'} another turn.`)}
+ if(G.extra){G.extra=false;log(`${cur().ai?cur().name+' takes':'You take'} another turn.`)}
  else G.cur=(G.cur+1)%G.players.length;
  startTurn()}
+async function endTurn(){
+ const p=cur(),P=G.piles;
+ if(ev('match')&&P[0].length&&P[1].length&&P[0].at(-1).c===P[1].at(-1).c){
+  let i;
+  if(p.ai)i=val(p.hand.concat(P[0].at(-1)))>=val(p.hand.concat(P[1].at(-1)))?0:1;
+  else{busy=true;i=await ask('Sticker Match!','Both tables show the same sticker colour. Take one.',[0,1].map(tableOpt));busy=false}
+  const c=P[i].pop();p.hand.push(c);sortHand(p.hand);log(`Sticker Match: ${p.ai?p.name:'you'} took ${lbl(c)}.`);
+  if(gained(p))return}
+ nextTurn()}
 function gained(p){
- if(cnt(all(p),'spirit')===4){G.phase='over';G.done=`${p.name==='You'?'You':p.name} bought the whole house! All four Haunted Mirrors.`;G.summary=null;render();showEnd();return true}
+ if(cnt(all(p),'spirit')>=(ev('seance')?3:4)){G.phase='over';G.done=`${who(p)} bought the whole house! Haunted Mirrors collected.`;log(G.done);G.summary=null;render();showEnd();return true}
  return false}
+function drawN(){const d=[];while(d.length<(ev('estate')?3:2)&&G.deck.length)d.push(G.deck.pop());return d}
 function takePile(i){
  const p=cur(),c=G.piles[i].pop();p.hand.push(c);
- log(`${p.name==='You'?'You':p.name} took ${lbl(c)} from bargain table ${i+1}.${c.t==='fox'?' The doll is fine with this.':''}`);
+ log(`${who(p)} took ${lbl(c)} from bargain table ${i+1}.${c.t==='fox'?' The doll is fine with this.':''}`);
  if(!gained(p))G.phase='act'}
-function keepCard(keep,toss,pile){
+function keepCard(keep,toss=[],piles=[]){
  const p=cur();p.hand.push(keep);G.pending=null;
- if(toss){G.piles[pile].push(toss);log(p.ai?`${p.name} drew two and discarded ${lbl(toss)}.`:`You kept ${lbl(keep)} and discarded ${lbl(toss)}.`)}
- else log(`${p.ai?p.name:'You'} drew the last card.`);
+ toss.forEach((c,i)=>G.piles[piles[i]].push(c));
+ log(toss.length?(p.ai?`${p.name} drew ${toss.length+1} and put back ${toss.map(lbl).join(' and ')}.`:`You kept ${lbl(keep)} and put back ${toss.map(lbl).join(' and ')}.`):`${who(p)} drew the last card.`);
+ if(ev('nosy'))toss.forEach(c=>{if(T[c.t].kind==='set'&&G.deck.length){const d=G.deck.pop();p.hand.push(d);log(`Nosy Neighbour: ${p.ai?p.name+' draws a card':'you draw '+lbl(d)}.`)}});
  if(!gained(p))G.phase='act'}
 
 async function playPair(p,cards,choose){
+ const kind=playable(cards),w=who(p),icons=cards.map(c=>T[c.t].e).join('');
  p.hand=p.hand.filter(c=>!cards.includes(c));p.played.push(cards);
- const kind=pairOf(cards[0],cards[1]),who=p.ai?p.name:'You';
- if(kind==='owl'){G.extra=true;log(`${who} played 📻📻. The radio tuned itself back to ${p.ai?'their':'your'} station: extra turn.`)}
+ if(kind==='trio'){cards.find(c=>c.t==='coupon').on=true;log(`${w} played a Cursed Coupon trio ${icons}: worth 3, no power.`)}
+ else if(kind==='owl'){G.extra=true;log(`${w} played ${icons}. The radio tuned itself back to ${p.ai?'their':'your'} station: extra turn.`)}
  else if(kind==='frog'){
-  if(G.deck.length){const c=G.deck.pop();p.hand.push(c);log(`${who} played 📼📼 and drew ${p.ai?'a card':lbl(c)}. Seven days. Whatever.`);gained(p)}
-  else log(`${who} played 📼📼, but the sale box is empty.`)}
+  const k=ev('rewind')?2:1,got=[];for(let i=0;i<k&&G.deck.length;i++){const c=G.deck.pop();p.hand.push(c);got.push(c)}
+  log(got.length?`${w} played ${icons} and drew ${p.ai?got.length+' card(s)':got.map(lbl).join(' and ')}. Seven days. Whatever.`:`${w} played ${icons}, but the sale box is empty.`);gained(p)}
  else if(kind==='fox'){
   const pick=await choose.fox();
-  if(pick){const [pi,c]=pick;G.piles[pi].splice(G.piles[pi].indexOf(c),1);p.hand.push(c);log(`${who} played 🪆🪆 and dug ${lbl(c)} out of table ${pi+1}. She chose ${p.ai?'them':'you'}.`);gained(p)}
-  else log(`${who} played 🪆🪆, but the tables are bare.`)}
- else{
+  if(pick){const [pi,c]=pick;G.piles[pi].splice(G.piles[pi].indexOf(c),1);p.hand.push(c);log(`${w} played ${icons} and dug ${lbl(c)} out of table ${pi+1}. She chose ${p.ai?'them':'you'}.`);gained(p)}
+  else log(`${w} played ${icons}, but the tables are bare.`)}
+ else if(kind==='steal'){
   const tgt=await choose.steal();
-  if(tgt){const c=tgt.hand.splice(Math.random()*tgt.hand.length|0,1)[0];p.hand.push(c);
-   log(!p.ai?`Bad luck for ${tgt.name}: you swiped ${lbl(c)}!`:!tgt.ai?`${p.name} swiped your ${lbl(c)}. Black cat, ladder, the usual.`:`${p.name} stole a card from ${tgt.name}.`);gained(p)}
-  else log(`${who} played 🐈‍⬛🪜, but nobody had anything to swipe.`)}
+  if(tgt){for(let i=0;i<(ev('twofer')?2:1)&&tgt.hand.length;i++){const c=tgt.hand.splice(Math.random()*tgt.hand.length|0,1)[0];p.hand.push(c);
+   log(!p.ai?`Bad luck for ${tgt.name}: you swiped ${lbl(c)}!`:!tgt.ai?`${p.name} swiped your ${lbl(c)}. Black cat, ladder, the usual.`:`${p.name} swiped an item from ${tgt.name}.`)}gained(p)}
+  else log(`${w} played ${icons}, but nobody had anything to swipe.`)}
+ else if(kind==='spook'){G.spook={by:G.cur};log(`${w} played ${icons}. Everyone else is spooked: box draws only, no pairs, no ending the sale until ${p.ai?p.name+"'s":'your'} next turn.`)}
+ else if(kind==='basement'){
+  const top=G.deck.splice(-5);
+  if(!top.length)log(`${w} played ${icons}, but the basement is empty.`);
+  else{const c=await choose.basement(top);top.splice(top.indexOf(c),1);G.deck.push(...top);shuffle(G.deck);p.hand.push(c);
+   log(`${w} played ${icons} and went down to the basement${p.ai?'':`, coming back with ${lbl(c)}`}.`);gained(p)}}
  sortHand(p.hand)}
 const stealTargets=p=>G.players.filter((o,i)=>o!==p&&o.hand.length&&!(G.dare&&G.dare.caller===i));
 
@@ -251,95 +323,102 @@ function endRound(info){
  const rows=G.players.map((p,i)=>({p,i,cards:score(all(p)),color:colorBonus(all(p)),gain:0}));
  let head;
  if(!info)head='Everything sold before anyone left. The cops shut it down. Nobody scores.';
- else if(info.type==='stop'){rows.forEach(r=>r.gain=r.cards);head=`${rows[info.caller].p.name==='You'?'You':rows[info.caller].p.name} took it all. Everyone tallies their haul.`}
+ else if(info.type==='stop'){rows.forEach(r=>r.gain=r.cards);head=`${who(rows[info.caller].p)} took it all. Everyone tallies their haul.`}
  else{
-  const c=rows[info.caller],nm=c.p.name==='You'?'You':c.p.name,beat=rows.some(r=>r!==c&&r.cards>c.cards);
+  const c=rows[info.caller],nm=who(c.p),beat=rows.some(r=>r!==c&&r.cards>c.cards);
   if(!beat){c.gain=c.cards+c.color;rows.forEach(r=>{if(r!==c)r.gain=r.color});head=`${nm} drove off clean: full haul plus matching stickers. Everyone else gets only their sticker bonus.`}
   else{c.gain=c.color;rows.forEach(r=>{if(r!==c)r.gain=r.cards});head=`${nm} got outbid, and the curse rides home in the trunk: sticker bonus only. Everyone else keeps their full haul.`}}
  rows.forEach(r=>r.p.total+=r.gain);
+ log(head+' '+rows.map(r=>`${r.p.name} +${r.gain} (${r.p.total})`).join(', ')+'.');
  G.starter=info?(info.caller+1)%N:(G.starter+1)%N;
  G.summary={head,rows:rows.map(r=>({name:r.p.name,cards:r.cards,color:r.color,gain:r.gain,total:r.p.total,hand:sortHand(all(r.p))}))};
- const max=Math.max(...G.players.map(p=>p.total));
- G.done=max>=G.target?`${G.players.filter(p=>p.total===max).map(p=>p.name==='You'?'You':p.name).join(' & ')} ${G.players.filter(p=>p.total===max).length>1||G.players.find(p=>p.total===max).name==='You'?'win':'wins'} with ${max} points!`:null;
+ const max=Math.max(...G.players.map(p=>p.total)),top=G.players.filter(p=>p.total===max);
+ G.done=max>=G.target?`${top.map(who).join(' & ')} ${top.length>1||!top[0].ai?'win':'wins'} with ${max} points!`:null;
+ if(G.done)log(G.done);
  render();showEnd()}
 
 async function showEnd(){
  const s=G.summary;let body='';
- if(s){
-  body=`<div class="receipt"><div class="rc">*** CURSED GARAGE SALE ***<br>SALE ${G.round} RECEIPT</div><p>${s.head}</p>${s.rows.map(r=>`<div class="rl"><b>${r.name.toUpperCase()}</b><b>${r.total} total</b></div><div class="rh">${r.hand.map(mini).join('')||'(empty-handed)'}</div><div class="rl"><span>Haul</span><span>${r.cards}</span></div><div class="rl"><span>Matching stickers</span><span>${r.color}</span></div><div class="rl"><span>Curse fee</span><span>$0.00</span></div><div class="rl tot"><span>THIS SALE</span><span>+${r.gain}</span></div>`).join('')}<div class="rc">First to ${G.target} wins.<br>NO REFUNDS · NO RETURNS · NO EXORCISMS</div></div>`}
+ if(s)body=`<div class="receipt"><div class="rc">*** CURSED GARAGE SALE ***<br>SALE ${G.round} RECEIPT</div>${G.event?`<p>Event: ${EV[G.event].e} ${EV[G.event].name}</p>`:''}<p>${s.head}</p>${s.rows.map(r=>`<div class="rl"><b>${r.name.toUpperCase()}</b><b>${r.total} total</b></div><div class="rh">${r.hand.map(mini).join('')||'(empty-handed)'}</div><div class="rl"><span>Haul</span><span>${r.cards}</span></div><div class="rl"><span>Matching stickers</span><span>${r.color}</span></div><div class="rl"><span>Curse fee</span><span>$0.00</span></div><div class="rl tot"><span>THIS SALE</span><span>+${r.gain}</span></div>`).join('')}<div class="rc">First to ${G.target} wins.<br>NO REFUNDS · NO RETURNS · NO EXORCISMS</div></div>`;
  if(G.done){
   await ask(G.done.startsWith('You')?'You bought the whole house':'The sale is over',body+`<p><b>${G.done}</b></p><p>🚗💨 The trunk is rattling.</p>`,[{html:'Play again',val:1}]);
   $('setup').hidden=false}
  else{await ask('Your receipt',body,[{html:'Next sale',val:1}]);newRound()}}
 
 /* ---------- AI ---------- */
+const best=(p,cs)=>cs.reduce((a,b)=>val(p.hand.concat(b))>val(p.hand.concat(a))?b:a);
 async function aiTurn(){
- if(busy)return;busy=true;const p=cur();
+ if(busy)return;busy=true;const p=cur(),sp=spooked();
  await sleep(700);
  if(G.phase==='draw'){
-  const base=val(p.hand);let best=-1,bd=-9;
-  G.piles.forEach((pl,i)=>{if(pl.length){const d=val(p.hand.concat(pl.at(-1)))-base;if(d>bd){bd=d;best=i}}});
-  if(best>=0&&(bd>=1.2||G.deck.length<2&&bd>0))takePile(best);
-  else{
-   const d=[G.deck.pop()];if(G.deck.length)d.push(G.deck.pop());
+  const base=val(p.hand);let bi=-1,bd=-9;
+  if(!sp)G.piles.forEach((pl,i)=>{if(pl.length){const d=val(p.hand.concat(pl.at(-1)))-base;if(d>bd){bd=d;bi=i}}});
+  if(bi>=0&&(bd>=1.2||G.deck.length<2&&bd>0))takePile(bi);
+  else{const d=drawN();
    if(d.length<2)keepCard(d[0]);
-   else{const keep=val(p.hand.concat(d[0]))>=val(p.hand.concat(d[1]))?d[0]:d[1],toss=d.find(c=>c!==keep);
-    keepCard(keep,toss,!G.piles[0].length?0:!G.piles[1].length?1:Math.random()*2|0)}}
+   else{const keep=best(p,d),toss=d.filter(c=>c!==keep);
+    keepCard(keep,toss,toss.length===2?[0,1]:[!G.piles[0].length?0:!G.piles[1].length?1:Math.random()*2|0])}}
   sortHand(p.hand);render();
   if(G.phase==='over'){busy=false;return}
   await sleep(650)}
  const ai={
   fox:async()=>{let b=null,bd=-9;G.piles.forEach((pl,i)=>pl.forEach(c=>{const d=val(p.hand.concat(c))-val(p.hand);if(d>bd){bd=d;b=[i,c]}}));return b},
-  steal:async()=>{const t=stealTargets(p);return t.sort((a,b)=>b.hand.length-a.hand.length)[0]||null}};
- for(let again=true;again&&G.phase==='act';){
-  again=false;const h=p.hand,f=t=>h.filter(c=>c.t===t);
+  steal:async()=>stealTargets(p).sort((a,b)=>b.hand.length-a.hand.length)[0]||null,
+  basement:async top=>best(p,top)};
+ for(let again=!sp;again&&G.phase==='act';){
+  again=false;const h=p.hand,f=t=>h.filter(c=>c.t===t),fx=await ai.fox(),cp=f('coupon').slice(0,1);
   const opts=[
    [f('frog').slice(0,2),G.deck.length>0],
    [[f('hawk')[0],f('mouse')[0]],stealTargets(p).length>0],
-   [f('owl').slice(0,2),G.deck.length>2],
-   [f('fox').slice(0,2),(await ai.fox())&&val(h.concat((await ai.fox())[1]))-val(h)>=1.5]];
+   [[f('hawk')[0],f('ouija')[0]],!G.dare],
+   [[f('skey')[0],f('fox')[0]],G.deck.length>1],
+   [f('owl').slice(0,2).concat(cp),G.deck.length>2||cp.length],
+   [f('fox').slice(0,2).concat(cp),cp.length||fx&&val(h.concat(fx[1]))-val(h)>=1.5]];
   for(const [cards,ok] of opts){
-   if(ok&&cards.length===2&&cards[0]&&cards[1]){await playPair(p,cards,ai);render();await sleep(800);again=true;break}}}
+   if(ok&&cards.every(Boolean)&&playable(cards)){await playPair(p,cards,ai);render();await sleep(800);again=true;break}}}
  busy=false;
  if(G.phase==='over')return;
  const s=score(all(p)),cb=colorBonus(all(p));
- if(!G.dare&&s>=7){
-  if(s>=10&&cb>=4&&Math.random()<.6)return callDare();
-  if(s>=9||Math.random()<.7||G.deck.length<8)return callStop()}
- nextTurn()}
+ if(!G.dare&&!sp&&s>=need()){
+  if(s>=10&&cb>=4&&Math.random()<.6||ev('nohaggle')&&s>=need()+2)return callDare();
+  if(!ev('nohaggle')&&(s>=9||Math.random()<.7||G.deck.length<8))return callStop()}
+ endTurn()}
 
 /* ---------- human ---------- */
 const myTurn=()=>G&&!cur().ai&&!busy&&G.phase!=='over';
 async function humanDeck(){
  if(!myTurn()||G.phase!=='draw')return;busy=true;
- const d=[G.deck.pop()];if(G.deck.length)d.push(G.deck.pop());G.pending=d;render();
+ const d=drawN();G.pending=d;render();
  if(d.length<2)keepCard(d[0]);
  else{
-  const keep=await ask('Keep one','The other goes on a bargain table.',d.map(c=>({html:cardHTML(c,'big'),val:c,cls:'copt'})));
-  const toss=d.find(c=>c!==keep);
-  const pile=!G.piles[0].length?0:!G.piles[1].length?1:await ask(`Put back the ${T[toss.t].name}`,'Which bargain table?',[0,1].map(i=>({html:`Table ${i+1}${cardHTML(G.piles[i].at(-1))}`,val:i,cls:'copt'})));
-  keepCard(keep,toss,pile)}
+  const keep=await ask('Keep one',d.length>2?'The other two go one on each bargain table.':'The other goes on a bargain table.',d.map(c=>({html:cardHTML(c,'big'),val:c,cls:'copt'})));
+  const toss=d.filter(c=>c!==keep);
+  const piles=toss.length===2?[0,1]:[!G.piles[0].length?0:!G.piles[1].length?1:await ask(`Put back the ${T[toss[0].t].name}`,'Which bargain table?',[0,1].map(tableOpt))];
+  keepCard(keep,toss,piles)}
  sortHand(cur().hand);busy=false;render()}
-function humanPile(i){if(!myTurn()||G.phase!=='draw'||!G.piles[i].length)return;takePile(i);sortHand(cur().hand);render()}
+function humanPile(i){if(!myTurn()||G.phase!=='draw'||spooked()||!G.piles[i].length)return;takePile(i);sortHand(cur().hand);render()}
 async function humanPlay(){
- const p=cur();if(!myTurn()||G.phase!=='act'||G.sel.length!==2)return;
- const cards=G.sel.map(id=>p.hand.find(c=>c.id===id));if(!pairOf(...cards))return;
+ const p=cur();if(!myTurn()||G.phase!=='act'||spooked())return;
+ const cards=G.sel.map(id=>p.hand.find(c=>c.id===id)).filter(Boolean);if(!playable(cards))return;
  busy=true;G.sel=[];
  await playPair(p,cards,{
   fox:async()=>{const ps=[0,1].filter(i=>G.piles[i].length);if(!ps.length)return null;
    const pi=ps.length===1?ps[0]:await ask('Porcelain Dolls','She wants to dig through which table?',ps.map(i=>({html:`Table ${i+1} (${G.piles[i].length})${cardHTML(G.piles[i].at(-1))}`,val:i,cls:'copt'})));
    const c=await ask(`Table ${pi+1}`,'Take any one item.',G.piles[pi].slice().reverse().map(c=>({html:cardHTML(c),val:c,cls:'copt'})));return [pi,c]},
   steal:async()=>{const t=stealTargets(p);if(!t.length)return null;
-   return t.length===1?t[0]:ask('Black Cat + Ladder','Whose luck runs out?',t.map(o=>({html:`${o.name}<br><small>${o.hand.length} items</small>`,val:o,cls:'copt'})))}});
+   return t.length===1?t[0]:ask('Black Cat + Ladder','Whose luck runs out?',t.map(o=>({html:`${o.name}<br><small>${o.hand.length} items</small>`,val:o,cls:'copt'})))},
+  basement:top=>ask('The basement','Keep one. The rest go back into the sale box.',top.map(c=>({html:cardHTML(c),val:c,cls:'copt'})))});
  busy=false;render()}
 
 /* ---------- render ---------- */
 function render(){
  if(!G)return;
- const me=G.players[0],mine=cur()===me,N=G.players.length;
- $('rnd').textContent=`Round ${G.round} · to ${G.target}`;
+ const me=G.players[0],mine=cur()===me,sp=spooked();
+ $('rnd').textContent=`Sale ${G.round} · first to ${G.target}`;
+ $('ev').hidden=!G.event;if(G.event)$('ev').innerHTML=`${EV[G.event].e} <b>${EV[G.event].name}</b> · ${EV[G.event].d}`;
  $('opps').innerHTML=G.players.slice(1).map((p,j)=>{const i=j+1,caller=G.dare&&G.dare.caller===i;
   return `<div class="opp ${G.cur===i&&G.phase!=='over'?'on':''}"><div class="top"><span>${p.name}</span><em>${p.total}</em></div>
+  ${G.spook&&G.spook.by===i?'<span class="badge">👻 Spooking</span>':''}
   ${caller?`<span class="badge">Final Offer · ${score(all(p))} pts</span><div class="minis">${p.hand.map(mini).join('')}</div>`:`<div class="backs">${p.hand.map(()=>'<span class="back"></span>').join('')}</div>`}
   <div class="minis">${p.played.flat().map(mini).join('')}</div></div>`}).join('');
  $('deckN').textContent=G.deck.length;
@@ -347,57 +426,98 @@ function render(){
  $('deckBtn').classList.toggle('glow',canDraw);
  [0,1].forEach(i=>{const pl=G.piles[i],b=$('p'+i);
   b.innerHTML=(pl.length?cardHTML(pl.at(-1),'big'):'<div class="slot">empty</div>')+`<small>Table ${i+1} · ${pl.length}</small>`;
-  b.classList.toggle('glow',canDraw&&pl.length>0)});
- $('log').innerHTML=G.log.slice(-2).map(s=>`<p>${s}</p>`).join('');
+  b.classList.toggle('glow',canDraw&&!sp&&pl.length>0)});
+ $('log').innerHTML=G.log.slice(-2).map(s=>`<p>${esc(s)}</p>`).join('');
  const s=score(all(me)),cb=colorBonus(all(me));
  $('me').classList.toggle('on',mine&&G.phase!=='over');
  $('stat').innerHTML=`<span>You · <em>${me.total}</em> total</span><span>Haul <em>${s}</em> · Stickers <em>${cb}</em></span>`;
- const dareMe=G.dare&&G.dare.caller===0;
- $('hint').textContent=G.phase==='over'?'Round over.':!mine?(dareMe?'Your haul is locked in the trunk. Waiting…':`${cur().name} is playing…`)
-  :G.phase==='draw'?(G.dare?'Final turn! Browse: tap the sale box for two items, or grab the top of a bargain table.':'Browse: tap the sale box for two items, or grab the top of a bargain table.')
-  :`Tap two items to play a pair${s>=7&&!G.dare?', or end the sale':''}${G.dare?'. Beat the final offer!':'.'}`;
+ const end=s>=need()&&!G.dare&&!sp;
+ $('hint').textContent=G.phase==='over'?'Sale over.':!mine?(G.dare&&G.dare.caller===0?'Your haul is locked in the trunk. Waiting…':`${cur().name} is browsing…`)
+  :sp&&G.phase==='draw'?'Spooked! You can only draw from the sale box this turn.'
+  :sp?'Spooked! No pairs or ending the sale. Tap End turn.'
+  :G.phase==='draw'?`${G.dare?'Final look! ':''}Browse: tap the sale box for ${ev('estate')?'three':'two'} items, or grab the top of a bargain table.`
+  :`Tap two items to play a pair${G.opts.x?' (add a 🎟️ for a trio)':''}${end?`, or end the sale`:''}${G.dare?'. Beat the final offer!':'.'}`;
  $('played').innerHTML=me.played.map(g=>`<div class="grp">${g.map(c=>cardHTML(c)).join('')}</div>`).join('');
  const h=$('hand');h.innerHTML=me.hand.map(c=>cardHTML(c,G.sel.includes(c.id)?'sel':'')).join('');
  const cs=[...h.children],w=cs[0]?.offsetWidth||0,av=h.clientWidth;
  if(cs.length>1&&cs.length*w>av){const ml=-(cs.length*w-av)/(cs.length-1);cs.slice(1).forEach(c=>c.style.marginLeft=ml+'px')}
- const act=mine&&G.phase==='act'&&!busy,sel=G.sel.map(id=>me.hand.find(c=>c.id===id)).filter(Boolean);
- $('bPlay').disabled=!(act&&sel.length===2&&pairOf(...sel));
- $('bStop').disabled=$('bDare').disabled=!(act&&s>=7&&!G.dare);
- $('bEnd').disabled=!act}
+ const act=mine&&G.phase==='act'&&!busy&&!sp,pl=playable(G.sel.map(id=>me.hand.find(c=>c.id===id)).filter(Boolean));
+ $('bPlay').textContent=pl==='trio'?'Play trio':'Play pair';
+ $('bPlay').disabled=!(act&&pl);
+ $('bStop').disabled=!(act&&end&&!ev('nohaggle'));
+ $('bDare').disabled=!(act&&end);
+ $('bEnd').disabled=!(mine&&G.phase==='act'&&!busy)}
 
+/* ---------- help: tutorial, cheat sheet, rules, log ---------- */
+const ex=(t,c='red')=>cardHTML({id:-1,t,c:t==='spirit'||t==='paw'?'white':c});
+async function tutorial(){
+ const S=[
+  ['Welcome to the sale',`<p>The horror movie is over and every haunted prop is on the lawn. Over several sales, collect the most valuable haul. First to 40 / 35 / 30 points (2 / 3 / 4 players) wins.</p><div class="demo">${ex('acorn')}${ex('fox','blue')}${ex('spirit')}</div>`],
+  ['1 · Browse',`<p>Every turn starts here. Either tap the <b>sale box</b> to draw two items, keep one and put the other on a bargain table, <b>or</b> grab the top item of a table.</p><div class="demo"><div class="deck" style="width:var(--cw)">42</div>${ex('mush','green')}${ex('owl','pink')}</div>`],
+  ['2 · Play pairs',`<p>Tap two matching items, then <b>Play pair</b> to use their power. Played pairs can’t be stolen and still score 1 pt each. Pairs left in your hand score too.</p><div class="demo">${ex('fox','blue')}${ex('fox','pink')}<span>dig through a table</span></div><div class="demo">${ex('hawk','yellow')}${ex('mouse','green')}<span>steal a random item</span></div>`],
+  ['3 · Collect sets',`<p>Clocks, music boxes, crystal balls and cookbook pages are worth more the more you own. A seller card boosts its set.</p><div class="demo">${ex('fly','blue')}${ex('fly','red')}${ex('jar','pink')}<span>3 + 4 = 7 pts</span></div>`],
+  ['4 · Stickers and mirrors',`<p>Every item wears a coloured price sticker. Your biggest colour group is your <b>sticker bonus</b>. Each Haunted Mirror scores a colour group as well, and owning all four wins on the spot.</p><div class="demo">${ex('acorn','red')}${ex('owl','red')}${ex('spirit')}</div>`],
+  ['5 · End the sale',`<p>Once your haul is worth 7+ points you may end the sale:</p><ul><li><b>I’ll take it all!</b> Everyone scores their haul.</li><li><b>Final Offer…</b> Your haul goes in the trunk, safe from theft, and rivals get one last turn. If nobody beats you, you score haul + stickers and they only score stickers. If someone does, it flips.</li></ul><p>If the sale box runs out first, nobody scores.</p>`],
+  ['Optional extras',`<p>Switch these on before a game. <b>Extra items</b> add 8 cards:</p><div class="demo">${ex('coupon','pink')}${ex('ouija','blue')}${ex('skey','yellow')}${ex('hosp','green')}${ex('paw')}</div><p><b>Neighbourhood events</b> flip one rule twist at the start of each sale. It shows in the banner at the top.</p>`],
+  ['You’re ready',`<p>Tap <b>Help</b> any time for the cheat sheet or full rules, and <b>Log</b> to read or copy everything that’s happened.</p>`]];
+ for(let i=0;i<S.length&&i>=0;){
+  const last=i===S.length-1;
+  const r=await ask(S[i][0],S[i][1]+`<p class="meta">${i+1} / ${S.length}</p>`,[...(i?[{html:'Back',val:-1,cls:'opt ghost2'}]:[]),{html:last?'Start playing':'Next',val:1},...(last?[]:[{html:'Skip',val:99,cls:'opt ghost2'}])]);
+  if(r===99)break;i+=r}
+ store.set('cgs-tut',1)}
+function sheetHTML(){
+ const ts=ORDER.filter(t=>!T[t].x||!G||G.opts.x),e=G&&G.event;
+ return `<div class="rules">${e?`<p class="evp">${EV[e].e} <b>This sale: ${EV[e].name}.</b> ${EV[e].d}</p>`:''}
+ <h3>Each turn</h3><ol><li><b>Browse:</b> draw 2 from the box, keep 1, put 1 on a table, or take a table’s top item.</li><li><b>Pairs</b> (optional): play them for powers.</li><li><b>End the sale</b> (optional) with a haul of ${G?need():7}+.</li></ol>
+ <h3>Items</h3><div class="ref">${ts.map(t=>`<span class="e">${T[t].e}</span><span><b>${T[t].name}</b> · ${T[t].q}</span>`).join('')}</div>
+ <h3>Scoring</h3><ul><li>Every pair: 1 pt, played or in hand.</li><li>Sticker bonus: items in your biggest colour group.</li><li><b>I’ll take it all!</b> Everyone scores their haul.</li><li><b>Final Offer:</b> win = haul + stickers (rivals: stickers only). Lose = stickers only (rivals: full haul). Ties go to the offer.</li></ul></div>`}
 function rulesHTML(){
- return `<div class="rules">
- <p>You and 1–3 rival collectors work a haunted garage sale. Everyone starts empty-handed.</p>
- <h3>Your turn</h3><ul>
- <li><b>Browse:</b> take the top two items from the sale box, keep one and put the other face up on a bargain table (an empty table must be filled first), <i>or</i> grab the top item of either table.</li>
- <li><b>Play pairs</b> (optional): lay pairs in front of you for their power. Played pairs can't be swiped and still score.</li>
- <li><b>End the sale</b> (optional, with a 7+ point haul): yell <b>I'll take it all!</b> or make a <b>Final Offer</b>.</li></ul>
- <h3>Ending a sale</h3><ul>
- <li><b>I'll take it all!</b> Everyone scores their haul right away.</li>
+ return `<div class="rules"><p>You and 1–3 rival collectors work a haunted garage sale. Everyone starts empty-handed.</p>
+ <h3>Your turn</h3><ul><li><b>Browse:</b> take the top two items from the sale box, keep one and put the other face up on a bargain table (an empty table must be filled first), <i>or</i> grab the top item of either table.</li>
+ <li><b>Play pairs</b> (optional): lay pairs in front of you for their power. Played pairs can’t be stolen and still score.</li>
+ <li><b>End the sale</b> (optional, with a haul of 7+): yell <b>I’ll take it all!</b> or make a <b>Final Offer</b>.</li></ul>
+ <h3>Ending a sale</h3><ul><li><b>I’ll take it all!</b> Everyone scores their haul right away.</li>
  <li><b>Final Offer:</b> your haul goes in the trunk, revealed and safe from theft; everyone else gets one last turn. If nobody beats your haul (ties go to you), you score haul + sticker bonus and they score only their sticker bonus. If someone beats you, you score only your sticker bonus and they score their hauls.</li>
- <li><b>Sticker bonus:</b> 1 pt per item of your most common sticker colour.</li>
- <li>If the sale box empties first, the cops shut it down and nobody scores.</li></ul>
- <h3>Winning</h3><p>First to 40 / 35 / 30 points (2 / 3 / 4 players) after a sale wins. Owning all four Haunted Mirrors buys the whole house: instant win.</p>
- <h3>Items (54)</h3><div class="ref">${ORDER.map(t=>`<span class="e">${T[t].e}</span><span><b>${T[t].name}</b> ×${T[t].n}${T[t].kind==='duo'?' · 1 pt per pair':''}. ${T[t].ab}</span>`).join('')}</div></div>`}
+ <li><b>Sticker bonus:</b> 1 pt per item of your most common sticker colour.</li><li>If the sale box empties first, the cops shut it down and nobody scores.</li></ul>
+ <h3>Winning</h3><p>First to 40 / 35 / 30 points (2 / 3 / 4 players) after a sale wins. Owning all four Haunted Mirrors wins instantly.</p>
+ <h3>Items</h3><div class="ref">${ORDER.map(t=>`<span class="e">${T[t].e}</span><span><b>${T[t].name}</b> ×${T[t].n}${T[t].x?' <i>(extra)</i>':''}${T[t].kind==='duo'?' · 1 pt per pair':''}. ${T[t].d}</span>`).join('')}</div>
+ <h3>Neighbourhood events (optional)</h3><p>One is flipped at the start of each sale and lasts until it ends.</p><div class="ref">${Object.values(EV).map(v=>`<span class="e">${v.e}</span><span><b>${v.name}</b>. ${v.d}</span>`).join('')}</div></div>`}
+async function showLog(){
+ const txt=G&&G.log.length?G.log.join('\n'):'No moves yet.';let msg='',sel=false;
+ for(;;){
+  const pr=ask('Game log',`${msg}<textarea id="logtxt" readonly rows="12" aria-label="Game log">${esc(txt)}</textarea>`,[{html:'Copy log',val:1},{html:'Close',val:0,cls:'opt ghost2'}]);
+  $('logtxt').scrollTop=1e9;if(sel){$('logtxt').focus();$('logtxt').select()}
+  if(!await pr)break;
+  try{await navigator.clipboard.writeText(txt);msg='<p>Copied to your clipboard ✓</p>';sel=false}
+  catch(e){msg='<p>Couldn’t reach the clipboard. The log is selected below: copy it from there.</p>';sel=true}}}
+async function overlay(fn){const s=!$('setup').hidden;$('setup').hidden=true;await fn();if(s)$('setup').hidden=false}
+const sheet=()=>ask('Cheat sheet',sheetHTML(),[{html:'Back to the sale',val:1}]);
+const rules=()=>ask('Full rules',rulesHTML(),[{html:'Got it',val:1}]);
 
 /* ---------- events ---------- */
 $('deckBtn').onclick=humanDeck;
 $('p0').onclick=()=>humanPile(0);$('p1').onclick=()=>humanPile(1);
 $('hand').addEventListener('click',e=>{
  const c=e.target.closest('.card');if(!c||!myTurn()||G.phase!=='act')return;
- const id=+c.dataset.id;G.sel=G.sel.includes(id)?G.sel.filter(x=>x!==id):G.sel.concat(id).slice(-2);render()});
+ const id=+c.dataset.id;G.sel=G.sel.includes(id)?G.sel.filter(x=>x!==id):G.sel.concat(id).slice(-3);render()});
 $('hand').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}});
 $('bPlay').onclick=humanPlay;
-$('bStop').onclick=()=>{if(myTurn()&&G.phase==='act')callStop()};
+$('bStop').onclick=()=>{if(myTurn()&&G.phase==='act'&&!ev('nohaggle'))callStop()};
 $('bDare').onclick=()=>{if(myTurn()&&G.phase==='act')callDare()};
-$('bEnd').onclick=()=>{if(myTurn()&&G.phase==='act')nextTurn()};
-$('bRules').onclick=$('bRules2').onclick=()=>{const s=$('setup').hidden;$('setup').hidden=true;ask('How to play',rulesHTML(),[{html:'Got it',val:1}]).then(()=>{if(!s)$('setup').hidden=false})};
+$('bEnd').onclick=()=>{if(myTurn()&&G.phase==='act')endTurn()};
+$('bHelp').onclick=()=>{if(busy&&!$('modal').hidden)return;overlay(async()=>{const r=await ask('Help','<p>What do you need?</p>',[{html:'Cheat sheet',val:1},{html:'Tutorial',val:2},{html:'Full rules',val:3},{html:'Close',val:0,cls:'opt ghost2'}]);if(r===1)await sheet();if(r===2)await tutorial();if(r===3)await rules()})};
+$('bLog').onclick=()=>overlay(showLog);
+$('ev').onclick=()=>G&&G.event&&ask(`${EV[G.event].e} ${EV[G.event].name}`,`<p>${EV[G.event].d}</p><p class="meta">Neighbourhood event for this sale only.</p>`,[{html:'OK',val:1}]);
 $('bNew').onclick=()=>{if(!busy){$('modal').hidden=true;$('setup').hidden=false}};
-document.querySelectorAll('#setup [data-n]').forEach(b=>b.onclick=()=>newGame(+b.dataset.n));
+$('bTut').onclick=()=>overlay(tutorial);
+$('bSheet').onclick=()=>overlay(sheet);
+const o=store.get('cgs-opts',{x:false,e:false});$('optX').checked=!!o.x;$('optE').checked=!!o.e;
+['optX','optE'].forEach(id=>$(id).onchange=()=>store.set('cgs-opts',{x:$('optX').checked,e:$('optE').checked}));
+document.querySelectorAll('#setup [data-n]').forEach(b=>b.onclick=()=>newGame(+b.dataset.n,{x:$('optX').checked,e:$('optE').checked}));
 addEventListener('resize',render);
 
 const start=d=>{
- if(d&&d.players){G=d;busy=false;
+ if(d&&d.players){G=d;busy=false;G.opts=G.opts||{};G.evDeck=G.evDeck||[];
   if(G.pending){G.deck.push(...G.pending);G.pending=null}
   render();
   if(G.phase==='over')showEnd();else if(cur().ai)aiTurn()}
