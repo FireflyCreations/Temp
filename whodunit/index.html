@@ -306,7 +306,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.r!==undefined){ps[0].room=+t.dataset.r;S.phase='suggest';S.flash=null;logm(`You walk to the ${roomName(ps[0].room).toLowerCase()}.`,true);render();return}
   if(t.dataset.n){const c=t.dataset.n;S.notes[c]=MK[(MK.indexOf(S.notes[c]||'')+1)%MK.length];renderPanel();return}
   if(t.dataset.c){sel[t.dataset.c]=t.dataset.v;openModal(modal,true);return}
-  if(t.dataset.show){const p=S.pending;S.pending=null;closeModal();show(p.s,p.q,t.dataset.show,p.cs);render();later(()=>aiAfter(p.s),600);return}
+  if(t.dataset.show){const p=S.pending;if(!p){closeModal();return}S.pending=null;closeModal();show(p.s,p.q,t.dataset.show,p.cs);render();later(()=>aiAfter(p.s),600);return}
   switch(t.id){
     case 'b-copy':{const txt=`Midnight at the Manor: ${$('case').textContent}\n\n`+S.log.slice().reverse().map(l=>'- '+l.t).join('\n');
       const ok=()=>{$('copied').textContent='Copied'};const fb=()=>{const a=$('logtxt');a.hidden=false;a.value=txt;a.select();$('copied').textContent='Select all and copy the text below'};
@@ -330,7 +330,7 @@ $('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&modal!=='dispr
 
 /* ---------- boot ---------- */
 function start(d){
-  if(d&&d.v===1&&d.players){S=d;S.gid=Math.random();render();if(S.phase==='ai')aiTurn();else if(S.phase==='over')openModal('over')}
+  if(d&&d.v===1&&d.players){S=d;S.gid=Math.random();render();if(S.pending){if(S.pending.q!==0)S.pending=null;else return}if(S.phase==='ai')aiTurn();else if(S.phase==='over')openModal('over')}
   else newGame(3,true);
 }
 window.claude?.hot?.snapshot(()=>S);
