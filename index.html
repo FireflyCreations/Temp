@@ -66,6 +66,7 @@ header nav{display:flex;gap:6px}
 #hand{border:2.5px solid transparent;border-radius:14px;transition:border-color .3s,box-shadow .3s}#hand.over{border-color:#ff3b4a;box-shadow:0 0 10px #ff3b4a66,inset 0 0 8px #ff3b4a33}
 #hand .dev i{font-style:normal;font-size:9px;font-weight:900;color:#fff;line-height:1;margin-top:3px;text-align:center;max-width:46px;overflow:hidden;white-space:nowrap}#hand .dev.new{opacity:.6}#hand .dev{background:linear-gradient(#9b80ec,#5a3fb8)}
 #bgfx .tw{animation:tw 3s ease-in-out infinite alternate}@keyframes tw{from{opacity:1}to{opacity:.25}}#bgfx .shoot{animation:shoot 11s linear infinite;opacity:0}@keyframes shoot{0%,86%{opacity:0;transform:translate(0,0)}88%{opacity:1}96%{opacity:0;transform:translate(-260px,150px)}100%{opacity:0}}#bgfx .drift{animation:drift 60s ease-in-out infinite alternate}@keyframes drift{to{transform:translate(-14px,8px)}}@media(prefers-reduced-motion:reduce){#bgfx *{animation:none!important}}
+.rank{flex-wrap:wrap}.rank .pts{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px 18px}.rank .pts span{font-size:12px;font-weight:800;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--mute)}.rank .pts em{font-style:normal;color:var(--sand)}
 .resp .lead,.orow .lead{display:block;color:#ff6b6b;font-size:12px;font-weight:900;margin-left:18px}
 #hand .none{flex:1;display:grid;align-items:center;color:var(--mute);font-weight:800}
 #hand .tot{margin-left:auto}
@@ -972,16 +973,20 @@ ${types.length?types.map(t=>{const all=p.dev.filter(d=>d.t===t).length,ready=p.d
  });
  draw();
 }
+function ptsParts(j){const vs=G.verts.filter(b=>b&&b.o===j),o=vs.filter(b=>b.k===1).length,c=vs.filter(b=>b.k===2).length,r=P(j).dev.filter(d=>d.t==='vp').length;
+ return [[o,'outpost',o],[c,'colony',c*2],[G.longest===j?1:0,'Longest lane',2],[G.army===j?1:0,'Biggest fleet',2],[r,'relic',r]].filter(x=>x[0]).map(([n,l,v])=>({n,l,v}))}
+const ptsLab=x=>x.l[0]===x.l[0].toUpperCase()?x.l:x.n+' '+(x.n>1?(x.l==='colony'?'colonies':x.l+'s'):x.l);
+const ptsText=j=>ptsParts(j).map(x=>`${ptsLab(x)} +${x.v}`).join(', ');
 function showWin(){
  const order=[...Array(G.n).keys()].sort((a,b)=>vpAll(b)-vpAll(a));
  sheet(`<h2>${G.winner===G.lastHuman&&!isBot(G.winner)?(nm(G.winner)==='You'?'You win!':esc(nm(G.winner))+' wins!'):esc(nm(G.winner))+' wins'}</h2><p>Final scores, relics revealed.</p>
-${order.map(j=>`<div class="rank"><i class="dot" style="--c:${PCOL[P(j).col]}"></i>${esc(nm(j))}<small style="color:var(--mute)">${P(j).dev.filter(d=>d.t==='vp').length} relics${G.longest===j?' · longest lane':''}${G.army===j?' · biggest fleet':''}</small><b>${vpAll(j)}</b></div>`).join('')}
+${order.map(j=>`<div class="rank"><i class="dot" style="--c:${PCOL[P(j).col]}"></i>${esc(nm(j))}<b>${vpAll(j)}</b><div class="pts">${ptsParts(j).map(x=>`<span>${ptsLab(x)} <em>+${x.v}</em></span>`).join('')}</div></div>`).join('')}
 <button class="pri" data-a="again">Play again</button><button class="sec" style="width:100%;margin-top:8px" data-a="copy">Copy game log</button><button class="sec" style="width:100%;margin-top:8px" data-a="setup">Change players or map</button>`,
  a=>{if(a==='again')newGame(G.opts);if(a==='setup')openNew();if(a==='copy')copyLog()},true);
 }
 function copyLog(){
  const t=['Starcrest game log',`${new Date().toLocaleString()} · ${SHAPES[G.shape]?SHAPES[G.shape].n:'Uncharted'} cluster, ${H.length} sectors`,'',
-  'Final scores:',...[...Array(G.n).keys()].sort((a,b)=>vpAll(b)-vpAll(a)).map(j=>`  ${nm(j)}${isBot(j)?' ('+sty(j).n+')':''}: ${vpAll(j)} points`),'',
+  'Final scores:',...[...Array(G.n).keys()].sort((a,b)=>vpAll(b)-vpAll(a)).map(j=>`  ${nm(j)}${isBot(j)?' ('+sty(j).n+')':''}: ${vpAll(j)} points (${ptsText(j)})`),'',
   'Log:',...G.log.map(l=>'  '+l.m)].join('\n');
  const fallback=()=>{sheet(`${X}<h2>Game log</h2><p>Select all, then copy.</p><textarea id="logtxt" readonly style="width:100%;height:50vh;font:14px/1.4 monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px">${esc(t)}</textarea><button class="sec" style="width:100%;margin-top:8px" data-a="back">Back to results</button>`,a=>{if(a==='back')showWin()});const ta=$('logtxt');ta.focus();ta.select()};
  try{navigator.clipboard.writeText(t).then(()=>toast('Game log copied'),fallback)}catch(e){fallback()}
