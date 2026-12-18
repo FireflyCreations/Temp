@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Midnight at the Manor</title>
+<meta name="claude:search" content="A single-player whodunit deduction card game for phones: find who committed the murder, with what weapon and in which room, before three AI detectives do. Move between rooms on a manor board, make suggestions, get shown cards, and mark off clues in a detective's notebook. Every case shuffles the suspects, weapons, room layout and solution. A mystery game in the style of classic murder-mystery board games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f2a22;--panel:#16392e;--line:#2a5546;--ink:#f3efe6;--mut:#a9c2b7;--brass:#d9b65f;--red:#ff6161}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.room:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left)) 32px}
+header.hero{position:relative;overflow:hidden;background:linear-gradient(#0a1d18,#123a2f)}
+header.hero svg{display:block;width:100%;height:140px}
+.hero .t{position:absolute;left:max(16px,4vw);bottom:14px;right:16px}
+.hero h1{font-size:clamp(30px,6vw,46px)}
+.hero p{margin:4px 0 0;color:var(--mut);font-size:15px;max-width:60ch}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#3a2a1c;padding:6px;border-radius:14px;box-shadow:0 10px 30px #0008}
+.room{position:relative;aspect-ratio:1/0.82;border:0;border-radius:9px;padding:8px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:inset 0 0 0 1px #0004,inset 0 -18px 30px #0005}
+.room b{font:600 clamp(13px,2.6vw,16px)/1.15 Fraunces,Georgia,serif;text-shadow:0 1px 3px #000}
+.room .pass{position:absolute;right:7px;top:7px;font-size:12px;opacity:.8;text-shadow:0 1px 2px #000}
+.room.can{box-shadow:inset 0 0 0 3px var(--brass),0 0 18px #d9b65f88}
+.room.can::after{content:"Move here";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000a;padding:2px 8px;border-radius:99px;font-size:12px;white-space:nowrap}
+.room.here{box-shadow:inset 0 0 0 3px #fff}
+.room[disabled]{cursor:default}
+.toks{display:flex;flex-wrap:wrap;gap:3px}
+.tok{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;color:#111;box-shadow:0 2px 4px #0009,inset 0 -3px 0 #0003}
+.tok.out{opacity:.35}
+.bar{margin-top:12px;background:var(--panel);border-radius:14px;padding:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar p{margin:0;flex:1 1 220px}
+.flash{flex-basis:100%;background:#0d241d;border-left:4px solid var(--brass);padding:10px 12px;border-radius:8px}
+.flash strong{color:var(--brass)}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#1f4a3c}
+.btn.pri{background:var(--brass);color:#1b1407;border-color:var(--brass);font-weight:600}
+.btn.acc{background:transparent;border-color:var(--red);color:var(--red)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent}
+.tabs button[aria-selected=true]{background:var(--panel);border-color:var(--brass);color:var(--brass)}
+.panel{background:var(--panel);border-radius:14px;padding:14px}
+.panel h3{font-size:18px;margin:10px 0 6px;color:var(--brass)}
+.panel h3:first-child{margin-top:0}
+.row{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #ffffff10}
+.row span{flex:1}
+.row .who{font-size:13px;color:var(--mut)}
+.mk{width:44px;height:36px;border-radius:8px;border:1px solid var(--line);background:#0d241d;font-weight:700;font-size:17px}
+.mk.x{color:var(--mut);text-decoration:line-through}
+.row.done span:first-child{color:var(--mut);text-decoration:line-through}
+.mk.v{color:#7ef0a8;border-color:#7ef0a8}
+.mk.q{color:var(--brass)}
+.hand{display:flex;flex-wrap:wrap;gap:8px}
+.card{background:var(--ink);color:#1a1a1a;border-radius:10px;padding:10px 12px;min-width:120px;box-shadow:0 4px 10px #0006}
+.card small{display:block;color:#666;font-size:13px}
+.card b{font-family:Fraunces,Georgia,serif}
+.log{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}
+.log li{padding:6px 0;border-bottom:1px solid #ffffff10;font-size:15px}
+.log li.me{color:var(--brass)}
+.foot{color:var(--mut);font-size:13px;margin-top:14px}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;justify-content:center;z-index:9;padding:12px}
+.modal.on{display:flex}
+@media(min-width:700px){.modal{align-items:center}}
+.sheet{background:var(--panel);border-radius:16px;padding:18px;width:min(560px,100%);max-height:90vh;overflow:auto;border:1px solid var(--line)}
+.sheet h2{font-size:26px;margin-bottom:6px}
+.sheet p{margin:6px 0;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chip{min-height:44px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:#0d241d}
+.chip[aria-pressed=true]{background:var(--brass);color:#1b1407;border-color:var(--brass);font-weight:600}
+.chip.ruled{color:var(--mut);text-decoration:line-through}
+.chip[aria-pressed=true].ruled{color:#1b1407}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.sol{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+@media(prefers-reduced-motion:no-preference){.room.can{transition:box-shadow .2s}}
+</style>
+</head>
+<body>
+<header class="hero">
+<svg viewBox="0 0 800 140" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07140f"/><stop offset="1" stop-color="#16402f"/></linearGradient></defs>
+<rect width="800" height="140" fill="url(#sky)"/>
+<circle cx="660" cy="40" r="24" fill="#f3efe6"/><circle cx="670" cy="34" r="22" fill="#0b1d16" opacity=".35"/>
+<path d="M0 120 Q200 95 400 112 T800 104 V140 H0Z" fill="#0c241c"/>
+<path d="M300 118 V70 L330 48 L360 70 V60 H380 V45 L400 30 L420 45 V60 H440 V70 L470 48 L500 70 V118Z" fill="#081712"/>
+<rect x="390" y="18" width="8" height="16" fill="#081712"/>
+<g fill="#d9b65f"><rect x="315" y="80" width="8" height="12"/><rect x="335" y="80" width="8" height="12" opacity=".4"/><rect x="395" y="70" width="10" height="14"/><rect x="455" y="80" width="8" height="12" opacity=".5"/><rect x="475" y="80" width="8" height="12"/><rect x="415" y="95" width="8" height="12"/></g>
+<path d="M0 140 V128 Q150 118 300 130 T600 126 T800 132 V140Z" fill="#0f2a22"/>
+</svg>
+<div class="t"><h1>Midnight at the Manor</h1><p id="case"></p></div>
+</header>
+<main class="wrap">
+<div class="grid">
+<section>
+<div class="board" id="board"></div>
+<div class="bar" id="bar"></div>
+</section>
+<section>
+<div class="tabs" role="tablist">
+<button id="t-notes" role="tab" aria-selected="true">Notebook</button>
+<button id="t-hand" role="tab" aria-selected="false">Your cards</button>
+<button id="t-log" role="tab" aria-selected="false">Case log</button>
+</div>
+<div class="panel" id="panel"></div>
+<p class="foot" id="foot"></p>
+</section>
+</div>
+</main>
+<div class="modal" id="modal"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+const SUS=['Dr. Imogen Hale','Captain Rufus Thorne','Lady Seraphine Vale','Professor Edwin Crowe','Mrs. Odette Marsh','Mr. Felix Ardent','Countess Ilse Brandt','Reverend Silas Pike','Miss Juniper Lark'];
+const WEP=['Letter opener','Antique pistol','Poisoned teacup','Silk cord','Fireplace poker','Ice pick','Bronze bust','Garden shears','Croquet mallet'];
+const RMS=['Observatory','Wine cellar','Greenhouse','Library','Ballroom','Chapel','Gallery','Kitchen','Music room','Boathouse','Trophy room','Conservatory'];
+const VIC=['Lord Percival Ashcombe','Dame Winifred Holloway','Sir Augustin Penrose','Mrs. Beatrix Quill','Baron Lucien Fairweather','Lady Clementine Rook'];
+const WHEN=['just before midnight','at a quarter past eleven','during the fireworks','as the clock struck one','while the storm cut the power'];
+const DET=[['Inspector Moreau','#ff7b7b'],['Ada Quill','#5fd3c9'],['Barnaby Finch','#b9a3e3'],['Nell Okafor','#7db8f2']];
+const FLOOR=['repeating-linear-gradient(90deg,#6b4428 0 14px,#5a3920 14px 28px)','repeating-conic-gradient(#d8d2c4 0 25%,#2b2b2b 0 50%) 0 0/24px 24px','radial-gradient(circle at 30% 30%,#7c2235,#4a1220)','linear-gradient(135deg,#2f5d3a,#1d3a26)','repeating-linear-gradient(45deg,#3a4f6e 0 10px,#33465f 10px 20px)','linear-gradient(#5b4a7a,#3a2f52)','repeating-linear-gradient(0deg,#7a6550 0 12px,#6a5644 12px 24px)','repeating-conic-gradient(#b8c4c9 0 25%,#8f9da3 0 50%) 0 0/20px 20px','radial-gradient(circle,#1e5a6b,#0f3440)','linear-gradient(135deg,#6e3b1f,#40220f)','repeating-linear-gradient(90deg,#4b5b3c 0 18px,#3f4e32 18px 36px)','radial-gradient(circle at 70% 20%,#8a6d2b,#4d3a12)'];
+const PASS={0:8,8:0,2:6,6:2};
+const MK=['','x','q','v'],MKT={'':'','x':'✗','q':'?','v':'✓'};
+const rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nm=c=>c.slice(2),$=id=>document.getElementById(id);
+const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let S,tab='notes',modal=null;
+
+function newGame(nAI,sharp){
+  const s=shuf(SUS).slice(0,6),w=shuf(WEP).slice(0,6),r=shuf(RMS).slice(0,9);
+  const cards={s:s.map(x=>'s:'+x),w:w.map(x=>'w:'+x),r:r.map(x=>'r:'+x)};
+  const sol=[pick(cards.s),pick(cards.w),pick(cards.r)];
+  const all=[...cards.s,...cards.w,...cards.r];
+  const deck=shuf(all.filter(c=>!sol.includes(c)));
+  const dets=shuf(DET).slice(0,nAI);
+  const players=[{name:'You',col:'#f3efe6',ai:false},...dets.map(([n,c])=>({name:n,col:c,ai:true}))].map(p=>({...p,hand:[],room:rnd(9),out:false}));
+  deck.forEach((c,i)=>players[i%players.length].hand.push(c));
+  players.forEach((p,i)=>{if(p.ai){const own={},not={};p.hand.forEach(c=>own[c]=i);all.forEach(c=>{not[c]={};if(!p.hand.includes(c))not[c][i]=1});p.k={own,not,cons:[]}}});
+  const floors=shuf(FLOOR);
+  S={v:1,gid:Math.random(),cards,all,sol,players,sharp,floors,turn:0,phase:'move',log:[],notes:{},shown:{},flash:null,pending:null,
+     story:{victim:pick(VIC),when:pick(WHEN)},result:null};
+  logm(`${S.story.victim} was found dead ${S.story.when}. The case is open.`);
+  render();
+}
+const P=()=>S.players;
+function logm(t,me){S.log.unshift({t,me:!!me});if(S.log.length>120)S.log.length=120}
+function adj(i){const r=Math.floor(i/3),c=i%3,o=[];if(r>0)o.push(i-3);if(r<2)o.push(i+3);if(c>0)o.push(i-1);if(c<2)o.push(i+1);if(i in PASS)o.push(PASS[i]);return o}
+function later(f,ms){const g=S.gid;setTimeout(()=>{if(S.gid===g)f()},fast?ms/3:ms)}
+function roomName(i){return nm(S.cards.r[i])}
+
+/* ---------- AI reasoning ---------- */
+function deduce(me){
+  const p=P()[me],k=p.k,n=P().length,sharp=S.sharp;let ch=true,guard=0;
+  while(ch&&guard++<50){ch=false;
+    for(const c of S.all){if(k.own[c]!==undefined)continue;let all=true;for(let q=0;q<n;q++)if(!k.not[c][q]){all=false;break}if(all){k.own[c]='X';ch=true}}
+    if(sharp){
+      for(let q=0;q<n;q++){const owned=S.all.filter(c=>k.own[c]===q).length;if(owned===P()[q].hand.length)for(const c of S.all)if(k.own[c]!==q&&!k.not[c][q]){k.not[c][q]=1;ch=true}}
+      k.cons=k.cons.filter(([q,cs])=>{if(cs.some(c=>k.own[c]===q))return false;const r=cs.filter(c=>k.own[c]===undefined&&!k.not[c][q]);if(r.length===1){k.own[r[0]]=q;ch=true;return false}return r.length>0});
+    }
+    for(const cat of ['s','w','r']){const cs=S.cards[cat];if(cs.some(c=>k.own[c]==='X'))continue;const u=cs.filter(c=>k.own[c]===undefined);if(u.length===1){k.own[u[0]]='X';ch=true}}
+  }
+}
+function cands(me,cat){const k=P()[me].k,cs=S.cards[cat],x=cs.filter(c=>k.own[c]==='X');return x.length?x:cs.filter(c=>k.own[c]===undefined)}
+
+/* ---------- suggestions ---------- */
+function resolve(s,cs,done){
+  const n=P().length;
+  for(let d=1;d<n;d++){const q=(s+d)%n,m=P()[q].hand.filter(c=>cs.includes(c));
+    if(!m.length){noteNot(q,cs);logm(`${P()[q].name} can't disprove.`,s===0);continue}
+    if(!P()[q].ai){S.pending={s,q,cs,m};render();return}
+    show(s,q,pick(m),cs);done();return}
+  logm(`Nobody could disprove ${s?P()[s].name+"'s":'your'} suggestion!`,true);
+  if(P()[s].ai){const k=P()[s].k;cs.forEach(c=>{if(k.own[c]!==s)k.own[c]='X'})}
+  if(s===0)S.flash=`<strong>Nobody could disprove it.</strong> Any of those three that aren't in your own hand must be the answer.`;
+  done();
+}
+function noteNot(q,cs){P().forEach((p,i)=>{if(p.ai&&i!==q)cs.forEach(c=>p.k.not[c][q]=1)})}
+function show(s,q,c,cs){
+  const ps=P();
+  if(ps[s].ai)ps[s].k.own[c]=q;else{S.shown[c]=q;S.flash=`<strong>${ps[q].name}</strong> shows you: <strong>${nm(c)}</strong>`;logm(`${ps[q].name} showed you ${nm(c)}.`,true)}
+  if(ps[s].ai)logm(`${ps[q].name} showed ${q===0?'':'a card to '}${q===0?'your '+nm(c)+' to '+ps[s].name:ps[s].name}.`,q===0);
+  ps.forEach((p,i)=>{if(p.ai&&i!==s&&i!==q)p.k.cons.push([q,cs.slice()])});
+}
+function sayCards(cs){return `${nm(cs[0])} with the ${nm(cs[1]).toLowerCase()} in the ${nm(cs[2]).toLowerCase()}`}
+
+/* ---------- turns ---------- */
+function nextTurn(){
+  if(S.phase==='over')return;
+  const n=P().length;let t=S.turn;
+  do{t=(t+1)%n}while(P()[t].out&&t!==S.turn);
+  S.turn=t;
+  if(!P()[t].ai){S.phase='move';render()}else aiTurn();
+}
+function aiTurn(){
+  const i=S.turn,p=P()[i];S.phase='ai';render();
+  later(()=>{
+    const rc=cands(i,'r'),here=S.cards.r[p.room];
+    const opts=adj(p.room).filter(j=>rc.includes(S.cards.r[j]));
+    if(!(rc.includes(here)&&Math.random()<.4))p.room=opts.length?pick(opts):(Math.random()<.5?p.room:pick(adj(p.room)));
+    logm(`${p.name} heads to the ${roomName(p.room).toLowerCase()}.`);render();
+    later(()=>{
+      const cs=[pick(cands(i,'s')),pick(cands(i,'w')),S.cards.r[p.room]];
+      logm(`${p.name} suggests: ${sayCards(cs)}.`);render();
+      later(()=>resolve(i,cs,()=>aiAfter(i)),800);
+    },900);
+  },700);
+}
+function aiAfter(i){
+  deduce(i);const p=P()[i];
+  const c=['s','w','r'].map(t=>cands(i,t));
+  if(c.every(x=>x.length===1)){
+    const g=c.map(x=>x[0]);
+    if(g.every((x,j)=>x===S.sol[j]))return endGame(i,g);
+    p.out=true;logm(`${p.name} accused wrongly and is out of the running.`);
+  }
+  render();later(nextTurn,700);
+}
+function endGame(w,g){
+  S.phase='over';S.result={w,g};
+  logm(w===0?'You solved the case!':`${P()[w].name} solved the case: ${sayCards(S.sol)}.`,w===0);
+  try{const st=JSON.parse(localStorage.getItem('manor-stats')||'{"w":0,"l":0}');w===0?st.w++:st.l++;localStorage.setItem('manor-stats',JSON.stringify(st))}catch(e){}
+  render();openModal('over');
+}
+
+/* ---------- render ---------- */
+function mark(c){if(P()[0].hand.includes(c))return 'v0';if(c in S.shown)return 'v1';return S.notes[c]||''}
+function ruled(c){const m=mark(c);return m==='v0'||m==='v1'||m==='x'}
+function render(){
+  const ps=P(),me=ps[0],my=S.turn===0&&!me.out;
+  $('case').textContent=`${S.story.victim} was found dead ${S.story.when}. Six guests, six weapons, nine rooms. Who did it?`;
+  const can=my&&S.phase==='move'?adj(me.room):[];
+  $('board').innerHTML=S.cards.r.map((c,i)=>{
+    const toks=ps.map((p,j)=>p.room===i?`<span class="tok${p.out?' out':''}" style="background:${p.col}" title="${p.name}">${j===0?'You':p.name.split(' ').map(w=>w[0]).join('')}</span>`:'').join('');
+    const cl=can.includes(i)?' can':(my&&S.phase==='move'&&i===me.room?' here':'');
+    return `<button class="room${cl}" data-r="${i}" style="background:${S.floors[i]}" ${can.includes(i)?'':'disabled'} aria-label="${nm(c)}"><b>${nm(c)}</b>${i in PASS?`<span class="pass" title="Secret passage to the ${roomName(PASS[i])}">⇲ ${roomName(PASS[i])}</span>`:''}<span class="toks">${toks}</span></button>`}).join('');
+  const fl=S.flash?`<div class="flash">${S.flash}</div>`:'';
+  let b='';
+  if(S.phase==='over')b=`<p>${S.result.w===0?'Case closed. You cracked it.':`${ps[S.result.w]?.name||'Someone'} beat you to it.`}</p><button class="btn pri" id="b-new">New case</button>`;
+  else if(me.out)b=`<p>You accused wrongly. The others play on…</p><button class="btn" id="b-new">New case</button>`;
+  else if(!my)b=`<p>${ps[S.turn].name} is investigating…</p>`;
+  else if(S.phase==='move')b=`<p>Your turn. Tap a glowing room to move, or stay in the ${roomName(me.room).toLowerCase()}.</p><button class="btn" id="b-stay">Stay here</button><button class="btn acc" id="b-acc">Accuse</button>`;
+  else if(S.phase==='suggest')b=`<p>You're in the ${roomName(me.room).toLowerCase()}. Make a suggestion to question the others.</p><button class="btn pri" id="b-sug">Suggest</button><button class="btn" id="b-end">Skip</button><button class="btn acc" id="b-acc">Accuse</button>`;
+  else if(S.phase==='after')b=`<p>Ready to name the killer, or wait for more clues?</p><button class="btn pri" id="b-end">End turn</button><button class="btn acc" id="b-acc">Accuse</button>`;
+  $('bar').innerHTML=fl+b;
+  renderPanel();
+  let st={w:0,l:0};try{st=JSON.parse(localStorage.getItem('manor-stats')||'{"w":0,"l":0}')}catch(e){}
+  $('foot').textContent=`Opponents: ${ps.slice(1).map(p=>p.name+(p.out?' (out)':'')).join(', ')} · ${S.sharp?'Sharp':'Casual'} detectives · Your record: ${st.w} solved, ${st.l} missed`;
+  if(S.pending&&S.pending.q===0)openModal('disprove');
+}
+function renderPanel(){
+  ['notes','hand','log'].forEach(t=>$('t-'+t).setAttribute('aria-selected',t===tab));
+  const ps=P();let h='';
+  if(tab==='notes'){
+    h=[['s','Suspects'],['w','Weapons'],['r','Rooms']].map(([k,t])=>`<h3>${t}</h3>`+S.cards[k].map(c=>{const m=mark(c);
+      const who=m==='v0'?'In your hand':m==='v1'?`Seen · ${ps[S.shown[c]].name}`:'';
+      const btn=m[0]==='v'&&m.length>1?`<button class="mk x" disabled aria-label="Ruled out">✗</button>`:`<button class="mk ${m}" data-n="${c}" aria-label="Mark ${nm(c)}">${MKT[m]}</button>`;
+      return `<div class="row${ruled(c)?' done':''}"><span>${nm(c)}</span><span class="who">${who}</span>${btn}</div>`}).join('')).join('')+
+      `<p class="foot">Tap the box to cycle ✗ ruled out, ? suspicious, ✓ think so. Your cards and cards you've been shown cross themselves off.</p>`;
+  }else if(tab==='hand'){
+    h=`<h3>Your cards</h3><p class="foot">No one else can be holding these, so none of them is the answer.</p><div class="hand">`+ps[0].hand.map(c=>`<div class="card"><small>${{s:'Suspect',w:'Weapon',r:'Room'}[c[0]]}</small><b>${nm(c)}</b></div>`).join('')+'</div>';
+  }else h=`<ul class="log">${S.log.map(l=>`<li class="${l.me?'me':''}">${l.t}</li>`).join('')}</ul>`;
+  $('panel').innerHTML=h;
+}
+
+/* ---------- modals ---------- */
+let sel={};
+function chips(cat,name){return `<p>${name}</p><div class="chips">`+S.cards[cat].map(c=>`<button class="chip${ruled(c)?' ruled':''}" data-c="${cat}" data-v="${c}" aria-pressed="${sel[cat]===c}">${nm(c)}</button>`).join('')+'</div>'}
+function openModal(type,keep){
+  modal=type;const sh=$('sheet'),ps=P();if(!keep)sel={};let h='';
+  if(type==='suggest'){sel.r=S.cards.r[ps[0].room];
+    h=`<h2>Make a suggestion</h2><p>In the ${roomName(ps[0].room).toLowerCase()}. Crossed-out names are already ruled out.</p>${chips('s','Who?')}${chips('w','With what?')}<div class="acts"><button class="btn" id="m-x">Cancel</button><button class="btn pri" id="m-ok" ${sel.s&&sel.w?'':'disabled'}>Ask the table</button></div>`}
+  else if(type==='accuse')h=`<h2>Make an accusation</h2><p>Get all three right and you win. Get any wrong and you're out.</p>${chips('s','Who?')}${chips('w','With what?')}${chips('r','Where?')}<div class="acts"><button class="btn" id="m-x">Cancel</button><button class="btn acc" id="m-ok" ${sel.s&&sel.w&&sel.r?'':'disabled'}>Accuse</button></div>`;
+  else if(type==='disprove'){const p=S.pending;
+    h=`<h2>Show a card</h2><p>${ps[p.s].name} suggests ${sayCards(p.cs)}. You hold ${p.m.length>1?'more than one of these. Pick one to show':'one of these, so you must show it'}.</p><div class="chips">`+p.m.map(c=>`<button class="chip" data-show="${c}">${nm(c)}</button>`).join('')+'</div>'}
+  else if(type==='over'){const r=S.result;
+    h=`<h2>${r.w===0?'Case closed':ps[0].out?'Wrong accusation':`${ps[r.w].name} solved it`}</h2><p>The answer was:</p><div class="sol">${S.sol.map(c=>`<div class="card"><small>${{s:'Suspect',w:'Weapon',r:'Room'}[c[0]]}</small><b>${nm(c)}</b></div>`).join('')}</div><div class="acts"><button class="btn" id="m-x">Look at the board</button><button class="btn pri" id="m-new">New case</button></div>`}
+  else if(type==='new')h=`<h2>New case</h2><p>Each case shuffles the guests, weapons, rooms, board layout and the solution.</p><p>Opponents</p><div class="chips">${[2,3,4].map(n=>`<button class="chip" data-c="n" data-v="${n}" aria-pressed="${(sel.n||3)==n}">${n} detectives</button>`).join('')}</div><p>Their skill</p><div class="chips"><button class="chip" data-c="k" data-v="0" aria-pressed="${sel.k==='0'}">Casual</button><button class="chip" data-c="k" data-v="1" aria-pressed="${sel.k!=='0'}">Sharp</button></div><div class="acts">${S?'<button class="btn" id="m-x">Cancel</button>':''}<button class="btn pri" id="m-go">Start</button></div>`;
+  sh.innerHTML=h;$('modal').classList.add('on');
+}
+function closeModal(){modal=null;$('modal').classList.remove('on')}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  const ps=P&&S?P():null;
+  if(t.id&&t.id.startsWith('t-')){tab=t.id.slice(2);renderPanel();return}
+  if(t.dataset.r!==undefined){ps[0].room=+t.dataset.r;S.phase='suggest';S.flash=null;logm(`You walk to the ${roomName(ps[0].room).toLowerCase()}.`,true);render();return}
+  if(t.dataset.n){const c=t.dataset.n;S.notes[c]=MK[(MK.indexOf(S.notes[c]||'')+1)%MK.length];renderPanel();return}
+  if(t.dataset.c){sel[t.dataset.c]=t.dataset.v;openModal(modal,true);return}
+  if(t.dataset.show){const p=S.pending;S.pending=null;closeModal();show(p.s,p.q,t.dataset.show,p.cs);render();later(()=>aiAfter(p.s),600);return}
+  switch(t.id){
+    case 'b-stay':S.phase='suggest';S.flash=null;render();break;
+    case 'b-sug':openModal('suggest');break;
+    case 'b-acc':openModal('accuse');break;
+    case 'b-end':S.flash=null;nextTurn();break;
+    case 'b-new':case 'm-new':openModal('new');break;
+    case 'm-x':closeModal();break;
+    case 'm-go':closeModal();newGame(+(sel.n||3),sel.k!=='0');break;
+    case 'm-ok':
+      if(modal==='suggest'){const cs=[sel.s,sel.w,sel.r];closeModal();S.flash=null;logm(`You suggest: ${sayCards(cs)}.`,true);resolve(0,cs,()=>{S.phase='after';render()});render()}
+      else{const g=[sel.s,sel.w,sel.r];closeModal();logm(`You accuse ${sayCards(g)}.`,true);
+        if(g.every((x,j)=>x===S.sol[j]))endGame(0,g);
+        else{ps[0].out=true;S.result={w:-1,g};S.phase='over';try{const st=JSON.parse(localStorage.getItem('manor-stats')||'{"w":0,"l":0}');st.l++;localStorage.setItem('manor-stats',JSON.stringify(st))}catch(e){}render();openModal('over')}}
+      break;
+  }
+});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&modal!=='disprove'&&modal!=='new')closeModal()});
+
+/* ---------- boot ---------- */
+function start(d){
+  if(d&&d.v===1&&d.players){S=d;S.gid=Math.random();render();if(S.phase==='ai')aiTurn();else if(S.phase==='over')openModal('over')}
+  else newGame(3,true);
+}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
