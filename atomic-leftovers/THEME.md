@@ -20,7 +20,7 @@ Art direction: neon ink poster style (thick black linework, hot pink / electric 
 | Lab gear | Feeding Tube | 1 | +1 per Hungry Ooze |
 | Lab gear | Eye Chart | 1 | +2 per Eyestalk |
 | Lab gear | Jumper Cables | 1 | +3 per Anatomical Heart |
-| Wild | Weird Brains: Walking Brain, Fishbowl Brain, Cyclops Brain, Brain in a Jar | 4 | Each scores a glow-colour group; all four form THE HIVE MIND (instant win) |
+| Wild | Weird Brains: Walking Brain, Fishbowl Brain, Electric Brain, Brain on a Dinner Plate | 4 | Each scores a glow-colour group; all four form THE HIVE MIND (instant win) |
 
 Every pair scores 1 point (played or in hand).
 
@@ -36,3 +36,12 @@ Glow colours (colour bonus): atomic green, Geiger yellow, ray-gun pink, Tesla bl
 - Hypno-Spiral Goggles ×2 — with a Shrink Ray: rivals may only draw from the crate until your next turn.
 - Regrowing Claw — wild that fills one gap in a set you started.
 - "Tonight's Feature" events — one rule twist per round (Radiation Leak, Torch Mob, Blood Drive, Full Moon, Power Outage at the Lab…).
+
+## Art notes (keep cards distinct)
+- Spare Heads: fanged, scaly or furry monster heads with neck bolts. Skulls closed, never an exposed brain.
+- Weird Brains: Walking Brain (scuttles on nerve-root legs, no spinal tail), Fishbowl Brain (sloshing in a real goldfish bowl with gravel and a tiny castle), Electric Brain (crackling blue lightning, sparking out of a busted radio), Brain on a Dinner Plate (fine china, napkin tucked in, wired to a toaster).
+- Specimen Jar is the only glass jar in the deck.
+- Clawed Hands: bony, hairy, hooked nails, dry earthy tones. Tentacles: glossy, suckered, wet, deep sea-purple and red, no slime drips.
+- Hungry Ooze: radioactive green blob with a big gaping mouth and things half-dissolved inside.
+- Eye Chart matches Eyestalks on purpose; no other eye cards.
+- Style described in general terms only (neon, heavy ink, doodles); never name or imitate a specific artist; our own card layout.
