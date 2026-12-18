@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a1838">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Cursed Garage Sale</title>
+<meta name="claude:search" content="A comedy-horror mobile card game set at a suburban garage sale full of haunted movie props, played against one to three computer rivals. Draw items, pair up cursed dolls, radios, tapes and black cats for special powers, collect sets, then shout I'll take it all or risk a Final Offer. A set-collection, push-your-luck card game with receipt-style scoring.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg2:#3a2140;--ink:#fff3e0;--dim:#e6c9cc;--moon:#ffe6a8;--acc:#ffb83d;
+--red:#ef5a4f;--yellow:#f6cf3a;--green:#5fbf6a;--blue:#4f9ee8;--pink:#f07fb4;--orange:#f39237;--white:#cfd8e3;--cw:clamp(52px,15vw,76px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(180deg,#2a1838 0%,#5b2848 50%,#9a4540 100%) fixed;color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px}
+button:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+#app{max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:10px;padding:10px 12px 14px}
+header{display:flex;align-items:center;gap:8px;padding-bottom:14px;background:radial-gradient(circle,#ffe08a 0 3px,#ffe08a44 4px,transparent 7px) 0 100%/30px 14px repeat-x}
+h1{font:400 clamp(18px,5.2vw,26px)/1.05 'Permanent Marker',sans-serif;margin:0;flex:1;color:var(--moon);white-space:nowrap}
+.ghost{background:#ffffff14;padding:0 14px}
+.meta{font-size:13px;color:var(--dim)}
+#opps{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.opp{background:#ffffff0d;border:2px solid transparent;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.opp.on{border-color:var(--acc);background:#ffd84a14}
+.opp .top{display:flex;justify-content:space-between;gap:6px;font-weight:800}
+.opp .top em{font-style:normal;color:var(--acc)}
+.backs{display:flex;flex-wrap:wrap;gap:2px;min-height:20px}
+.back{width:13px;height:19px;border-radius:3px;background:#c08a52;border:1px solid #7a5230}
+.minis{display:flex;flex-wrap:wrap;gap:2px;font-size:15px;line-height:1}
+.mini{background:var(--c);border-radius:4px;padding:2px 2px}
+.badge{font-size:12px;background:var(--acc);color:#1b1b1b;border-radius:6px;padding:1px 6px;align-self:flex-start;font-weight:800}
+#table{flex:1;display:flex;justify-content:center;align-items:center;gap:clamp(12px,5vw,34px);padding:14px 0;
+background:linear-gradient(90deg,#d0454f66 50%,transparent 0) 0 0/30px 30px,linear-gradient(#d0454f66 50%,#f6e8cf 0) 0 0/30px 30px;border:5px solid #8a5a3b;box-shadow:0 10px 0 #0005;border-radius:14px;min-height:170px}
+.stack{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;padding:0}
+.stack small{background:#2a1838e0;color:var(--ink);font-size:13px;padding:1px 8px;border-radius:8px;font-weight:700}
+.slot{width:calc(var(--cw)*1.2);aspect-ratio:5/7;border:2px dashed #ffffff33;border-radius:12px;display:grid;place-items:center;color:var(--dim);font-size:13px}
+.deck{width:calc(var(--cw)*1.2);aspect-ratio:5/7;border-radius:12px;background:linear-gradient(#c99a62 0 18%,#a8743f 18% 22%,#c08a52 22%);border:3px solid #7a5230;
+display:grid;place-items:center;font:700 26px 'Permanent Marker';color:#3a2410;box-shadow:0 5px 0 #0008}
+.glow .deck,.glow .card,.glow .slot{box-shadow:0 0 0 3px var(--acc),0 0 22px #ffd84a99}
+.card{width:var(--cw);aspect-ratio:5/7;border-radius:10px;background:#fbf1dc;color:#2a1a1a;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+padding:5px 2px;border:3px solid var(--c);box-shadow:0 3px 0 #0006;position:relative;transition:transform .15s;flex:none;user-select:none}
+.card b{font-size:calc(var(--cw)*.44);line-height:1;margin-top:3px}
+.card span{font:700 calc(var(--cw)*.15)/1 'Permanent Marker';text-align:center}
+.card i{font-style:normal;font-size:calc(var(--cw)*.13);font-weight:800;opacity:.75;text-align:center;line-height:1.05}
+.card::after{content:"";position:absolute;top:3px;right:3px;width:22%;aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:0 1px 0 #0004}
+.big .card,.card.big{--cw:clamp(64px,20vw,92px)}
+.red{--c:var(--red)}.yellow{--c:var(--yellow)}.green{--c:var(--green)}.blue{--c:var(--blue)}.pink{--c:var(--pink)}.orange{--c:var(--orange)}.white{--c:var(--white)}
+#log{min-height:44px;font-size:14px;color:var(--dim);text-align:center}
+#log p{margin:0}#log p:last-child{color:var(--ink);font-weight:700}
+#me{background:#ffffff0b;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;border:2px solid transparent}
+#me.on{border-color:var(--acc)}
+#stat{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:800}
+#stat em{font-style:normal;color:var(--acc)}
+#hint{font-size:14px;color:var(--dim)}
+#played{display:flex;flex-wrap:wrap;gap:6px}
+#played .grp{display:flex;gap:2px;--cw:34px}
+#played .card{padding:2px}#played .card span,#played .card i{display:none}
+#hand{display:flex;padding-top:16px;min-height:calc(var(--cw)*1.4 + 20px)}
+#hand .card{cursor:pointer}
+#hand .card.sel{transform:translateY(-16px);box-shadow:0 0 0 3px var(--acc),0 8px 0 #0006}
+#acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#acts button{background:#ffffff18;font-weight:800;font-size:15px;padding:0 4px}
+#acts .go{background:var(--acc);color:#1b1b1b}
+#acts .warm{background:#f08a98;color:#1b1b1b}
+#modal,#setup{position:fixed;inset:0;background:#070a18cc;display:grid;place-items:center;padding:16px;z-index:5}
+[hidden]{display:none!important}
+.box{background:var(--bg2);border-radius:20px;padding:18px;max-width:520px;width:100%;max-height:90vh;overflow:auto;border:2px solid #ffffff22}
+.box h2{font:700 24px/1.1 'Permanent Marker';margin:0 0 8px;color:var(--moon)}
+#mo{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.opt{background:var(--acc);color:#1b1b1b;font-weight:800;padding:0 18px}
+.copt{background:#ffffff12;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800}
+.sum{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.sum td,.sum th{padding:6px 4px;text-align:center;border-bottom:1px solid #ffffff1c}
+.sum td:first-child,.sum th:first-child{text-align:left}
+.sum .h{font-size:16px;letter-spacing:-1px;text-align:left}
+#setup .box{text-align:center;background:linear-gradient(#5b2848,#2a1838)}
+.moon{width:min(270px,85%);margin:6px auto 14px;background:#fff6d8;color:#c62f2f;font:30px/1.05 'Permanent Marker',sans-serif;padding:14px 10px;transform:rotate(-3deg);box-shadow:0 6px 0 #0006;border-radius:4px}
+.moon small{display:block;color:#333;font-size:15px;margin-top:6px}
+.title{font:700 clamp(34px,9vw,48px)/1.05 'Permanent Marker';color:var(--moon);margin:0}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
+.row button{background:var(--acc);color:#1b1b1b;font-weight:800;padding:0 18px}
+.rules{text-align:left;font-size:15px}.rules h3{font:700 17px 'Permanent Marker';margin:14px 0 4px;color:var(--acc)}
+.rules ul{margin:0;padding-left:18px}.rules li{margin:3px 0}
+.ref{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;font-size:14px}
+.ref .e{font-size:22px}
+.receipt{background:#fffdf5;color:#222;font:14px/1.4 "Courier New",monospace;padding:14px;border-radius:4px;box-shadow:0 4px 0 #0005}
+.receipt p{margin:8px 0}.rc{text-align:center;font-weight:700}.rl{display:flex;justify-content:space-between;gap:8px}.rl b{margin-top:10px}.rh{font-size:16px;margin:2px 0}.tot{border-top:1px dashed #999;font-weight:700;margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1>Cursed Garage Sale</h1><span class="meta" id="rnd"></span><button class="ghost" id="bRules">Rules</button><button class="ghost" id="bNew">New</button></header>
+  <section id="opps"></section>
+  <section id="table">
+    <button class="stack" id="deckBtn" aria-label="Draw two from the sale box"><div class="deck" id="deckN">0</div><small>Sale box</small></button>
+    <button class="stack" id="p0" aria-label="Take from bargain table 1"></button>
+    <button class="stack" id="p1" aria-label="Take from bargain table 2"></button>
+  </section>
+  <div id="log"></div>
+  <section id="me">
+    <div id="stat"></div>
+    <div id="hint"></div>
+    <div id="played"></div>
+    <div id="hand"></div>
+    <div id="acts">
+      <button id="bPlay">Play pair</button>
+      <button id="bStop" class="warm">I'll take it all!</button>
+      <button id="bDare" class="warm">Final Offer…</button>
+      <button id="bEnd" class="go">End turn</button>
+    </div>
+  </section>
+</div>
+
+<div id="modal" hidden><div class="box"><h2 id="mt"></h2><div id="mb"></div><div id="mo"></div></div></div>
+
+<div id="setup" hidden><div class="box">
+  <div class="moon">EVERYTHING MUST GO<small>No refunds · Do not read the book aloud</small></div>
+  <h2 class="title">Cursed Garage Sale</h2>
+  <p>The credits rolled, the survivors moved to Florida, and every haunted prop is on the lawn. Outbid your rivals before the curse follows you home.</p>
+  <p class="meta">How many rival collectors?</p>
+  <div class="row"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button></div>
+  <div class="row"><button class="ghost" id="bRules2" style="background:#ffffff18;color:inherit">How to play</button></div>
+</div></div>
+
+<script>
+{
+const T={
+ fox:{n:8,e:'🪆',name:'Porcelain Doll',tag:'Dig',kind:'duo',ab:'Pair: take any item from a bargain table. She chose you.'},
+ owl:{n:7,e:'📻',name:'Possessed Radio',tag:'Extra turn',kind:'duo',ab:'Pair: take another full turn. It keeps tuning back to your station.'},
+ frog:{n:7,e:'📼',name:'Unlabeled VHS',tag:'Draw',kind:'duo',ab:'Pair: draw the top card of the sale box. Seven days. Whatever.'},
+ hawk:{n:4,e:'🐈‍⬛',name:'Black Cat',tag:'Steal',kind:'duo',ab:'With a Ladder: steal a random item from a rival.'},
+ mouse:{n:4,e:'🪜',name:'Ladder',tag:'Steal',kind:'duo',ab:'With a Black Cat: steal a random item from a rival.'},
+ acorn:{n:6,e:'🕰️',name:'Grandfather Clock',tag:'0·2·4·6·8·10',kind:'set',ab:'0/2/4/6/8/10 pts for 1–6. They chime louder together.'},
+ mush:{n:5,e:'🎵',name:'Music Box',tag:'0·3·6·9·12',kind:'set',ab:'0/3/6/9/12 pts for 1–5. Don’t wind it.'},
+ fly:{n:3,e:'🔮',name:'Crystal Ball',tag:'1·3·5',kind:'set',ab:'1/3/5 pts for 1–3.'},
+ lamp:{n:2,e:'📕',name:'Cookbook Page',tag:'0·5',kind:'set',ab:'0/5 pts for 1–2. One page is useless; two make a recipe.'},
+ oak:{n:1,e:'✝️',name:'Retired Exorcist',tag:'+1 per 📻',kind:'mult',ab:'+1 pt per Possessed Radio.'},
+ pond:{n:1,e:'🧢',name:'Video Store Clerk',tag:'+1 per 📼',kind:'mult',ab:'+1 pt per Unlabeled VHS.'},
+ jar:{n:1,e:'🃏',name:'Madame Zorinda',tag:'+2 per 🔮',kind:'mult',ab:'+2 pts per Crystal Ball. She saw this coming.'},
+ keeper:{n:1,e:'👵',name:"Grandma's Ghost",tag:'+3 per 📕',kind:'mult',ab:'+3 pts per Cookbook Page. “That’s my recipe.”'},
+ spirit:{n:4,e:'🪞',name:'Haunted Mirror',tag:'Stickers',kind:'spirit',ab:'Each scores 1 pt per item of a different sticker colour: your largest, then next largest. Own all 4 and you buy the whole house (instant win).'}
+};
+const ORDER=Object.keys(T),COL=['red','yellow','green','blue','pink','orange'];
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let G=null,busy=false;
+
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const makeDeck=()=>{const d=[];let id=0;ORDER.forEach((t,k)=>{for(let i=0;i<T[t].n;i++)d.push({id:id++,t,c:t==='spirit'?'white':COL[(i+k*2)%6]})});return shuffle(d)};
+const cnt=(cs,t)=>cs.filter(c=>c.t===t).length;
+const all=p=>p.hand.concat(p.played.flat());
+const cur=()=>G.players[G.cur];
+const colors=cs=>{const m={};cs.forEach(c=>{if(c.t!=='spirit')m[c.c]=(m[c.c]||0)+1});return Object.values(m).sort((a,b)=>b-a)};
+const colorBonus=cs=>colors(cs)[0]||0;
+function score(cs){
+ const n=t=>cnt(cs,t),a=n('acorn'),m=n('mush');
+ let s=(n('fox')>>1)+(n('owl')>>1)+(n('frog')>>1)+Math.min(n('hawk'),n('mouse'));
+ s+=a?(a-1)*2:0;s+=m?(m-1)*3:0;s+=[0,1,3,5][n('fly')];s+=[0,0,5][n('lamp')];
+ if(n('oak'))s+=n('owl');if(n('pond'))s+=n('frog');if(n('jar'))s+=2*n('fly');if(n('keeper'))s+=3*n('lamp');
+ const k=n('spirit');if(k){const cl=colors(cs);for(let i=0;i<k;i++)s+=cl[i]||0}
+ return s}
+// AI hand value: score plus promise of unfinished sets
+function val(cs){
+ const n=t=>cnt(cs,t);let v=score(cs);
+ ['fox','owl','frog'].forEach(t=>v+=(n(t)%2)*.45);
+ v+=Math.abs(n('hawk')-n('mouse'))*.4;
+ if(n('acorn')===1)v+=.6;if(n('mush')===1)v+=.8;if(n('lamp')===1)v+=1.6;
+ if(n('oak')&&!n('owl'))v+=.5;if(n('pond')&&!n('frog'))v+=.5;if(n('jar')&&!n('fly'))v+=.8;if(n('keeper')&&!n('lamp'))v+=.8;
+ v+=n('spirit')*1.2+colorBonus(cs)*.15;
+ return v}
+const pairOf=(a,b)=>a.t===b.t&&['fox','owl','frog'].includes(a.t)?a.t:(a.t+b.t==='hawkmouse'||a.t+b.t==='mousehawk')?'steal':null;
+const lbl=c=>`${T[c.t].e} ${T[c.t].name}`;
+const cardHTML=(c,x='')=>`<div class="card ${c.c} ${x}" data-id="${c.id}" tabindex="0" role="button" aria-label="${T[c.t].name}, ${c.c}"><b>${T[c.t].e}</b><span>${T[c.t].name}</span><i>${T[c.t].tag}</i></div>`;
+const mini=c=>`<span class="mini ${c.c}" style="background:var(--c)">${T[c.t].e}</span>`;
+const sortHand=h=>h.sort((a,b)=>ORDER.indexOf(a.t)-ORDER.indexOf(b.t)||COL.indexOf(a.c)-COL.indexOf(b.c));
+function log(s){G.log.push(s);G.log=G.log.slice(-20)}
+
+function ask(title,body,opts){
+ return new Promise(res=>{
+  $('mt').textContent=title;$('mb').innerHTML=body;
+  $('mo').innerHTML=opts.map((o,i)=>`<button class="${o.cls||'opt'}" data-i="${i}">${o.html}</button>`).join('');
+  $('modal').hidden=false;
+  $('mo').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('modal').hidden=true;res(opts[b.dataset.i].val)};
+ })}
+
+/* ---------- game flow ---------- */
+function newGame(nOpp){
+ const names=['Deb','Pastor Gil','Trevor'];
+ G={players:[{name:'You',ai:false,hand:[],played:[],total:0}].concat(names.slice(0,nOpp).map(n=>({name:n,ai:true,hand:[],played:[],total:0}))),
+  target:{2:40,3:35,4:30}[nOpp+1],round:0,starter:Math.random()*(nOpp+1)|0,log:[],sel:[]};
+ $('setup').hidden=true;newRound()}
+function newRound(){
+ G.round++;G.deck=makeDeck();G.piles=[[G.deck.pop()],[G.deck.pop()]];
+ G.players.forEach(p=>{p.hand=[];p.played=[]});
+ Object.assign(G,{cur:G.starter,dare:null,extra:false,phase:'draw',sel:[],summary:null,pending:null});
+ log(`Round ${G.round}. ${cur().name==='You'?'You start':cur().name+' starts'}.`);startTurn()}
+function startTurn(){
+ if(G.dare&&G.cur===G.dare.caller)return endRound({type:'dare',caller:G.cur});
+ if(!G.deck.length){log('Everything sold. The cops shut the sale down. Nobody scores.');return endRound(null)}
+ G.phase='draw';G.sel=[];render();
+ if(cur().ai)aiTurn()}
+function nextTurn(){
+ if(G.extra){G.extra=false;log(`${cur().name==='You'?'You take':cur().name+' takes'} another turn.`)}
+ else G.cur=(G.cur+1)%G.players.length;
+ startTurn()}
+function gained(p){
+ if(cnt(all(p),'spirit')===4){G.phase='over';G.done=`${p.name==='You'?'You':p.name} bought the whole house! All four Haunted Mirrors.`;G.summary=null;render();showEnd();return true}
+ return false}
+function takePile(i){
+ const p=cur(),c=G.piles[i].pop();p.hand.push(c);
+ log(`${p.name==='You'?'You':p.name} took ${lbl(c)} from bargain table ${i+1}.${c.t==='fox'?' The doll is fine with this.':''}`);
+ if(!gained(p))G.phase='act'}
+function keepCard(keep,toss,pile){
+ const p=cur();p.hand.push(keep);G.pending=null;
+ if(toss){G.piles[pile].push(toss);log(p.ai?`${p.name} drew two and discarded ${lbl(toss)}.`:`You kept ${lbl(keep)} and discarded ${lbl(toss)}.`)}
+ else log(`${p.ai?p.name:'You'} drew the last card.`);
+ if(!gained(p))G.phase='act'}
+
+async function playPair(p,cards,choose){
+ p.hand=p.hand.filter(c=>!cards.includes(c));p.played.push(cards);
+ const kind=pairOf(cards[0],cards[1]),who=p.ai?p.name:'You';
+ if(kind==='owl'){G.extra=true;log(`${who} played 📻📻. The radio tuned itself back to ${p.ai?'their':'your'} station: extra turn.`)}
+ else if(kind==='frog'){
+  if(G.deck.length){const c=G.deck.pop();p.hand.push(c);log(`${who} played 📼📼 and drew ${p.ai?'a card':lbl(c)}. Seven days. Whatever.`);gained(p)}
+  else log(`${who} played 📼📼, but the sale box is empty.`)}
+ else if(kind==='fox'){
+  const pick=await choose.fox();
+  if(pick){const [pi,c]=pick;G.piles[pi].splice(G.piles[pi].indexOf(c),1);p.hand.push(c);log(`${who} played 🪆🪆 and dug ${lbl(c)} out of table ${pi+1}. She chose ${p.ai?'them':'you'}.`);gained(p)}
+  else log(`${who} played 🪆🪆, but the tables are bare.`)}
+ else{
+  const tgt=await choose.steal();
+  if(tgt){const c=tgt.hand.splice(Math.random()*tgt.hand.length|0,1)[0];p.hand.push(c);
+   log(!p.ai?`Bad luck for ${tgt.name}: you swiped ${lbl(c)}!`:!tgt.ai?`${p.name} swiped your ${lbl(c)}. Black cat, ladder, the usual.`:`${p.name} stole a card from ${tgt.name}.`);gained(p)}
+  else log(`${who} played 🐈‍⬛🪜, but nobody had anything to swipe.`)}
+ sortHand(p.hand)}
+const stealTargets=p=>G.players.filter((o,i)=>o!==p&&o.hand.length&&!(G.dare&&G.dare.caller===i));
+
+function callStop(){G.extra=false;log(`${cur().ai?cur().name+' yells':'You yell'} “I’ll take it all!”`);endRound({type:'stop',caller:G.cur})}
+function callDare(){
+ G.extra=false;G.dare={caller:G.cur};
+ log(`${cur().ai?cur().name+' makes':'You make'} a FINAL OFFER! The haul goes in the trunk. Everyone else gets one last look.`);
+ G.cur=(G.cur+1)%G.players.length;startTurn()}
+
+function endRound(info){
+ G.phase='over';const N=G.players.length;
+ const rows=G.players.map((p,i)=>({p,i,cards:score(all(p)),color:colorBonus(all(p)),gain:0}));
+ let head;
+ if(!info)head='Everything sold before anyone left. The cops shut it down. Nobody scores.';
+ else if(info.type==='stop'){rows.forEach(r=>r.gain=r.cards);head=`${rows[info.caller].p.name==='You'?'You':rows[info.caller].p.name} took it all. Everyone tallies their haul.`}
+ else{
+  const c=rows[info.caller],nm=c.p.name==='You'?'You':c.p.name,beat=rows.some(r=>r!==c&&r.cards>c.cards);
+  if(!beat){c.gain=c.cards+c.color;rows.forEach(r=>{if(r!==c)r.gain=r.color});head=`${nm} drove off clean: full haul plus matching stickers. Everyone else gets only their sticker bonus.`}
+  else{c.gain=c.color;rows.forEach(r=>{if(r!==c)r.gain=r.cards});head=`${nm} got outbid, and the curse rides home in the trunk: sticker bonus only. Everyone else keeps their full haul.`}}
+ rows.forEach(r=>r.p.total+=r.gain);
+ G.starter=info?(info.caller+1)%N:(G.starter+1)%N;
+ G.summary={head,rows:rows.map(r=>({name:r.p.name,cards:r.cards,color:r.color,gain:r.gain,total:r.p.total,hand:sortHand(all(r.p))}))};
+ const max=Math.max(...G.players.map(p=>p.total));
+ G.done=max>=G.target?`${G.players.filter(p=>p.total===max).map(p=>p.name==='You'?'You':p.name).join(' & ')} ${G.players.filter(p=>p.total===max).length>1||G.players.find(p=>p.total===max).name==='You'?'win':'wins'} with ${max} points!`:null;
+ render();showEnd()}
+
+async function showEnd(){
+ const s=G.summary;let body='';
+ if(s){
+  body=`<div class="receipt"><div class="rc">*** CURSED GARAGE SALE ***<br>SALE ${G.round} RECEIPT</div><p>${s.head}</p>${s.rows.map(r=>`<div class="rl"><b>${r.name.toUpperCase()}</b><b>${r.total} total</b></div><div class="rh">${r.hand.map(mini).join('')||'(empty-handed)'}</div><div class="rl"><span>Haul</span><span>${r.cards}</span></div><div class="rl"><span>Matching stickers</span><span>${r.color}</span></div><div class="rl"><span>Curse fee</span><span>$0.00</span></div><div class="rl tot"><span>THIS SALE</span><span>+${r.gain}</span></div>`).join('')}<div class="rc">First to ${G.target} wins.<br>NO REFUNDS · NO RETURNS · NO EXORCISMS</div></div>`}
+ if(G.done){
+  await ask(G.done.startsWith('You')?'You bought the whole house':'The sale is over',body+`<p><b>${G.done}</b></p><p>🚗💨 The trunk is rattling.</p>`,[{html:'Play again',val:1}]);
+  $('setup').hidden=false}
+ else{await ask('Your receipt',body,[{html:'Next sale',val:1}]);newRound()}}
+
+/* ---------- AI ---------- */
+async function aiTurn(){
+ if(busy)return;busy=true;const p=cur();
+ await sleep(700);
+ if(G.phase==='draw'){
+  const base=val(p.hand);let best=-1,bd=-9;
+  G.piles.forEach((pl,i)=>{if(pl.length){const d=val(p.hand.concat(pl.at(-1)))-base;if(d>bd){bd=d;best=i}}});
+  if(best>=0&&(bd>=1.2||G.deck.length<2&&bd>0))takePile(best);
+  else{
+   const d=[G.deck.pop()];if(G.deck.length)d.push(G.deck.pop());
+   if(d.length<2)keepCard(d[0]);
+   else{const keep=val(p.hand.concat(d[0]))>=val(p.hand.concat(d[1]))?d[0]:d[1],toss=d.find(c=>c!==keep);
+    keepCard(keep,toss,!G.piles[0].length?0:!G.piles[1].length?1:Math.random()*2|0)}}
+  sortHand(p.hand);render();
+  if(G.phase==='over'){busy=false;return}
+  await sleep(650)}
+ const ai={
+  fox:async()=>{let b=null,bd=-9;G.piles.forEach((pl,i)=>pl.forEach(c=>{const d=val(p.hand.concat(c))-val(p.hand);if(d>bd){bd=d;b=[i,c]}}));return b},
+  steal:async()=>{const t=stealTargets(p);return t.sort((a,b)=>b.hand.length-a.hand.length)[0]||null}};
+ for(let again=true;again&&G.phase==='act';){
+  again=false;const h=p.hand,f=t=>h.filter(c=>c.t===t);
+  const opts=[
+   [f('frog').slice(0,2),G.deck.length>0],
+   [[f('hawk')[0],f('mouse')[0]],stealTargets(p).length>0],
+   [f('owl').slice(0,2),G.deck.length>2],
+   [f('fox').slice(0,2),(await ai.fox())&&val(h.concat((await ai.fox())[1]))-val(h)>=1.5]];
+  for(const [cards,ok] of opts){
+   if(ok&&cards.length===2&&cards[0]&&cards[1]){await playPair(p,cards,ai);render();await sleep(800);again=true;break}}}
+ busy=false;
+ if(G.phase==='over')return;
+ const s=score(all(p)),cb=colorBonus(all(p));
+ if(!G.dare&&s>=7){
+  if(s>=10&&cb>=4&&Math.random()<.6)return callDare();
+  if(s>=9||Math.random()<.7||G.deck.length<8)return callStop()}
+ nextTurn()}
+
+/* ---------- human ---------- */
+const myTurn=()=>G&&!cur().ai&&!busy&&G.phase!=='over';
+async function humanDeck(){
+ if(!myTurn()||G.phase!=='draw')return;busy=true;
+ const d=[G.deck.pop()];if(G.deck.length)d.push(G.deck.pop());G.pending=d;render();
+ if(d.length<2)keepCard(d[0]);
+ else{
+  const keep=await ask('Keep one','The other goes on a bargain table.',d.map(c=>({html:cardHTML(c,'big'),val:c,cls:'copt'})));
+  const toss=d.find(c=>c!==keep);
+  const pile=!G.piles[0].length?0:!G.piles[1].length?1:await ask(`Put back the ${T[toss.t].name}`,'Which bargain table?',[0,1].map(i=>({html:`Table ${i+1}${cardHTML(G.piles[i].at(-1))}`,val:i,cls:'copt'})));
+  keepCard(keep,toss,pile)}
+ sortHand(cur().hand);busy=false;render()}
+function humanPile(i){if(!myTurn()||G.phase!=='draw'||!G.piles[i].length)return;takePile(i);sortHand(cur().hand);render()}
+async function humanPlay(){
+ const p=cur();if(!myTurn()||G.phase!=='act'||G.sel.length!==2)return;
+ const cards=G.sel.map(id=>p.hand.find(c=>c.id===id));if(!pairOf(...cards))return;
+ busy=true;G.sel=[];
+ await playPair(p,cards,{
+  fox:async()=>{const ps=[0,1].filter(i=>G.piles[i].length);if(!ps.length)return null;
+   const pi=ps.length===1?ps[0]:await ask('Porcelain Dolls','She wants to dig through which table?',ps.map(i=>({html:`Table ${i+1} (${G.piles[i].length})${cardHTML(G.piles[i].at(-1))}`,val:i,cls:'copt'})));
+   const c=await ask(`Table ${pi+1}`,'Take any one item.',G.piles[pi].slice().reverse().map(c=>({html:cardHTML(c),val:c,cls:'copt'})));return [pi,c]},
+  steal:async()=>{const t=stealTargets(p);if(!t.length)return null;
+   return t.length===1?t[0]:ask('Black Cat + Ladder','Whose luck runs out?',t.map(o=>({html:`${o.name}<br><small>${o.hand.length} items</small>`,val:o,cls:'copt'})))}});
+ busy=false;render()}
+
+/* ---------- render ---------- */
+function render(){
+ if(!G)return;
+ const me=G.players[0],mine=cur()===me,N=G.players.length;
+ $('rnd').textContent=`Round ${G.round} · to ${G.target}`;
+ $('opps').innerHTML=G.players.slice(1).map((p,j)=>{const i=j+1,caller=G.dare&&G.dare.caller===i;
+  return `<div class="opp ${G.cur===i&&G.phase!=='over'?'on':''}"><div class="top"><span>${p.name}</span><em>${p.total}</em></div>
+  ${caller?`<span class="badge">Final Offer · ${score(all(p))} pts</span><div class="minis">${p.hand.map(mini).join('')}</div>`:`<div class="backs">${p.hand.map(()=>'<span class="back"></span>').join('')}</div>`}
+  <div class="minis">${p.played.flat().map(mini).join('')}</div></div>`}).join('');
+ $('deckN').textContent=G.deck.length;
+ const canDraw=mine&&G.phase==='draw'&&!busy;
+ $('deckBtn').classList.toggle('glow',canDraw);
+ [0,1].forEach(i=>{const pl=G.piles[i],b=$('p'+i);
+  b.innerHTML=(pl.length?cardHTML(pl.at(-1),'big'):'<div class="slot">empty</div>')+`<small>Table ${i+1} · ${pl.length}</small>`;
+  b.classList.toggle('glow',canDraw&&pl.length>0)});
+ $('log').innerHTML=G.log.slice(-2).map(s=>`<p>${s}</p>`).join('');
+ const s=score(all(me)),cb=colorBonus(all(me));
+ $('me').classList.toggle('on',mine&&G.phase!=='over');
+ $('stat').innerHTML=`<span>You · <em>${me.total}</em> total</span><span>Haul <em>${s}</em> · Stickers <em>${cb}</em></span>`;
+ const dareMe=G.dare&&G.dare.caller===0;
+ $('hint').textContent=G.phase==='over'?'Round over.':!mine?(dareMe?'Your haul is locked in the trunk. Waiting…':`${cur().name} is playing…`)
+  :G.phase==='draw'?(G.dare?'Final turn! Browse: tap the sale box for two items, or grab the top of a bargain table.':'Browse: tap the sale box for two items, or grab the top of a bargain table.')
+  :`Tap two items to play a pair${s>=7&&!G.dare?', or end the sale':''}${G.dare?'. Beat the final offer!':'.'}`;
+ $('played').innerHTML=me.played.map(g=>`<div class="grp">${g.map(c=>cardHTML(c)).join('')}</div>`).join('');
+ const h=$('hand');h.innerHTML=me.hand.map(c=>cardHTML(c,G.sel.includes(c.id)?'sel':'')).join('');
+ const cs=[...h.children],w=cs[0]?.offsetWidth||0,av=h.clientWidth;
+ if(cs.length>1&&cs.length*w>av){const ml=-(cs.length*w-av)/(cs.length-1);cs.slice(1).forEach(c=>c.style.marginLeft=ml+'px')}
+ const act=mine&&G.phase==='act'&&!busy,sel=G.sel.map(id=>me.hand.find(c=>c.id===id)).filter(Boolean);
+ $('bPlay').disabled=!(act&&sel.length===2&&pairOf(...sel));
+ $('bStop').disabled=$('bDare').disabled=!(act&&s>=7&&!G.dare);
+ $('bEnd').disabled=!act}
+
+function rulesHTML(){
+ return `<div class="rules">
+ <p>You and 1–3 rival collectors work a haunted garage sale. Everyone starts empty-handed.</p>
+ <h3>Your turn</h3><ul>
+ <li><b>Browse:</b> take the top two items from the sale box, keep one and put the other face up on a bargain table (an empty table must be filled first), <i>or</i> grab the top item of either table.</li>
+ <li><b>Play pairs</b> (optional): lay pairs in front of you for their power. Played pairs can't be swiped and still score.</li>
+ <li><b>End the sale</b> (optional, with a 7+ point haul): yell <b>I'll take it all!</b> or make a <b>Final Offer</b>.</li></ul>
+ <h3>Ending a sale</h3><ul>
+ <li><b>I'll take it all!</b> Everyone scores their haul right away.</li>
+ <li><b>Final Offer:</b> your haul goes in the trunk, revealed and safe from theft; everyone else gets one last turn. If nobody beats your haul (ties go to you), you score haul + sticker bonus and they score only their sticker bonus. If someone beats you, you score only your sticker bonus and they score their hauls.</li>
+ <li><b>Sticker bonus:</b> 1 pt per item of your most common sticker colour.</li>
+ <li>If the sale box empties first, the cops shut it down and nobody scores.</li></ul>
+ <h3>Winning</h3><p>First to 40 / 35 / 30 points (2 / 3 / 4 players) after a sale wins. Owning all four Haunted Mirrors buys the whole house: instant win.</p>
+ <h3>Items (54)</h3><div class="ref">${ORDER.map(t=>`<span class="e">${T[t].e}</span><span><b>${T[t].name}</b> ×${T[t].n}${T[t].kind==='duo'?' · 1 pt per pair':''}. ${T[t].ab}</span>`).join('')}</div></div>`}
+
+/* ---------- events ---------- */
+$('deckBtn').onclick=humanDeck;
+$('p0').onclick=()=>humanPile(0);$('p1').onclick=()=>humanPile(1);
+$('hand').addEventListener('click',e=>{
+ const c=e.target.closest('.card');if(!c||!myTurn()||G.phase!=='act')return;
+ const id=+c.dataset.id;G.sel=G.sel.includes(id)?G.sel.filter(x=>x!==id):G.sel.concat(id).slice(-2);render()});
+$('hand').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}});
+$('bPlay').onclick=humanPlay;
+$('bStop').onclick=()=>{if(myTurn()&&G.phase==='act')callStop()};
+$('bDare').onclick=()=>{if(myTurn()&&G.phase==='act')callDare()};
+$('bEnd').onclick=()=>{if(myTurn()&&G.phase==='act')nextTurn()};
+$('bRules').onclick=$('bRules2').onclick=()=>{const s=$('setup').hidden;$('setup').hidden=true;ask('How to play',rulesHTML(),[{html:'Got it',val:1}]).then(()=>{if(!s)$('setup').hidden=false})};
+$('bNew').onclick=()=>{if(!busy){$('modal').hidden=true;$('setup').hidden=false}};
+document.querySelectorAll('#setup [data-n]').forEach(b=>b.onclick=()=>newGame(+b.dataset.n));
+addEventListener('resize',render);
+
+const start=d=>{
+ if(d&&d.players){G=d;busy=false;
+  if(G.pending){G.deck.push(...G.pending);G.pending=null}
+  render();
+  if(G.phase==='over')showEnd();else if(cur().ai)aiTurn()}
+ else $('setup').hidden=false};
+window.claude?.hot?.snapshot?.(()=>G);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
