@@ -115,7 +115,19 @@ textarea{width:100%;font:13px/1.4 "Courier New",monospace;background:#fffdf5;col
 .rules ol{margin:0;padding-left:20px}
 .card{box-shadow:inset 0 0 16px -3px var(--c),0 3px 0 #0006}
 #acts .go,.opt,.row button{color:#1a0b14}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#hand .card{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s}
+.opp,#me{transition:border-color .4s,background .4s}
+.stack:active .deck,.stack:active .card{transform:scale(.96)}
+.deck,.stack .card{transition:transform .15s}
+.flip{animation:flip .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes flip{from{transform:perspective(500px) rotateY(80deg) scale(.9);opacity:.3}to{transform:none;opacity:1}}
+#modal{animation:fade .2s}@keyframes fade{from{opacity:0}}
+#log p:last-child{animation:rise .35s ease-out}@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.pop{animation:pop .4s cubic-bezier(.2,.8,.2,1) backwards}@keyframes pop{from{transform:scale(.8) rotate(-4deg);opacity:0}}
+.copt .q{font-size:12px;font-weight:700;max-width:150px;line-height:1.25;color:var(--dim)}
+.copt:nth-child(2) .pop{animation-delay:.08s}.copt:nth-child(3) .pop{animation-delay:.16s}
+#hint b{color:var(--acc)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -198,6 +210,7 @@ const EV={
  nosy:{name:'New Moon',d:'When you put an ingredient (nightshade, feather, moonstone, dragon’s blood) on an ash pile, draw the top card of the pantry.'},
  match:{name:'Conjunction',d:'If both ash piles show the same aura colour when you end your turn, take one of them.'}
 };
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ORDER=Object.keys(T),COL=['purple','yellow','green','blue','pink','orange'],MAXS={acorn:6,mush:5,fly:3,lamp:2};
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -251,7 +264,7 @@ function ask(title,body,opts){
  return new Promise(res=>{
   $('mt').textContent=title;$('mb').innerHTML=body;
   $('mo').innerHTML=opts.map((o,i)=>`<button class="${o.cls||'opt'}" data-i="${i}">${o.html}</button>`).join('');
-  $('modal').hidden=false;
+  $('modal').hidden=false;if(!RM)$('modal').querySelector('.box').animate([{transform:'translateY(14px) scale(.96)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
   $('mo').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('modal').hidden=true;res(opts[b.dataset.i].val)};
  })}
 const tableOpt=i=>({html:`Ash pile ${i+1}${cardHTML(G.piles[i].at(-1))}`,val:i,cls:'copt'});
@@ -303,7 +316,7 @@ function keepCard(keep,toss=[],piles=[]){
  const p=cur();p.hand.push(keep);G.pending=null;
  toss.forEach((c,i)=>G.piles[piles[i]].push(c));
  log(toss.length?(p.ai?`${p.name} drew ${toss.length+1} and put back ${toss.map(lbl).join(' and ')}.`:`You kept ${lbl(keep)} and put back ${toss.map(lbl).join(' and ')}.`):`${who(p)} drew the last card.`);
- if(ev('nosy'))toss.forEach(c=>{if(T[c.t].kind==='set'&&G.deck.length){const d=G.deck.pop();p.hand.push(d);log(`Blood Drive: ${p.ai?p.name+' draws a card':'you draw '+lbl(d)}.`)}});
+ if(ev('nosy'))toss.forEach(c=>{if(T[c.t].kind==='set'&&G.deck.length){const d=G.deck.pop();p.hand.push(d);log(`New Moon: ${p.ai?p.name+' draws a card':'you draw '+lbl(d)}.`)}});
  if(!gained(p))G.phase='act'}
 
 async function playPair(p,cards,choose){
@@ -411,12 +424,18 @@ async function humanDeck(){
  const d=drawN();G.pending=d;render();
  if(d.length<2)keepCard(d[0]);
  else{
-  const keep=await ask('Keep one',d.length>2?'The other two go one on each ash pile.':'The other goes on a ash pile.',d.map(c=>({html:cardHTML(c,'big'),val:c,cls:'copt'})));
+  const keep=await ask('Keep one',(d.length>2?'The other two go one on each ash pile.':'The other goes on an ash pile.')+' Tap the card you want.',d.map((c,k)=>({html:cardHTML(c,'big pop')+`<span class="q">${T[c.t].q}</span>`,val:c,cls:'copt'})));
+  flyFrom=$('deckBtn').getBoundingClientRect();
   const toss=d.filter(c=>c!==keep);
   const piles=toss.length===2?[0,1]:[!G.piles[0].length?0:!G.piles[1].length?1:await ask(`Put back the ${nm(toss[0])}`,'Which ash pile?',[0,1].map(tableOpt))];
   keepCard(keep,toss,piles)}
  sortHand(cur().hand);busy=false;render()}
-function humanPile(i){if(!myTurn()||G.phase!=='draw'||hypnotised()||!G.piles[i].length)return;takePile(i);sortHand(cur().hand);render()}
+async function humanPile(i){
+ const top=G&&G.piles[i].at(-1);if(!top||!$('modal').hidden)return;
+ if(!myTurn()||G.phase!=='draw'||hypnotised())return inspect(top);
+ busy=true;const ok=await ask(title(top),info(top),[{html:'Take it',val:1},{html:'Leave it',val:0,cls:'opt ghost2'}]);busy=false;
+ if(!ok||!myTurn()||G.phase!=='draw')return render();
+ flyFrom=$('p'+i).querySelector('.card').getBoundingClientRect();takePile(i);sortHand(cur().hand);render()}
 async function humanPlay(){
  const p=cur();if(!myTurn()||G.phase!=='act'||hypnotised())return;
  const cards=G.sel.map(id=>p.hand.find(c=>c.id===id)).filter(Boolean);if(!playable(cards))return;
@@ -431,6 +450,7 @@ async function humanPlay(){
  busy=false;render()}
 
 /* ---------- render ---------- */
+let flyFrom=null,seen=new Set(),pileTop=[null,null];
 function render(){
  if(!G)return;
  const me=G.players[0],mine=cur()===me,sp=hypnotised();
@@ -445,20 +465,28 @@ function render(){
  const canDraw=mine&&G.phase==='draw'&&!busy;
  $('deckBtn').classList.toggle('glow',canDraw);
  [0,1].forEach(i=>{const pl=G.piles[i],b=$('p'+i);
-  b.innerHTML=(pl.length?cardHTML(pl.at(-1),'big'):'<div class="slot">empty</div>')+`<small>Ash pile ${i+1} · ${pl.length}</small>`;
+  const tid=pl.length?pl.at(-1).id:null;b.innerHTML=(pl.length?cardHTML(pl.at(-1),'big'+(tid!==pileTop[i]&&!RM?' flip':'')):'<div class="slot">empty</div>')+`<small>Ash pile ${i+1} · ${pl.length}</small>`;pileTop[i]=tid;
   b.classList.toggle('glow',canDraw&&!sp&&pl.length>0)});
  $('log').innerHTML=G.log.slice(-2).map(s=>`<p>${esc(s)}</p>`).join('');
  const s=score(all(me)),cb=colorBonus(all(me));
  $('me').classList.toggle('on',mine&&G.phase!=='over');
+ const selC=G.sel.map(id=>me.hand.find(c=>c.id===id)).filter(Boolean);
  $('stat').innerHTML=`<span>You · <em>${me.total}</em> / ${G.target} · Night ${G.round}</span><span>Points <em>${s}</em> · Aura <em>${cb}</em></span>`;
  const end=s>=need()&&!G.dare&&!sp;
  $('hint').textContent=G.phase==='over'?'Round over.':!mine?(G.dare&&G.dare.caller===0?'Your cards are sealed. Waiting…':`${cur().name} is brewing…`)
   :sp&&G.phase==='draw'?'The evil eye is on you! You can only draw from the pantry this turn.'
-  :sp?'The evil eye is on you! No pairs or ending the sale. Tap End turn.'
-  :G.phase==='draw'?`${G.dare?'Last turn! ':''}Forage: tap the pantry for ${ev('estate')?'three':'two'} cards, or grab the top of a ash pile.`
-  :`Tap two cards to cast a pair${G.opts.x?' (add a Witch’s Knot for a trio)':''}${end?`, or end the round`:''}${G.dare?'. Beat her fate!':'.'}`;
+  :sp?'The evil eye is on you! No spells or ending the round. Tap End turn.'
+  :G.phase==='draw'?`${G.dare?'Last turn! ':''}Forage: tap the pantry for ${ev('estate')?'three':'two'} cards, or tap an ash pile to see its top card and take it.`
+  :`Tap two cards to cast a pair${G.opts.x?' (add a Witch’s Knot for a trio)':''}${end?`, or end the round`:''}${G.dare?'. Beat her fate!':'.'} Press and hold any card for details.`;
+ if(mine&&G.phase==='act'&&selC.length)$('hint').innerHTML=selC.map(c=>`<b>${esc(nm(c))}</b> · ${T[c.t].q}`).join('<br>');
  $('played').innerHTML=me.played.map(g=>`<div class="grp">${g.map(c=>cardHTML(c)).join('')}</div>`).join('');
  const h=$('hand');h.innerHTML=me.hand.map(c=>cardHTML(c,G.sel.includes(c.id)?'sel':'')).join('');
+ if(!RM){let k=0;h.querySelectorAll('.card').forEach(el=>{const id=+el.dataset.id;if(seen.has(id))return;
+  const r=el.getBoundingClientRect(),f=flyFrom;
+  el.animate(f?[{transform:`translate(${f.left-r.left}px,${f.top-r.top}px) scale(${f.width/r.width})`,opacity:.7},{transform:'none',opacity:1}]
+   :[{transform:'translateY(-30px) scale(.85)',opacity:0},{transform:'none',opacity:1}],{duration:f?420:340,delay:k++*70,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})});
+ }
+ flyFrom=null;seen=new Set(me.hand.map(c=>c.id));
   const act=mine&&G.phase==='act'&&!busy&&!sp,pl=playable(G.sel.map(id=>me.hand.find(c=>c.id===id)).filter(Boolean));
  $('bPlay').textContent=pl==='trio'?'Play trio':'Cast pair';
  $('bPlay').disabled=!(act&&pl);
@@ -515,9 +543,11 @@ const rules=()=>ask('Full rules',rulesHTML(),[{html:'Got it',val:1}]);
 /* ---------- inspect (press and hold) ---------- */
 let lp=false,lpT=0;
 const findCard=id=>{if(!G)return null;for(const p of G.players)for(const c of all(p))if(c.id===id)return c;for(const pl of G.piles)for(const c of pl)if(c.id===id)return c;return null};
+const title=c=>c.t==='spirit'?nm(c)+', the '+['Widow','Fortune Teller','Apothecary','Heiress'][c.v||0]:nm(c);
+const info=c=>`<div class="inspect">${cardHTML(c,'pop')}</div><p>${T[c.t].d}</p><p class="meta">${c.c==='white'?'No aura colour':CN[c.c]+' aura'}</p>`;
 function inspect(c){
  if(!$('modal').hidden)return;
- ask(c.t==='spirit'?nm(c)+', the '+['Widow','Fortune Teller','Apothecary','Heiress'][c.v||0]:nm(c),`<div class="inspect">${cardHTML(c)}</div><p>${T[c.t].d}</p><p class="meta">${c.c==='white'?'No aura colour':CN[c.c]+' aura'}</p>`,[{html:'Close',val:1}])}
+ ask(title(c),info(c),[{html:'Close',val:1}])}
 document.addEventListener('pointerdown',e=>{
  const el=e.target.closest('#app .card[data-id],#app .mini[data-id]');if(!el)return;
  lp=false;clearTimeout(lpT);
@@ -532,6 +562,12 @@ $('p0').onclick=()=>humanPile(0);$('p1').onclick=()=>humanPile(1);
 $('hand').addEventListener('click',e=>{
  const c=e.target.closest('.card');if(!c||!myTurn()||G.phase!=='act')return;
  const id=+c.dataset.id;G.sel=G.sel.includes(id)?G.sel.filter(x=>x!==id):G.sel.concat(id).slice(-3);render()});
+$('app').addEventListener('click',e=>{
+ const el=e.target.closest('.card[data-id],.mini[data-id]');if(!el||el.closest('#hand,#table'))return;
+ const c=findCard(+el.dataset.id);if(c)inspect(c)});
+$('hand').addEventListener('click',e=>{
+ const el=e.target.closest('.card');if(!el||(myTurn()&&G.phase==='act'))return;
+ const c=findCard(+el.dataset.id);if(c)inspect(c)});
 $('hand').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}});
 $('bPlay').onclick=humanPlay;
 $('bStop').onclick=()=>{if(myTurn()&&G.phase==='act'&&!ev('nohaggle'))callStop()};
