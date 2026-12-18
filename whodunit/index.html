@@ -215,8 +215,9 @@ function aiTurn(){
   later(()=>{
     const rc=cands(i,'r'),here=S.cards.r[p.room];
     const opts=adj(p.room).filter(j=>rc.includes(S.cards.r[j]));
+    const was=p.room;
     if(!(rc.includes(here)&&Math.random()<.4))p.room=opts.length?pick(opts):(Math.random()<.5?p.room:pick(adj(p.room)));
-    logm(`${p.name} heads to the ${roomName(p.room).toLowerCase()}.`);render();
+    logm(`${p.name} ${p.room===was?'stays in':'heads to'} the ${roomName(p.room).toLowerCase()}.`);render();
     later(()=>{
       const cs=[pick(cands(i,'s')),pick(cands(i,'w')),S.cards.r[p.room]];
       logm(`${p.name} suggests: ${sayCards(cs)}.`);render();
