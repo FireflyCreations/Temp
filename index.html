@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Russo+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--deep:#04000c;--sea:#0a0320;--panel:#0d0524;--card:#170a36;--line:#4a1f8a;--sand:#00f0ff;--ink:#ffffff;--mute:#c4b2ff;--coral:#ff1fd1;--coral2:#c400a0}
+:root{color-scheme:dark;--deep:#02060d;--sea:#050d1a;--panel:#08121f;--card:#0f1d30;--line:#21385a;--sand:#8fe3ff;--ink:#ffffff;--mute:#9fb3c8;--coral:#ff9a3c;--coral2:#e0661a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--deep);color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -18,7 +18,7 @@ button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 button:disabled{cursor:default}
 #app{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;max-width:1400px;margin:auto}
 header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 4px max(12px,env(safe-area-inset-left,0px))}
-h1{font:400 24px/1.05 'Audiowide',system-ui,sans-serif;margin:0;color:var(--sand);letter-spacing:.5px;text-shadow:0 0 6px #00f0ff,0 0 18px #ff1fd1;font-size:22px}
+h1{font:400 24px/1.05 'Audiowide',system-ui,sans-serif;margin:0;color:var(--sand);letter-spacing:.5px;background:linear-gradient(#fff 0,#dfe9f5 45%,#7d93ad 55%,#e9f1fa 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px #4fc3ff66);font-size:22px}
 header nav{display:flex;gap:6px}
 .ib{width:44px;height:44px;border-radius:50%;border:0;background:var(--panel);display:grid;place-items:center;padding:0;color:var(--mute)}.ib:hover{color:var(--ink)}.ib svg{width:22px;height:22px}
 #actions button svg{width:28px;height:28px}#actions button{position:relative}
@@ -41,7 +41,7 @@ header nav{display:flex;gap:6px}
 .ps{font-size:13px;font-weight:800;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap}.ps span{display:inline-flex;align-items:center;gap:2px}.ps svg{width:13px;height:13px}
 .pb{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
 .pb span{font-size:13px;font-weight:800;background:var(--sand);color:#0a1030;border-radius:6px;padding:0 5px}
-#board-wrap{position:relative;background:radial-gradient(ellipse at 15% 20%,#ff1fd144 0,transparent 40%),radial-gradient(ellipse at 85% 80%,#00f0ff44 0,transparent 45%),linear-gradient(#ff1fd114 1px,transparent 1px) 0 0/36px 36px,linear-gradient(90deg,#00f0ff14 1px,transparent 1px) 0 0/36px 36px,#04000c;overflow:hidden}
+#board-wrap{position:relative;background:radial-gradient(1px 1px at 23px 41px,#fffc,transparent),radial-gradient(1px 1px at 97px 13px,#fff9,transparent),radial-gradient(1.5px 1.5px at 151px 88px,#cfeaffcc,transparent),radial-gradient(1px 1px at 61px 127px,#fff8,transparent),radial-gradient(1px 1px at 131px 163px,#fffa,transparent),radial-gradient(1px 1px at 9px 171px,#fff6,transparent) 0 0/180px 180px,radial-gradient(1px 1px at 40px 70px,#fff5,transparent),radial-gradient(1px 1px at 110px 30px,#fff6,transparent) 0 0/130px 130px,radial-gradient(ellipse at 50% 45%,#0f4a6a66 0,transparent 55%),radial-gradient(ellipse at 80% 85%,#1a2f6a55 0,transparent 50%),#02060d;overflow:hidden}
 #board{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #fit{position:absolute;left:10px;bottom:10px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#070a1ccc;font-weight:900;font-size:14px;padding:0 12px}
 #fit[hidden]{display:none}
@@ -62,7 +62,7 @@ header nav{display:flex;gap:6px}
 #hand{display:flex;gap:10px;align-items:stretch;min-height:48px;padding-top:6px}
 #hand .rc{width:48px;height:66px;flex:none;position:relative;align-content:center}
 #hand .rc svg{width:26px;height:26px;padding:5px;box-sizing:content-box;border-radius:50%;background:color-mix(in srgb,var(--rc) 22%,transparent)}
-#hand .rc b{position:absolute;top:-8px;right:-8px;background:#fff;color:#04000c;border:2px solid #04000c;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:15px;padding:0 4px}
+#hand .rc b{position:absolute;top:-8px;right:-8px;background:#fff;color:#02060d;border:2px solid #02060d;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:15px;padding:0 4px}
 #hand .none{flex:1;display:grid;align-items:center;color:var(--mute);font-weight:800}
 #hand .tot{margin-left:auto}
 .rc{border-radius:8px;padding:4px 2px 3px;display:grid;justify-items:center;background:linear-gradient(var(--rc) 0 9px,#1c1040 9px,#120830);border:1px solid var(--rc);color:var(--ink);box-shadow:0 2px 6px #0008;transition:opacity .2s}
@@ -103,23 +103,23 @@ header nav{display:flex;gap:6px}
 }
 @media(max-height:700px) and (max-width:899px){#log{display:none}.pb{display:none}.pv{font-size:22px}}
 /* board svg */
-.shore{fill:#0d0524;stroke:#ff1fd1;stroke-width:1.5;stroke-opacity:.5}
-.shallow{fill:#00f0ff;opacity:.05}
-.tile polygon{stroke:#04000c;stroke-width:2.5}
+.shore{fill:#0b0620;stroke:#ffffff;stroke-width:1;stroke-opacity:.12}
+.shallow{fill:#8a7dff;opacity:.04}
+.tile polygon{stroke:#02060d;stroke-width:2.5}
 .tile.hot polygon{stroke:#8ff3ff;stroke-width:3}
-.tok{fill:#04000c;stroke:#00f0ff;stroke-width:1.5}
+.tok{fill:#0a0614;stroke:#ffffff40;stroke-width:1.2}
 .num{font:400 21px 'Russo One',sans-serif;fill:#fff;text-anchor:middle}
-.num.hi{fill:#ff1fd1}
-.pip{fill:#fff}.pip.hi{fill:#ff1fd1}
-.port circle{fill:#04000c;stroke:#39ff14;stroke-width:1.8}
-.port line{stroke:#39ff14;stroke-width:2;stroke-dasharray:4 4;stroke-linecap:round;opacity:.8}
-.port text{font:900 11px Nunito,sans-serif;fill:#bff6ff;text-anchor:middle}
-.tgt{fill:#00f0ff;fill-opacity:.12;stroke:#bff9ff;stroke-width:1.3;opacity:.75}
+.num.hi{fill:#ff6b8a}
+.pip{fill:#fff}.pip.hi{fill:#ff6b8a}
+.port circle{fill:#0a0614;stroke:#ffffff80;stroke-width:1.2}
+.port line{stroke:#ffffff70;stroke-width:1.5;stroke-dasharray:3 4;stroke-linecap:round}
+.port text{font:900 11px Nunito,sans-serif;fill:#e8e4f5;text-anchor:middle}
+.tgt{fill:#fff;fill-opacity:.15;stroke:#fff;stroke-width:1.3;opacity:.75}
 .ghost{opacity:.75}
 .hit{fill:transparent;stroke:transparent;cursor:pointer}
-.tgte{stroke:#bff9ff;stroke-width:3;stroke-dasharray:5 6;opacity:.7;pointer-events:none;stroke-linecap:round}
+.tgte{stroke:#fff;stroke-width:3;stroke-dasharray:6 5;pointer-events:none;stroke-linecap:round}.tgtc{stroke:#02060d;stroke-width:7;stroke-linecap:round;opacity:.85;pointer-events:none}.tgtm{fill:#02060d;stroke:#fff;stroke-width:1.5;pointer-events:none}.tgtp{stroke:#fff;stroke-width:1.8;stroke-linecap:round;pointer-events:none}.tgtg{pointer-events:none}
 .tgth{fill:#39ff14;fill-opacity:.08;stroke:#39ff14;stroke-opacity:.7;stroke-width:1.8;cursor:pointer}
-@media(prefers-reduced-motion:no-preference){.tgt,.tgte{animation:glow 1.1s ease-in-out infinite alternate}@keyframes glow{from{opacity:.8}to{opacity:.4}}}
+@media(prefers-reduced-motion:no-preference){.tgt,.tgtg{animation:glow 1.1s ease-in-out infinite alternate}@keyframes glow{from{opacity:1}to{opacity:.6}}}
 .star{fill:#fff}
 /* sheet */
 #sheet-bg{position:fixed;inset:0;background:#03051099;display:grid;place-items:end center;z-index:10;padding:12px}
@@ -154,7 +154,7 @@ header nav{display:flex;gap:6px}
 .tc{position:relative;width:58px;height:74px;border-radius:9px;border:1px solid var(--rc);background:linear-gradient(var(--rc) 0 8px,#1c1040 8px,#120830);display:grid;justify-items:center;align-content:center;gap:2px;padding:0;color:var(--ink)}
 .tc svg{width:26px;height:26px}.tc small{font-size:11px;font-weight:800;color:var(--mute)}
 .tc.on{box-shadow:0 0 0 2px #fff}.tc:disabled{opacity:.45}
-.tc b{position:absolute;top:-8px;right:-8px;background:#fff;color:#04000c;border:2px solid #04000c;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:14px}
+.tc b{position:absolute;top:-8px;right:-8px;background:#fff;color:#02060d;border:2px solid #02060d;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:14px}
 .resp{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 .resp span{flex:1;font-weight:800}
 .dc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;margin:6px 0}
@@ -264,11 +264,11 @@ header nav{display:flex;gap:6px}
 {
 const R=['clay','timber','stone','wheat','wool'];
 const RN={clay:'Regolith',timber:'Starwood',stone:'Iridium',wheat:'Rations',wool:'Biogel'};
-const RC={clay:'#ff6a1f',timber:'#39ff14',stone:'#a36bff',wheat:'#ffe600',wool:'#ff1fd1'};
-const RIM={clay:'#ffd0b0',timber:'#d4ffc8',stone:'#e6d4ff',wheat:'#fffbc0',wool:'#ffc8f2',dunes:'#00f0ff'};
+const RC={clay:'#e8743f',timber:'#4cc463',stone:'#9580ea',wheat:'#e6b93c',wool:'#cf5fb4'};
+const RIM={clay:'#e8743f66',timber:'#4cc46366',stone:'#9580ea66',wheat:'#e6b93c66',wool:'#cf5fb466',dunes:'#00f0ff'};
 const COST={road:{clay:1,timber:1},village:{clay:1,timber:1,wheat:1,wool:1},town:{stone:3,wheat:2},charter:{stone:1,wheat:1,wool:1}};
-const PCOL=['#ff2d55','#00e5ff','#ffe600','#ffffff'];
-const PNAME=['Red','Cyan','Gold','White'];
+const PCOL=['#ff5a5f','#3fd7ff','#ffd23f','#c98bff'];
+const PNAME=['Red','Cyan','Gold','Violet'];
 const DEVN={knight:'Escort',road:'Lane crew',mono:'Embargo',plenty:'Salvage',vp:'Relic'};
 const DEVD={knight:'Move the raider and take a card from a neighbour. Counts toward Biggest fleet.',road:'Open 2 lanes for free.',mono:'Name a resource. Every opponent hands you all of theirs.',plenty:'Take any 2 resources from the bank.',vp:'1 hidden victory point. Counts automatically.'};
 const S=60,SQ=Math.sqrt(3),KEY='starcrest-save-v1';
@@ -335,10 +335,10 @@ function buildGeo(shape,rw){
   wool:planet(-2,-30,19,'#2b8fd6','#155a92',`<path d="M-14 -36 q6 -6 12 0 t10 2 M-12 -24 q8 4 16 -2" stroke="#ff8ac4" stroke-width="3" fill="none" stroke-linecap="round"/>`)+`<circle cx="-34" cy="26" r="5" fill="#ff8ac4aa"/><circle cx="-27" cy="31" r="3" fill="#ff8ac4aa"/><circle cx="32" cy="22" r="4" fill="#ff8ac4aa"/>`,
   dunes:`<circle cx="0" cy="0" r="46" fill="url(#bh)"/><ellipse cx="0" cy="0" rx="44" ry="11" fill="none" stroke="#ff1fd1" stroke-width="3" opacity=".9" transform="rotate(-18)"/><circle cx="0" cy="0" r="20" fill="#000"/><path d="M-44 -1 A44 11 0 0 1 44 1" stroke="#00f0ff" stroke-width="2" fill="none" transform="rotate(-18)"/>`
  };
- const grad={clay:['#ff6a1f','#9e2a00'],timber:['#39ff14','#0e7a00'],stone:['#a36bff','#3d0fa0'],wheat:['#ffe600','#a37a00'],wool:['#ff1fd1','#8a0070'],dunes:['#0a0020','#000']};
+ const grad={clay:['#c2562b','#4e1a07'],timber:['#2f9a45','#0c3516'],stone:['#6f58c9','#221650'],wheat:['#c79a2a','#4a3306'],wool:['#a8418f','#3e0f37'],dunes:['#0a0020','#000']};
  $('bdefs').innerHTML=Object.entries(grad).map(([k,[a,b]])=>`<linearGradient id="g-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('')
   +Object.entries(art).map(([k,v])=>`<symbol id="a-${k}" viewBox="-60 -60 120 120">${v}</symbol>`).join('')
-  +`<radialGradient id="bh"><stop offset=".4" stop-color="#ff7a3d55"/><stop offset="1" stop-color="#ff7a3d00"/></radialGradient><symbol id="squall" viewBox="0 0 80 80"><path d="M28 40 L52 40 L66 78 L14 78Z" fill="#39ff14" opacity=".28"/><path d="M28 40 L14 78 M52 40 L66 78" stroke="#39ff14" stroke-width="2" opacity=".8"/><ellipse cx="40" cy="36" rx="36" ry="12" fill="#39ff14" opacity=".18"/><path d="M26 28 A14 14 0 0 1 54 28Z" fill="#00f0ff" stroke="#fff" stroke-width="2.5"/><path d="M31 24 A8 8 0 0 1 40 18" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="40" cy="33" rx="32" ry="9" fill="#ff1fd1" stroke="#fff" stroke-width="2.8"/><ellipse cx="40" cy="31" rx="20" ry="4" fill="#ff8af0"/>${[14,27,40,53,66].map(x=>`<circle cx="${x}" cy="35" r="2.8" fill="#ffe600" stroke="#04000c"/>`).join('')}<path d="M36 12 L40 4 L44 12" stroke="#fff" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="40" cy="4" r="2.5" fill="#ff2d55"/></symbol>`;
+  +`<radialGradient id="bh"><stop offset=".4" stop-color="#ff7a3d55"/><stop offset="1" stop-color="#ff7a3d00"/></radialGradient><symbol id="squall" viewBox="0 0 80 80"><path d="M28 40 L52 40 L66 78 L14 78Z" fill="#39ff14" opacity=".28"/><path d="M28 40 L14 78 M52 40 L66 78" stroke="#39ff14" stroke-width="2" opacity=".8"/><ellipse cx="40" cy="36" rx="36" ry="12" fill="#39ff14" opacity=".18"/><path d="M26 28 A14 14 0 0 1 54 28Z" fill="#00f0ff" stroke="#fff" stroke-width="2.5"/><path d="M31 24 A8 8 0 0 1 40 18" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="40" cy="33" rx="32" ry="9" fill="#ff1fd1" stroke="#fff" stroke-width="2.8"/><ellipse cx="40" cy="31" rx="20" ry="4" fill="#ff8af0"/>${[14,27,40,53,66].map(x=>`<circle cx="${x}" cy="35" r="2.8" fill="#ffe600" stroke="#02060d"/>`).join('')}<path d="M36 12 L40 4 L44 12" stroke="#fff" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="40" cy="4" r="2.5" fill="#ff2d55"/></symbol>`;
  $('icons').innerHTML=`<symbol id="u-log" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
 <symbol id="u-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.8.4-1 .9-1 1.8" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="12" cy="17" r="1.3" fill="currentColor"/></symbol>
 <symbol id="u-new" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="19" r="2.2" fill="currentColor"/></symbol>
@@ -951,11 +951,11 @@ function renderBoard(){
  const r=H[G.robber],np=prevB&&prevB.id===G.id;s+=`<polygon points="${hexPts(r.x,r.y,S*.9)}" fill="#000" opacity=".45" pointer-events="none"/><polygon points="${hexPts(r.x,r.y,S*.88)}" fill="none" stroke="#39ff14" stroke-width="2.5" stroke-dasharray="8 6" pointer-events="none"/>`;const rs=`<use id="raider" pointer-events="none" class="${G.mode==='robber'&&myTurn()?'lift':''}" href="#squall" x="${r.x-42}" y="${r.y-70}" width="84" height="84"/>`;
  tg.h.forEach(h=>{s+=`<circle class="ring" cx="${H[h].x}" cy="${H[h].y}" r="30" fill="#39ff1426" stroke="#39ff14" stroke-width="3.5" opacity=".95" pointer-events="none"/><polygon class="tgth" data-k="h" data-i="${h}" points="${hexPts(H[h].x,H[h].y,S*.9)}"/>`});
  G.edges.forEach((o,e)=>{if(o==null)return;const a=V[E[e].a],b=V[E[e].b],k=.17,x1=a.x+(b.x-a.x)*k,y1=a.y+(b.y-a.y)*k,x2=b.x+(a.x-b.x)*k,y2=b.y+(a.y-b.y)*k;
-  s+=`<g class="${np&&prevB.e[e]!==o?'pop':''}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o===viewer()?'#fff':'#04000c'}" stroke-width="9" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PCOL[P(o).col]}" stroke-width="5" stroke-linecap="round"/>${o===viewer()?'':`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#04000c" stroke-width="2" stroke-linecap="round" opacity=".35"/>`}</g>`});
+  s+=`<g class="${np&&prevB.e[e]!==o?'pop':''}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o===viewer()?'#fff':'#02060d'}" stroke-width="${o===viewer()?8:7}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PCOL[P(o).col]}" stroke-width="4.5" stroke-linecap="round" style="filter:drop-shadow(0 0 3px ${PCOL[P(o).col]})"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".7"/></g>`});
  tg.e.forEach(e=>{const a=V[E[e].a],b=V[E[e].b],k=.2,x1=a.x+(b.x-a.x)*k,y1=a.y+(b.y-a.y)*k,x2=b.x+(a.x-b.x)*k,y2=b.y+(a.y-b.y)*k;
-  s+=`<line class="tgte" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="hit" data-k="e" data-i="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="26"/>`});
+  const mx=(x1+x2)/2,my=(y1+y2)/2;s+=`<g class="tgtg"><line class="tgtc" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="tgte" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle class="tgtm" cx="${mx}" cy="${my}" r="7"/><path class="tgtp" d="M${mx-3.5} ${my}h7M${mx} ${my-3.5}v7"/></g><line class="hit" data-k="e" data-i="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="26"/>`});
  G.verts.forEach((b,v)=>{if(b.o==null)return;const{x,y}=V[v],c=PCOL[P(b.o).col];
-  const me=b.o===viewer();s+=`<g class="${np&&prevB.v[v]!==b.o*3+b.k?'pop':''}"><circle cx="${x}" cy="${y}" r="${b.k===1?15:18}" fill="#04000c" stroke="${me?'#fff':c}" stroke-width="${me?2.2:1.5}"/>`+(b.k===1?`<path d="M${x-11},${y+8} V${y+2} A11,11 0 0 1 ${x+11},${y+2} V${y+8}Z" fill="${c}" stroke="#05070f" stroke-width="1.4" stroke-linejoin="round"/><path d="M${x-5},${y-3} A6,6 0 0 1 ${x+1},${y-7}" stroke="#fff9" stroke-width="2" fill="none"/>`
+  const me=b.o===viewer();s+=`<g class="${np&&prevB.v[v]!==b.o*3+b.k?'pop':''}"><circle cx="${x}" cy="${y}" r="${b.k===1?15:18}" fill="#02060d" stroke="${me?'#fff':c}" stroke-width="${me?2.2:1.5}" style="filter:drop-shadow(0 0 4px ${c})"/>`+(b.k===1?`<path d="M${x-11},${y+8} V${y+2} A11,11 0 0 1 ${x+11},${y+2} V${y+8}Z" fill="${c}" stroke="#05070f" stroke-width="1.4" stroke-linejoin="round"/><path d="M${x-5},${y-3} A6,6 0 0 1 ${x+1},${y-7}" stroke="#fff9" stroke-width="2" fill="none"/>`
    :`<path d="M${x-16},${y+11} V${y+4} A8,8 0 0 1 ${x-2},${y+1} V${y-14} H${x+5} V${y-1} A9,9 0 0 1 ${x+16},${y+4} V${y+11}Z" fill="${c}" stroke="#05070f" stroke-width="1.4" stroke-linejoin="round"/><circle cx="${x+1.5}" cy="${y-16}" r="3" fill="#fff"/>`)+'</g>'});
  if(pick&&G.mode){const c=PCOL[P(G.cur).col];if(pick.k==='v'){const{x,y}=V[pick.i];s+=`<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="#fff" stroke-width="2"/><circle class="ghost" cx="${x}" cy="${y}" r="11" fill="${c}"/>`}else{const a=V[E[pick.i].a],b=V[E[pick.i].b];s+=`<line class="ghost" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`}}
  tg.v.forEach(v=>{const{x,y}=V[v];s+=`<circle class="tgt" cx="${x}" cy="${y}" r="10"/><circle class="hit" data-k="v" data-i="${v}" cx="${x}" cy="${y}" r="22"/>`});
