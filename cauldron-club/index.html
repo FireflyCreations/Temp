@@ -202,6 +202,7 @@ header{padding:0 0 4px;background:none}#opps{margin-top:-44px;padding:0 44px}
 .card .gem{display:none}
 .card.white{--c:#3a2a40}.card.white{border-color:#e9c46a}
 .mini{color:var(--ink);background:var(--c)}
+.cl{font-style:normal;font-weight:800;font-size:11px;padding:1px 7px;border-radius:8px;background:var(--c);color:#fff6e6;border:1px solid #f3e6cf88;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -295,6 +296,7 @@ const all=p=>p.hand.concat(p.played.flat());
 const cur=()=>G.players[G.cur];
 const hypnotised=()=>!!(G.spook&&G.spook.by!==G.cur);
 const colors=cs=>{const m={};cs.forEach(c=>{if(c.c!=='white')m[c.c]=(m[c.c]||0)+1});return Object.values(m).sort((a,b)=>b-a)};
+const topCol=cs=>{const m={};cs.forEach(c=>{if(c.c!=='white')m[c.c]=(m[c.c]||0)+1});const k=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];return k?CN[k].toLowerCase():''};
 const colorBonus=cs=>colors(cs)[0]||0;
 function core(cs){
  const n=t=>cnt(cs,t),a=n('acorn'),m=n('mush'),f=n('fox');
@@ -496,7 +498,7 @@ async function humanDeck(){
  const d=drawN();G.pending=d;render();
  if(d.length<2)keepCard(d[0]);
  else{
-  const keep=await ask('Keep one',(d.length>2?'The other two go one on each ash pile.':'The other goes on an ash pile.')+' Tap the card you want.',d.map((c,k)=>({html:cardHTML(c,'big pop')+`<span class="q">${T[c.t].q}</span>`,val:c,cls:'copt'})));
+  const keep=await ask('Keep one',(d.length>2?'The other two go one on each ash pile.':'The other goes on an ash pile.')+' Tap the card you want.'+(new Set(d.map(c=>c.t)).size<d.length?'<br><small class="meta">Same card, different colour: either one pairs the same way. Colour only counts for your colour bonus.</small>':''),d.map((c,k)=>({html:cardHTML(c,'big pop')+`<span class="q"><em class="cl ${c.c}">${CN[c.c]||'No colour'}</em><br>${T[c.t].q}</span>`,val:c,cls:'copt'})));
   flyFrom=$('deckBtn').getBoundingClientRect();
   const toss=d.filter(c=>c!==keep);
   const piles=toss.length===2?[0,1]:[!G.piles[0].length?0:!G.piles[1].length?1:await ask(`Put back the ${nm(toss[0])}`,'Which ash pile?',[0,1].map(tableOpt))];
@@ -544,14 +546,14 @@ function render(){
  const s=score(all(me)),cb=colorBonus(all(me));
  $('me').classList.toggle('on',mine&&G.phase!=='over');
  const selC=G.sel.map(id=>me.hand.find(c=>c.id===id)).filter(Boolean);
- $('stat').innerHTML=`<div class="av" style="--p:${Math.min(100,me.total/G.target*100)}%"><div class="face">You</div></div><div><strong>${s} <small>pts</small> · ${cb} <small>aura</small></strong><small>Total ${me.total} / ${G.target} · Night ${G.round}</small></div>`;
+ $('stat').innerHTML=`<div class="av" style="--p:${Math.min(100,me.total/G.target*100)}%"><div class="face">You</div></div><div><strong>${s} <small>pts</small> · ${cb} <small>${topCol(all(me))||'colour'}</small></strong><small>Total ${me.total} / ${G.target} · Night ${G.round}</small></div>`;
  const end=s>=need()&&!G.dare&&!sp;
  $('hint').textContent=G.phase==='over'?'Round over.':!mine?(G.dare&&G.dare.caller===0?'Your cards are sealed. Waiting…':`${cur().name} is brewing…`)
   :sp&&G.phase==='draw'?'The evil eye is on you! You can only draw from the pantry this turn.'
   :sp?'The evil eye is on you! No spells or ending the round. Tap End turn.'
   :G.phase==='draw'?`${G.dare?'Last turn! ':''}Forage: tap the pantry for ${ev('estate')?'three':'two'} cards, or tap an ash pile to see its top card and take it.`
   :`Tap two cards to cast a pair${G.opts.x?' (add a Witch’s Knot for a trio)':''}${end?`, or end the round`:''}${G.dare?'. Beat her fate!':'.'}`;
- if(mine&&G.phase==='act'&&selC.length)$('hint').innerHTML=selC.map(c=>`<b>${esc(nm(c))}</b> · ${T[c.t].q}`).join('<br>');
+ if(mine&&G.phase==='act'&&selC.length)$('hint').innerHTML=selC.map(c=>`<b>${esc(nm(c))}</b> <em class="cl ${c.c}">${CN[c.c]||'No colour'}</em> · ${T[c.t].q}`).join('<br>');
  $('hint').classList.toggle('tip',mine&&G.phase==='act'&&selC.length>0);
  $('played').innerHTML=me.played.flat().map(mini).join('');
  const h=$('hand');h.innerHTML=me.hand.map(c=>`<div class="fw${G.sel.includes(c.id)?' sel':''}">${cardHTML(c,G.sel.includes(c.id)?'sel':'')}</div>`).join('');fan(h,me.hand);
