@@ -395,7 +395,8 @@ function newGame(o){
   const M=N-holes,nums=[...Array(Math.ceil(M/18))].flatMap(()=>shuffle([2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12],rnd)).slice(0,M);let k=0;
   tiles=terr.map(t=>({t,n:t==='dunes'?0:nums[k++]}));
   const red=n=>n===6||n===8;
-  if(tiles.every((t,i)=>!red(t.n)||HN[i].every(j=>!red(tiles[j].n))))break;
+  const fair=R.every(r=>{const ts=tiles.filter(t=>t.t===r);if(!ts.length)return true;return ts.reduce((a,t)=>a+pips(t.n),0)>=ts.length*2.8&&ts.some(t=>pips(t.n)>=4)});
+  if(fair&&tiles.every((t,i)=>!red(t.n)||HN[i].every(j=>!red(tiles[j].n))))break;
  }
  const C=COAST.length,np=Math.max(4,Math.round(C/3.4)),spec=Math.min(5,Math.round(np*5/9)),off=Math.floor(rnd()*3);
  const pt=shuffle([...shuffle(R.slice(),rnd).slice(0,spec),...Array(np-spec).fill('any')],rnd);
