@@ -11,7 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Rubik+Wet+Paint&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg2:#3a2140;--ink:#fff3e0;--dim:#e6c9cc;--moon:#ffe6a8;--acc:#39ff6a;
---purple:#a64dff;--yellow:#ffe23d;--green:#39ff6a;--blue:#2fd0ff;--pink:#ff2d95;--orange:#ff7a1a;--white:#e8e0ff;--cw:clamp(52px,15vw,76px)}
+--purple:#a64dff;--yellow:#ffe23d;--green:#39ff6a;--blue:#2fd0ff;--pink:#ff2d95;--orange:#ff7a1a;--white:#e8e0ff;--cw:clamp(76px,23vw,116px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:radial-gradient(circle at 85% 0,#1f7a4a55,transparent 45%),linear-gradient(180deg,#0d0f1f,#1a1033 60%,#0b2a1f) fixed;color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip;
@@ -20,9 +20,19 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min
 button:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.35;cursor:default}
 #app{max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:10px;padding:10px 12px 14px}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:14px;background:radial-gradient(circle,#39ff6a 0 3px,#39ff6a44 4px,transparent 7px) 0 100%/30px 14px repeat-x}
-h1{font:400 clamp(20px,6vw,30px)/1.05 'Rubik Wet Paint','Permanent Marker',sans-serif;text-shadow:0 0 12px #39ff6a;margin:0;flex:1 1 100%;color:var(--moon);white-space:nowrap}
-#rnd{flex:1}
+header{display:flex;align-items:center;gap:8px;padding-bottom:14px;background:radial-gradient(circle,#39ff6a 0 3px,#39ff6a44 4px,transparent 7px) 0 100%/30px 14px repeat-x}
+h1{font:400 clamp(17px,5vw,26px)/1.05 'Rubik Wet Paint','Permanent Marker',sans-serif;text-shadow:0 0 12px #39ff6a;margin:0;flex:1;color:var(--moon);white-space:nowrap}
+#rnd{display:none}
+header .ghost{padding:0 10px;font-size:14px;min-height:40px}
+#app{gap:8px}
+#log{min-height:36px;font-size:13px}
+.opp{padding:6px 8px}
+.back{width:9px;height:13px}
+#table{padding:10px 0}
+#me{padding:8px}
+#hint{font-size:13px}
+.inspect{display:flex;justify-content:center}.inspect .card{--cw:min(62vw,250px)}
+.mini{cursor:zoom-in}
 .ghost{background:#ffffff14;padding:0 14px}
 .meta{font-size:13px;color:var(--dim)}
 #opps{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
@@ -35,7 +45,7 @@ h1{font:400 clamp(20px,6vw,30px)/1.05 'Rubik Wet Paint','Permanent Marker',sans-
 .minis{display:flex;flex-wrap:wrap;gap:2px;font-size:15px;line-height:1}
 .mini{display:inline-block;width:24px;height:24px;background:#14072e;border-bottom:3px solid var(--c);border-radius:4px;padding:1px}
 .badge{font-size:12px;background:var(--acc);color:#1b1b1b;border-radius:6px;padding:1px 6px;align-self:flex-start;font-weight:800}
-#table{flex:1;display:flex;justify-content:center;align-items:center;gap:clamp(12px,5vw,34px);padding:14px 0;
+#table{flex:1;display:flex;justify-content:center;align-items:center;gap:clamp(6px,2.5vw,34px);padding:14px 0;
 background:radial-gradient(circle at 50% 40%,#2a3a4a,#141a22);border:6px solid #ffe23d;border-image:repeating-linear-gradient(45deg,#ffe23d 0 10px,#12061f 10px 20px) 6;box-shadow:0 10px 0 #0005;border-radius:14px;min-height:170px}
 .stack{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;padding:0}
 .stack small{background:#2a1838e0;color:var(--ink);font-size:13px;padding:1px 8px;border-radius:8px;font-weight:700}
@@ -44,14 +54,14 @@ background:radial-gradient(circle at 50% 40%,#2a3a4a,#141a22);border:6px solid #
 display:grid;place-items:center;font:700 26px 'Permanent Marker';color:#3a2410;box-shadow:0 5px 0 #0008}
 .glow .deck,.glow .card,.glow .slot{box-shadow:0 0 0 3px var(--acc),0 0 22px #ffd84a99}
 .card{width:var(--cw);aspect-ratio:5/7;border-radius:10px;background:#14072e;color:#fff0dc;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-padding:5px 2px;border:3px solid var(--c);box-shadow:0 3px 0 #0006;position:relative;transition:transform .15s;flex:none;user-select:none}
-.card b{flex:none;width:86%;aspect-ratio:1;margin-top:1px;display:block;position:relative}
+padding:3px 2px 4px;border:3px solid var(--c);-webkit-touch-callout:none;box-shadow:0 3px 0 #0006;position:relative;transition:transform .15s;flex:none;user-select:none}
+.card b{flex:none;width:96%;aspect-ratio:1;margin-top:0;display:block;position:relative}
 .card b svg,.mini svg,.ref .e svg{width:100%;height:100%;display:block}
 .card .bg{position:absolute;inset:0;width:100%;height:100%}
-.card span{position:relative;font:400 calc(var(--cw)*.16)/.95 'Rubik Wet Paint','Permanent Marker',sans-serif;text-align:center;color:#fff0dc;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 6px #ff2d95;transform:rotate(-3deg)}
-.card i{font-style:normal;font-size:calc(var(--cw)*.13);font-weight:800;position:relative;color:#140a1e;background:#f4e6c8;padding:1px 4px 2px;clip-path:polygon(0 12%,8% 0,22% 10%,40% 0,58% 8%,76% 0,92% 9%,100% 2%,98% 88%,86% 100%,68% 90%,50% 100%,30% 91%,12% 100%,0 90%);text-align:center;line-height:1.05}
+.card span{position:relative;font:400 calc(var(--cw)*.135)/.95 'Rubik Wet Paint','Permanent Marker',sans-serif;text-align:center;color:#fff0dc;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 6px #ff2d95;transform:rotate(-3deg)}
+.card i{font-style:normal;font-size:calc(var(--cw)*.105);font-weight:800;position:relative;color:#140a1e;background:#f4e6c8;padding:1px 4px 2px;clip-path:polygon(0 12%,8% 0,22% 10%,40% 0,58% 8%,76% 0,92% 9%,100% 2%,98% 88%,86% 100%,68% 90%,50% 100%,30% 91%,12% 100%,0 90%);text-align:center;line-height:1.05}
 .card::after{content:"";position:absolute;top:3px;right:3px;width:22%;aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:0 1px 0 #0004}
-.big .card,.card.big{--cw:clamp(64px,20vw,92px)}
+.big .card,.card.big{--cw:clamp(92px,27vw,150px)}
 .purple{--c:var(--purple)}.yellow{--c:var(--yellow)}.green{--c:var(--green)}.blue{--c:var(--blue)}.pink{--c:var(--pink)}.orange{--c:var(--orange)}.white{--c:var(--white)}
 #log{min-height:44px;font-size:14px;color:var(--dim);text-align:center}
 #log p{margin:0}#log p:last-child{color:var(--ink);font-weight:700}
@@ -63,7 +73,8 @@ padding:5px 2px;border:3px solid var(--c);box-shadow:0 3px 0 #0006;position:rela
 #played{display:flex;flex-wrap:wrap;gap:6px}
 #played .grp{display:flex;gap:2px;--cw:34px}
 #played .card{padding:2px}#played .card span,#played .card i{display:none}
-#hand{display:flex;padding-top:16px;min-height:calc(var(--cw)*1.4 + 20px)}
+#hand{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:18px 2px 8px;min-height:calc(var(--cw)*1.4 + 28px);scrollbar-width:thin}
+#hand .card{scroll-snap-align:start}
 #hand .card{cursor:pointer}
 #hand .card.sel{transform:translateY(-16px);box-shadow:0 0 0 3px var(--acc),0 8px 0 #0006}
 #acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -230,7 +241,7 @@ const playable=cs=>{
 const lbl=c=>nm(c);
 const art=(t,v)=>`<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#a-${t==='spirit'?'spirit'+(v||0):t}" filter="url(#ink)"/></svg>`;
 const cardHTML=(c,x='')=>`<div class="card ${c.c} ${x}" data-id="${c.id}" tabindex="0" role="button" aria-label="${nm(c)}, ${c.c} glow"><svg class="bg" aria-hidden="true"><use href="#a-bg"/></svg><b>${art(c.t,c.v)}</b><span>${nm(c)}</span><i>${T[c.t].tag}</i></div>`;
-const mini=c=>`<span class="mini ${c.c}" title="${nm(c)}">${art(c.t,c.v)}</span>`;
+const mini=c=>`<span class="mini ${c.c}" data-id="${c.id}" title="${nm(c)}">${art(c.t,c.v)}</span>`;
 const sortHand=h=>h.sort((a,b)=>ORDER.indexOf(a.t)-ORDER.indexOf(b.t)||COL.indexOf(a.c)-COL.indexOf(b.c));
 const who=p=>p.ai?p.name:'You';
 function log(s){G.log.push(s);if(G.log.length>3000)G.log.shift()}
@@ -438,7 +449,7 @@ function render(){
  $('log').innerHTML=G.log.slice(-2).map(s=>`<p>${esc(s)}</p>`).join('');
  const s=score(all(me)),cb=colorBonus(all(me));
  $('me').classList.toggle('on',mine&&G.phase!=='over');
- $('stat').innerHTML=`<span>You · <em>${me.total}</em> total</span><span>Points <em>${s}</em> · Glow <em>${cb}</em></span>`;
+ $('stat').innerHTML=`<span>You · <em>${me.total}</em> / ${G.target} · Night ${G.round}</span><span>Points <em>${s}</em> · Glow <em>${cb}</em></span>`;
  const end=s>=need()&&!G.dare&&!sp;
  $('hint').textContent=G.phase==='over'?'Round over.':!mine?(G.dare&&G.dare.caller===0?'Your parts are locked in. Waiting…':`${cur().name} is scavenging…`)
   :sp&&G.phase==='draw'?'Hypnotised! You can only draw from the parts crate this turn.'
@@ -447,9 +458,7 @@ function render(){
   :`Tap two parts to play a pair${G.opts.x?' (add a Surgical Stitch for a trio)':''}${end?`, or end the round`:''}${G.dare?'. Beat the lever pull!':'.'}`;
  $('played').innerHTML=me.played.map(g=>`<div class="grp">${g.map(c=>cardHTML(c)).join('')}</div>`).join('');
  const h=$('hand');h.innerHTML=me.hand.map(c=>cardHTML(c,G.sel.includes(c.id)?'sel':'')).join('');
- const cs=[...h.children],w=cs[0]?.offsetWidth||0,av=h.clientWidth;
- if(cs.length>1&&cs.length*w>av){const ml=-(cs.length*w-av)/(cs.length-1);cs.slice(1).forEach(c=>c.style.marginLeft=ml+'px')}
- const act=mine&&G.phase==='act'&&!busy&&!sp,pl=playable(G.sel.map(id=>me.hand.find(c=>c.id===id)).filter(Boolean));
+  const act=mine&&G.phase==='act'&&!busy&&!sp,pl=playable(G.sel.map(id=>me.hand.find(c=>c.id===id)).filter(Boolean));
  $('bPlay').textContent=pl==='trio'?'Play trio':'Play pair';
  $('bPlay').disabled=!(act&&pl);
  $('bStop').disabled=!(act&&end&&!ev('nohaggle'));
@@ -467,7 +476,7 @@ async function tutorial(){
   ['4 · Glow and brains',`<p>Every card glows a colour. Your biggest colour group is your <b>glow bonus</b>. Each Weird Brain scores a colour group too, and holding all four forms THE HIVE MIND: you win on the spot.</p><div class="demo">${ex('spirit','',0)}${ex('spirit','',1)}${ex('spirit','',2)}${ex('spirit','',3)}</div>`],
   ['5 · End the round',`<p>Once your monster is worth 7+ points you may end the round:</p><ul><li><b>IT’S ALIVE!</b> Everyone scores their cards.</li><li><b>Pull the Lever!</b> Your parts are locked in and safe; rivals get one last turn. If nobody beats you, you score points + glow and they only score glow. If someone does, it flips.</li></ul><p>If the parts crate runs dry first, nobody scores.</p>`],
   ['Optional extras',`<p>Switch these on before a game. <b>Extra parts</b> add 8 cards:</p><div class="demo">${ex('coupon','pink')}${ex('ouija','blue')}${ex('skey','yellow')}${ex('hosp','green')}${ex('paw')}</div><p><b>Tonight’s Feature</b> events flip one rule twist each night, shown in the banner at the top.</p>`],
-  ['You’re ready',`<p>Tap <b>Help</b> any time for the cheat sheet or full rules, and <b>Log</b> to read or copy everything that’s happened.</p>`]];
+  ['You’re ready',`<p><b>Press and hold any card</b> to see it up close with its rules. Tap <b>Help</b> any time for the cheat sheet or full rules, and <b>Log</b> to read or copy everything that’s happened.</p>`]];
  for(let i=0;i<S.length&&i>=0;){
   const last=i===S.length-1;
   const r=await ask(S[i][0],S[i][1]+`<p class="meta">${i+1} / ${S.length}</p>`,[...(i?[{html:'Back',val:-1,cls:'opt ghost2'}]:[]),{html:last?'Start playing':'Next',val:1},...(last?[]:[{html:'Skip',val:99,cls:'opt ghost2'}])]);
@@ -501,6 +510,20 @@ async function showLog(){
 async function overlay(fn){const s=!$('setup').hidden;$('setup').hidden=true;await fn();if(s)$('setup').hidden=false}
 const sheet=()=>ask('Cheat sheet',sheetHTML(),[{html:'Back to the lab',val:1}]);
 const rules=()=>ask('Full rules',rulesHTML(),[{html:'Got it',val:1}]);
+
+/* ---------- inspect (press and hold) ---------- */
+let lp=false,lpT=0;
+const findCard=id=>{if(!G)return null;for(const p of G.players)for(const c of all(p))if(c.id===id)return c;for(const pl of G.piles)for(const c of pl)if(c.id===id)return c;return null};
+function inspect(c){
+ if(!$('modal').hidden)return;
+ ask(nm(c),`<div class="inspect">${cardHTML(c)}</div><p>${T[c.t].d}</p><p class="meta">${c.c==='white'?'No glow colour':c.c[0].toUpperCase()+c.c.slice(1)+' glow'}</p>`,[{html:'Close',val:1}])}
+document.addEventListener('pointerdown',e=>{
+ const el=e.target.closest('#app .card[data-id],#app .mini[data-id]');if(!el)return;
+ lp=false;clearTimeout(lpT);
+ lpT=setTimeout(()=>{const c=findCard(+el.dataset.id);if(c){lp=true;inspect(c)}},420)});
+['pointerup','pointercancel','pointermove'].forEach(t=>document.addEventListener(t,e=>{if(t!=='pointermove'||Math.abs(e.movementX)+Math.abs(e.movementY)>4)clearTimeout(lpT)}));
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.card,.mini'))e.preventDefault()});
+document.addEventListener('click',e=>{if(lp){lp=false;e.stopPropagation();e.preventDefault()}},true);
 
 /* ---------- events ---------- */
 $('deckBtn').onclick=humanDeck;
