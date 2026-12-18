@@ -114,12 +114,12 @@ header nav{display:flex;gap:6px}
 .port circle{fill:#0a0614;stroke:#ffffff80;stroke-width:1.2}
 .port line{stroke:#ffffff70;stroke-width:1.5;stroke-dasharray:3 4;stroke-linecap:round}
 .port text{font:900 11px Nunito,sans-serif;fill:#e8e4f5;text-anchor:middle}
-.tgt{fill:#fff;fill-opacity:.15;stroke:#fff;stroke-width:1.3;opacity:.75}
+.tgt{fill:#0c0320;stroke:#fff;stroke-width:2.2;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 9px #ffd23f)}.tgtr{fill:none;stroke:#ffd23f;stroke-width:1.5;opacity:.8;pointer-events:none}
 .ghost{opacity:.75}
 .hit{fill:transparent;stroke:transparent;cursor:pointer}
-.tgte{stroke:#fff;stroke-width:3;stroke-dasharray:6 5;pointer-events:none;stroke-linecap:round}.tgtc{stroke:#02060d;stroke-width:7;stroke-linecap:round;opacity:.85;pointer-events:none}.tgtm{fill:#02060d;stroke:#fff;stroke-width:1.5;pointer-events:none}.tgtp{stroke:#fff;stroke-width:1.8;stroke-linecap:round;pointer-events:none}.tgtg{pointer-events:none}
+.tgte{stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #ffd23f);stroke-dasharray:9 5;pointer-events:none;stroke-linecap:round}.tgtc{stroke:#0c0320;stroke-width:8;stroke-linecap:round;opacity:.85;pointer-events:none}.tgtm{fill:#0c0320;stroke:#fff;stroke-width:2.2;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 9px #ffd23f);pointer-events:none}.tgtp{stroke:#fff;stroke-width:1.8;stroke-linecap:round;pointer-events:none}.tgtg{pointer-events:none}
 .tgth{fill:#39ff14;fill-opacity:.08;stroke:#39ff14;stroke-opacity:.7;stroke-width:1.8;cursor:pointer}
-@media(prefers-reduced-motion:no-preference){.tgt,.tgtg{animation:glow 1.1s ease-in-out infinite alternate}@keyframes glow{from{opacity:1}to{opacity:.6}}}
+@media(prefers-reduced-motion:no-preference){.tgtg,.tgtv{animation:glow 1s ease-in-out infinite alternate}@keyframes glow{from{opacity:1}to{opacity:.7}}.tgtr{animation:ping 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes ping{from{transform:scale(.7);opacity:.9}to{transform:scale(1.5);opacity:0}}}
 .star{fill:#fff}
 /* sheet */
 #sheet-bg{position:fixed;inset:0;background:#03051099;display:grid;place-items:end center;z-index:10;padding:12px}
@@ -953,12 +953,12 @@ function renderBoard(){
  G.edges.forEach((o,e)=>{if(o==null)return;const a=V[E[e].a],b=V[E[e].b],k=.17,x1=a.x+(b.x-a.x)*k,y1=a.y+(b.y-a.y)*k,x2=b.x+(a.x-b.x)*k,y2=b.y+(a.y-b.y)*k;
   s+=`<g class="${np&&prevB.e[e]!==o?'pop':''}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o===viewer()?'#fff':'#02060d'}" stroke-width="${o===viewer()?8:7}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PCOL[P(o).col]}" stroke-width="4.5" stroke-linecap="round" style="filter:drop-shadow(0 0 3px ${PCOL[P(o).col]})"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".7"/></g>`});
  tg.e.forEach(e=>{const a=V[E[e].a],b=V[E[e].b],k=.2,x1=a.x+(b.x-a.x)*k,y1=a.y+(b.y-a.y)*k,x2=b.x+(a.x-b.x)*k,y2=b.y+(a.y-b.y)*k;
-  const mx=(x1+x2)/2,my=(y1+y2)/2;s+=`<g class="tgtg"><line class="tgtc" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="tgte" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle class="tgtm" cx="${mx}" cy="${my}" r="7"/><path class="tgtp" d="M${mx-3.5} ${my}h7M${mx} ${my-3.5}v7"/></g><line class="hit" data-k="e" data-i="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="26"/>`});
+  const mx=(x1+x2)/2,my=(y1+y2)/2;s+=`<g class="tgtg"><line class="tgtc" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="tgte" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle class="tgtm" cx="${mx}" cy="${my}" r="9"/><path class="tgtp" d="M${mx-4} ${my}h8M${mx} ${my-4}v8"/></g><line class="hit" data-k="e" data-i="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="26"/>`});
  G.verts.forEach((b,v)=>{if(b.o==null)return;const{x,y}=V[v],c=PCOL[P(b.o).col];
   const me=b.o===viewer();s+=`<g class="${np&&prevB.v[v]!==b.o*3+b.k?'pop':''}"><circle cx="${x}" cy="${y}" r="${b.k===1?15:18}" fill="#02060d" stroke="${me?'#fff':c}" stroke-width="${me?2.2:1.5}" style="filter:drop-shadow(0 0 4px ${c})"/>`+(b.k===1?`<path d="M${x-11},${y+8} V${y+2} A11,11 0 0 1 ${x+11},${y+2} V${y+8}Z" fill="${c}" stroke="#05070f" stroke-width="1.4" stroke-linejoin="round"/><path d="M${x-5},${y-3} A6,6 0 0 1 ${x+1},${y-7}" stroke="#fff9" stroke-width="2" fill="none"/>`
    :`<path d="M${x-16},${y+11} V${y+4} A8,8 0 0 1 ${x-2},${y+1} V${y-14} H${x+5} V${y-1} A9,9 0 0 1 ${x+16},${y+4} V${y+11}Z" fill="${c}" stroke="#05070f" stroke-width="1.4" stroke-linejoin="round"/><circle cx="${x+1.5}" cy="${y-16}" r="3" fill="#fff"/>`)+'</g>'});
  if(pick&&G.mode){const c=PCOL[P(G.cur).col];if(pick.k==='v'){const{x,y}=V[pick.i];s+=`<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="#fff" stroke-width="2"/><circle class="ghost" cx="${x}" cy="${y}" r="11" fill="${c}"/>`}else{const a=V[E[pick.i].a],b=V[E[pick.i].b];s+=`<line class="ghost" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`}}
- tg.v.forEach(v=>{const{x,y}=V[v];s+=`<circle class="tgt" cx="${x}" cy="${y}" r="10"/><circle class="hit" data-k="v" data-i="${v}" cx="${x}" cy="${y}" r="22"/>`});
+ tg.v.forEach(v=>{const{x,y}=V[v];s+=`<g class="tgtv" pointer-events="none"><circle class="tgtr" cx="${x}" cy="${y}" r="12"/><circle class="tgt" cx="${x}" cy="${y}" r="9"/><path class="tgtp" d="M${x-4} ${y}h8M${x} ${y-4}v8"/></g><circle class="hit" data-k="v" data-i="${v}" cx="${x}" cy="${y}" r="22"/>`});
  $('layer').innerHTML=s+rs;
  if(np&&lastRob!=null&&lastRob!==G.robber&&!calm()){const a=H[lastRob];$('raider').animate([{transform:`translate(${a.x-r.x}px,${a.y-r.y}px)`},{transform:'none'}],{duration:650,easing:'cubic-bezier(.4,0,.2,1)'})}
  lastRob=G.robber;prevB={id:G.id,e:G.edges.slice(),v:G.verts.map(b=>b.o==null?null:b.o*3+b.k)};
