@@ -41,8 +41,8 @@ header nav{display:flex;gap:6px}
 .ps{font-size:13px;font-weight:800;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap}.ps span{display:inline-flex;align-items:center;gap:2px}.ps svg{width:13px;height:13px}
 .pb{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
 .pb span{font-size:13px;font-weight:800;background:var(--sand);color:#0a1030;border-radius:6px;padding:0 5px}
-#board-wrap{position:relative;background:radial-gradient(1.5px 1.5px at 23px 41px,#fff,transparent),radial-gradient(1px 1px at 97px 13px,#fffc,transparent),radial-gradient(2px 2px at 151px 98px,#bff6ff,transparent),radial-gradient(1px 1px at 61px 137px,#fff9,transparent),radial-gradient(1.5px 1.5px at 131px 163px,#ffd6f5,transparent),radial-gradient(1px 1px at 9px 171px,#fff8,transparent) 0 0/180px 180px,radial-gradient(1px 1px at 40px 70px,#fff7,transparent),radial-gradient(1px 1px at 110px 30px,#fff6,transparent),radial-gradient(1.2px 1.2px at 75px 110px,#fff8,transparent) 0 0/130px 130px,radial-gradient(ellipse 55% 30% at 18% 18%,#ff2bd666,transparent 70%),radial-gradient(ellipse 45% 35% at 88% 12%,#8a5cff77,transparent 70%),radial-gradient(ellipse 60% 35% at 85% 88%,#22e6ff55,transparent 70%),radial-gradient(ellipse 50% 30% at 10% 85%,#ff8a3d44,transparent 70%),radial-gradient(ellipse 70% 40% at 50% 50%,#3b2bb066,transparent 75%),linear-gradient(160deg,#170c4a,#0b1a5c 45%,#1a0b46);overflow:hidden}
-#board{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#board-wrap{position:relative;background:#0a0630;overflow:hidden}
+#bgfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#board{position:relative;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #fit{position:absolute;left:10px;bottom:10px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#13203acc;font-weight:900;font-size:14px;padding:0 12px}
 #fit[hidden]{display:none}
 #dice{position:absolute;top:8px;right:10px;display:flex;gap:6px}
@@ -65,6 +65,7 @@ header nav{display:flex;gap:6px}
 #hand .rc b{position:absolute;top:-8px;right:-8px;background:#fff;color:#02060d;border:2px solid #02060d;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:15px;padding:0 4px}
 #hand{border:2.5px solid transparent;border-radius:14px;transition:border-color .3s,box-shadow .3s}#hand.over{border-color:#ff3b4a;box-shadow:0 0 10px #ff3b4a66,inset 0 0 8px #ff3b4a33}
 #hand .dev i{font-style:normal;font-size:9px;font-weight:900;color:#fff;line-height:1;margin-top:3px;text-align:center;max-width:46px;overflow:hidden;white-space:nowrap}#hand .dev.new{opacity:.6}#hand .dev{background:linear-gradient(#9b80ec,#5a3fb8)}
+#bgfx .tw{animation:tw 3s ease-in-out infinite alternate}@keyframes tw{from{opacity:1}to{opacity:.25}}#bgfx .shoot{animation:shoot 11s linear infinite;opacity:0}@keyframes shoot{0%,86%{opacity:0;transform:translate(0,0)}88%{opacity:1}96%{opacity:0;transform:translate(-260px,150px)}100%{opacity:0}}#bgfx .drift{animation:drift 60s ease-in-out infinite alternate}@keyframes drift{to{transform:translate(-14px,8px)}}@media(prefers-reduced-motion:reduce){#bgfx *{animation:none!important}}
 .resp .lead,.orow .lead{display:block;color:#ff6b6b;font-size:12px;font-weight:900;margin-left:18px}
 #hand .none{flex:1;display:grid;align-items:center;color:var(--mute);font-weight:800}
 #hand .tot{margin-left:auto}
@@ -201,6 +202,7 @@ header nav{display:flex;gap:6px}
  <header><h1>Starcrest</h1><nav><button class="ib" id="b-log" aria-label="Log" title="Log"><svg><use href="#u-log"/></svg></button><button class="ib" id="b-help" aria-label="How to play" title="How to play"><svg><use href="#u-help"/></svg></button><button class="ib" id="b-new" aria-label="Game menu" title="Game menu"><svg><use href="#u-new"/></svg></button></nav></header>
  <section id="players" aria-label="Players"></section>
  <div id="board-wrap">
+  <svg id="bgfx" aria-hidden="true" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice"></svg>
   <svg id="board" viewBox="-305 -282 610 564" role="img" aria-label="Star cluster board"><defs id="bdefs"></defs><g id="sea"></g><g id="layer"></g></svg>
   <div id="dice"></div><button id="fit" hidden>Fit</button><button id="bank" aria-label="Bank supply" aria-expanded="false" title="Bank supply"></button>
  </div>
@@ -283,6 +285,43 @@ const pips=n=>n?6-Math.abs(7-n):0;
 const ic=(r,n)=>`<span class="ic"><svg><use href="#i-${r}"/></svg>${n!=null?n:''}</span>`;
 function shuffle(a,rnd=Math.random){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function mulberry(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function drawBg(){
+ const r=mulberry(7731),el=document.getElementById('bgfx');if(!el)return;
+ const neb=(id,c)=>`<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity=".85"/><stop offset=".45" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
+ let d=`<defs><linearGradient id="bgsky" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#140a4a"/><stop offset=".5" stop-color="#0b0a3a"/><stop offset="1" stop-color="#1a0838"/></linearGradient>${neb('nm','#ff2bd6')+neb('nv','#8a5cff')+neb('nc','#22e6ff')+neb('no','#ff8a3d')+neb('nt','#2bffc6')}
+<radialGradient id="gcore"><stop offset="0" stop-color="#fff"/><stop offset=".15" stop-color="#ffe0fb"/><stop offset=".4" stop-color="#ff6ad5" stop-opacity=".6"/><stop offset="1" stop-color="#8a5cff" stop-opacity="0"/></radialGradient>
+<linearGradient id="arm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd6f5"/><stop offset=".5" stop-color="#b48bff"/><stop offset="1" stop-color="#22e6ff" stop-opacity="0"/></linearGradient>
+<radialGradient id="pl"><stop offset="0" stop-color="#7a5cff"/><stop offset=".7" stop-color="#3a1f9a"/><stop offset="1" stop-color="#150a4a"/></radialGradient>
+<linearGradient id="grid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2bd6" stop-opacity="0"/><stop offset="1" stop-color="#ff2bd6" stop-opacity=".55"/></linearGradient>
+<filter id="blr" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter><filter id="blr2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter><filter id="glw"><feGaussianBlur stdDeviation="1.5"/></filter></defs>
+<rect width="400" height="700" fill="url(#bgsky)"/>
+<g class="drift"><ellipse cx="110" cy="120" rx="170" ry="90" fill="url(#nm)" opacity=".95" transform="rotate(-25 110 120)"/><ellipse cx="300" cy="80" rx="150" ry="110" fill="url(#nv)" opacity="1"/><ellipse cx="290" cy="600" rx="170" ry="100" fill="url(#nc)" opacity=".8" transform="rotate(-20 290 600)"/><ellipse cx="100" cy="640" rx="150" ry="80" fill="url(#no)" opacity=".7"/><ellipse cx="200" cy="350" rx="240" ry="80" fill="url(#nv)" opacity=".5" transform="rotate(-30 200 350)"/><ellipse cx="120" cy="420" rx="90" ry="55" fill="url(#nt)" opacity=".4"/><ellipse cx="300" cy="300" rx="80" ry="50" fill="url(#nm)" opacity=".35"/></g>`;
+ // dust lane band
+ d+=`<path d="M-20 560 C120 470 260 300 420 150" stroke="#ff9be8" stroke-opacity=".22" stroke-width="80" fill="none" filter="url(#blr)"/><path d="M-20 560 C120 470 260 300 420 150" stroke="#fff" stroke-opacity=".06" stroke-width="18" fill="none" filter="url(#blr2)"/>`;
+ // stars
+ const cols=['#fff','#fff','#fff','#bff6ff','#ffd6f5','#fff3c4'];
+ for(let i=0;i<190;i++){const x=r()*400,y=r()*700,s=r()<.85?r()*.9+.3:r()*1.3+1;d+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s.toFixed(2)}" fill="${cols[Math.floor(r()*cols.length)]}" opacity="${(.4+r()*.6).toFixed(2)}"${i%11===0?` class="tw" style="animation-delay:${(r()*3).toFixed(1)}s"`:''}/>`}
+ const flare=(x,y,k,c)=>`<g class="tw" style="animation-delay:${(r()*3).toFixed(1)}s"><circle cx="${x}" cy="${y}" r="${4*k}" fill="${c}" opacity=".35" filter="url(#glw)"/><path d="M${x} ${y-9*k}L${x+1*k} ${y-1*k}L${x+9*k} ${y}L${x+1*k} ${y+1*k}L${x} ${y+9*k}L${x-1*k} ${y+1*k}L${x-9*k} ${y}L${x-1*k} ${y-1*k}Z" fill="#fff"/></g>`;
+ [[118,50,1.1,'#ff6ad5'],[300,190,.8,'#22e6ff'],[318,330,1,'#fff3c4'],[86,300,.8,'#b48bff'],[200,665,1,'#22e6ff'],[170,28,.7,'#fff'],[310,470,.7,'#ff6ad5'],[130,170,.6,'#bff6ff']].forEach(a=>d+=flare(...a));
+ // spiral galaxy (top right)
+ const gx=262,gy=96;let arms='';for(const sgn of [0,180]){let pth='';for(let t=0;t<=1;t+=.04){const a=(sgn+t*300)*Math.PI/180,rad=6+t*62;pth+=(t?'L':'M')+(gx+Math.cos(a)*rad).toFixed(1)+' '+(gy+Math.sin(a)*rad*.45).toFixed(1)}arms+=`<path d="${pth}" stroke="url(#arm)" stroke-width="9" fill="none" stroke-linecap="round" opacity=".55" filter="url(#blr2)"/><path d="${pth}" stroke="#fff" stroke-width="1.4" fill="none" opacity=".5"/>`}
+ let gd='';for(let i=0;i<40;i++){const a=r()*Math.PI*2,rad=8+r()*60;gd+=`<circle cx="${(gx+Math.cos(a)*rad).toFixed(1)}" cy="${(gy+Math.sin(a)*rad*.45).toFixed(1)}" r="${(r()*.9+.3).toFixed(2)}" fill="#fff" opacity="${(.3+r()*.6).toFixed(2)}"/>`}
+ d+=`<g transform="rotate(-18 ${gx} ${gy})">${arms}${gd}<ellipse cx="${gx}" cy="${gy}" rx="26" ry="14" fill="url(#gcore)"/></g>`;
+ // far galaxy smudges
+ d+=`<ellipse cx="70" cy="250" rx="14" ry="5" fill="url(#gcore)" opacity=".5" transform="rotate(30 70 250)"/><ellipse cx="350" cy="420" rx="10" ry="4" fill="url(#gcore)" opacity=".45" transform="rotate(-40 350 420)"/>`;
+ // ringed planet bottom-left
+ d+=`<g transform="translate(118 590)"><ellipse rx="64" ry="14" fill="none" stroke="#22e6ff" stroke-width="3" opacity=".55" transform="rotate(-16)" filter="url(#glw)"/><circle r="30" fill="url(#pl)"/><path d="M-30 0 A30 30 0 0 1 22 -20" stroke="#ff6ad5" stroke-width="2" fill="none" opacity=".7"/><path d="M-26 6 Q0 -2 28 8 M-22 16 Q2 10 24 18" stroke="#ffffff22" stroke-width="3" fill="none"/><path d="M-64 0 A64 14 0 0 0 64 0" transform="rotate(-16)" stroke="#bff6ff" stroke-width="2.2" fill="none" opacity=".9"/></g>`;
+ // small moon top-left
+ d+=`<circle cx="300" cy="560" r="9" fill="#2b1a6a"/><path d="M292 556 A9 9 0 0 1 307 554 A11 11 0 0 0 292 556Z" fill="#ffd6f5" opacity=".7"/>`;
+ // neon horizon grid at bottom
+ let g='';for(let i=0;i<7;i++){const y=640+i*i*1.8+i*6;g+=`<line x1="0" y1="${y}" x2="400" y2="${y}" stroke="#ff2bd6" stroke-opacity="${(.2+i*.08).toFixed(2)}" stroke-width="1"/>`}for(let i=-8;i<=8;i++)g+=`<line x1="${200+i*14}" y1="640" x2="${200+i*70}" y2="720" stroke="#22e6ff" stroke-opacity=".3" stroke-width="1"/>`;
+ d+=`<g>${g}</g><rect y="610" width="400" height="90" fill="url(#grid)" opacity=".45"/>`;
+ // shooting star
+ d+=`<g class="shoot"><line x1="300" y1="40" x2="360" y2="6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".9"/><line x1="300" y1="40" x2="380" y2="-6" stroke="#bff6ff" stroke-width="4" opacity=".25" filter="url(#glw)"/></g>`;
+ el.innerHTML=d;
+}
+drawBg();
 const maxBy=(a,f)=>{let b=null,bs=-Infinity;for(const x of a){const s=f(x);if(s>bs){bs=s;b=x}}return b};
 const hexPts=(x,y,r)=>[0,1,2,3,4,5].map(i=>{const a=Math.PI/180*(60*i-30);return (x+r*Math.cos(a)).toFixed(1)+','+(y+r*Math.sin(a)).toFixed(1)}).join(' ');
 
