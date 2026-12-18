@@ -127,32 +127,84 @@ textarea{width:100%;font:13px/1.4 "Courier New",monospace;background:#fffdf5;col
 .copt .q{font-size:12px;font-weight:700;max-width:150px;line-height:1.25;color:var(--dim)}
 .copt:nth-child(2) .pop{animation-delay:.08s}.copt:nth-child(3) .pop{animation-delay:.16s}
 #hint b{color:var(--acc)}
+
+/* ===== new table layout ===== */
+#app{max-width:520px;min-height:100dvh;padding:8px 10px 0;gap:6px}
+header{padding:2px 0 8px;background:linear-gradient(90deg,transparent,#e9c46a88,transparent) 0 100%/100% 1px no-repeat;gap:8px}
+header h1{text-align:center;font-size:clamp(16px,4.6vw,22px)}
+.ico{width:40px;height:40px;min-height:40px;border-radius:50%;background:#ffffff10;border:1px solid #e9c46a55;color:var(--acc);font-size:18px;padding:0}
+#ev.omen{display:flex;gap:6px;align-items:center;background:#ffffff0e;border:1px solid #e9c46a55;border-radius:20px;padding:4px 10px 4px 6px;min-height:34px;font:800 12px Cinzel,serif;color:var(--acc);text-align:left;line-height:1.1;max-width:40%}
+#ev.omen[hidden]{display:none}
+#ev .m{flex:none;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 40%,#fff3d0,#e9c46a 60%,#8a6a20)}
+#opps{display:flex;justify-content:space-around;gap:4px;padding-top:4px}
+.rv{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;flex:1;max-width:120px}
+.av{flex:none;width:58px;height:58px;border-radius:50%;padding:4px;background:conic-gradient(var(--acc) var(--p),#ffffff1a 0);position:relative}
+.face{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 30%,#4a2450,#1a0b20);display:grid;place-items:center;font:700 19px 'Cinzel Decorative',serif;color:var(--moon);border:2px solid #0c0611}
+.av em{position:absolute;right:-4px;bottom:-2px;font:800 12px Nunito;font-style:normal;background:#2a1232;border:1px solid var(--acc);border-radius:10px;padding:0 6px;color:var(--ink)}
+.rv.on .av{box-shadow:0 0 0 3px #0c0611,0 0 18px 4px #e9c46aaa;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 3px #0c0611,0 0 26px 8px #e9c46a66}}
+.rv .nm{font:800 12px Cinzel,serif;margin-top:4px}.rv .sc{font-size:12px;color:var(--dim)}
+.rv .minis{justify-content:center;max-width:100%}.rv .badge{align-self:center;margin-top:2px}
+.mini{width:20px;height:20px;border-radius:4px;border-bottom-width:2px;color:var(--c)}
+#table{flex:1;background:none;border:0;box-shadow:none;min-height:0;gap:clamp(8px,3.5vw,20px);padding:8px 0}
+#table .card.big,#table .slot,#table .deck{--cw:clamp(82px,24vw,112px);width:var(--cw)}
+.stack small{background:none;font:700 11px Cinzel,serif;letter-spacing:.06em;color:var(--dim);padding:0}
+.deck{box-shadow:3px 3px 0 #1d0c24,6px 6px 0 #e9c46a44}
+#log{min-height:34px;display:flex;justify-content:center;align-items:center}
+#log p{background:#0c0611cc;border:1px solid #e9c46a55;border-radius:18px;padding:5px 14px;font-size:13px;color:var(--ink);font-weight:600;max-width:100%}
+#me{background:none;border:0;padding:0;gap:0;position:relative}
+#hint{text-align:center;font-size:13px;color:var(--dim);min-height:20px;padding:0 8px}
+#hint.tip{align-self:center;background:#f3e6cf;color:#2a1232;border-radius:12px;padding:6px 12px;box-shadow:0 8px 24px #000a;position:relative;z-index:30}
+#hint.tip b{color:#2a1232;font-family:Cinzel,serif}
+#hand{--cw:clamp(82px,24vw,104px);display:block;position:relative;overflow:visible;height:calc(var(--cw)*1.4 + 40px);padding:0;margin-top:4px}
+.fw{position:absolute;top:30px;transform-origin:50% 150%;transform:translateY(var(--y)) rotate(var(--a));transition:transform .28s cubic-bezier(.2,.8,.2,1),left .28s cubic-bezier(.2,.8,.2,1)}
+.fw.sel{transform:translateY(calc(var(--y) - 28px)) rotate(var(--a))}
+#hand .card{box-shadow:-3px 0 8px #0009;transition:box-shadow .28s}
+#hand .card.sel{transform:none;box-shadow:0 0 0 2px var(--acc),0 0 22px #e9c46aaa}
+#bar{display:flex;align-items:center;gap:8px;padding:6px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#0c0611 35%);position:relative;z-index:40}
+#stat{display:flex;align-items:center;gap:8px;flex:none;font-weight:400}
+#stat .av{width:50px;height:50px}#stat .face{font-size:13px;color:var(--acc)}
+#stat strong{display:block;font:800 15px Cinzel,serif}#stat strong small{font-size:11px;color:var(--dim)}#stat>div>small{display:block;font-size:11px;color:var(--dim)}
+#played{display:flex;flex-wrap:wrap;gap:2px;max-width:70px;flex:none}
+#acts{margin-left:auto;display:flex;gap:6px;grid-template-columns:none}
+#acts button{min-height:46px;height:46px;padding:0 12px;font:800 12px/1.1 Cinzel,serif;border-radius:14px;background:var(--acc);color:#1a0b14}
+#acts button[hidden]{display:none}
+#acts .warm{background:#c9465c;color:#fff3e0;box-shadow:0 0 14px #e2334f88}
+#acts .dare{background:#ffffff14;color:var(--ink);border:1px solid #e9c46a66}
+#acts button:disabled{opacity:.4}
+#modal,#setup{z-index:100}#me{z-index:1}
+/* ===== corner-index cards ===== */
+.card{display:block;padding:0;border-radius:9px;border:2px solid var(--c);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 34%,#120a18),#120a18 70%);box-shadow:0 4px 10px #0009}
+.card .bg{opacity:.55}
+.card .ix{position:absolute;left:5%;top:4%;width:27%;display:flex;flex-direction:column;align-items:center;gap:2px;z-index:2}
+.card .ib{width:100%;aspect-ratio:1;border-radius:6px;background:var(--c);color:#120a18;padding:2px;box-shadow:0 0 0 1.5px #e9c46a}
+.card .ib svg{width:100%;height:100%;display:block}.card .ib svg *{stroke:#120a18!important}
+.card .ix s{text-decoration:none;font:800 calc(var(--cw)*.075)/1 Cinzel,serif;color:#f3dca0;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.04em}
+.card .lad{display:flex;flex-direction:column;align-items:center;background:#0009;border:1px solid #e9c46a66;border-radius:5px;padding:1px 0;width:82%}
+.card .lad u{text-decoration:none;font:800 calc(var(--cw)*.1)/1.08 Cinzel,serif;color:#f3dca0}
+.card b{position:absolute;left:28%;right:3%;top:16%;width:auto;aspect-ratio:1;color:var(--c);margin:0}
+.card span{position:absolute;left:0;right:0;bottom:6%;transform:none;font:700 calc(var(--cw)*.1)/1 'Cinzel Decorative',serif;text-align:center;color:#f3dca0;padding-left:22%;padding-right:2%}
+.card::after{top:5%;right:6%;width:12%;box-shadow:0 0 0 1.5px #120a18}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="a-bg" viewBox="0 0 50 70" preserveAspectRatio="none"><defs><radialGradient id="vg" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#2a1236"/><stop offset="1" stop-color="#0c0611"/></radialGradient></defs><rect width="50" height="70" fill="url(#vg)"/><rect x="2" y="2" width="46" height="66" rx="2" fill="none" stroke="#e9c46a" stroke-width=".7" opacity=".85"/><rect x="3.6" y="3.6" width="42.8" height="62.8" rx="1.5" fill="none" stroke="#e9c46a" stroke-width=".3" opacity=".6"/><g fill="#e9c46a" opacity=".5"><circle cx="8" cy="10" r=".5"/><circle cx="42" cy="14" r=".4"/><circle cx="11" cy="44" r=".35"/><circle cx="40" cy="40" r=".5"/><circle cx="25" cy="6" r=".35"/></g></symbol><symbol id="a-fox" viewBox="0 0 64 64"><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="25"/><circle cx="32" cy="32" r="20"/><path d="M32 12 43.2 47.4 13.9 26.1H50.1L20.8 47.4Z"/></g><g fill="currentColor"><circle cx="32" cy="5" r="2"/><circle cx="57" cy="32" r="2"/><circle cx="7" cy="32" r="2"/><circle cx="32" cy="59" r="2"/></g></symbol><symbol id="a-owl" viewBox="0 0 64 64"><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h28M18 56h28M21 8c0 14 9 18 11 24-2 6-11 10-11 24M43 8c0 14-9 18-11 24 2 6 11 10 11 24M18 8v48M46 8v48"/></g><path d="M25 18h14c-2 6-6 9-7 12-1-3-5-6-7-12ZM24 54c1-6 5-10 8-12 3 2 7 6 8 12Z" fill="currentColor"/></symbol><symbol id="a-frog" viewBox="0 0 64 64"><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="14" width="22" height="36" rx="2" transform="rotate(-14 19 32)"/><rect x="34" y="14" width="22" height="36" rx="2" transform="rotate(14 45 32)"/></g><rect x="21" y="10" width="22" height="40" rx="2" fill="#1a0f22" stroke="#e9c46a" stroke-width="2.2"/><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M25 30c4-5 10-5 14 0-4 5-10 5-14 0Z"/><path d="M32 16v4M32 40v4M27 44h10"/></g><circle cx="32" cy="30" r="2.6" fill="currentColor"/></symbol><symbol id="a-hawk" viewBox="0 0 64 64"><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 54 50 12"/><ellipse cx="51" cy="11" rx="3" ry="5" transform="rotate(42 51 11)"/><path d="M53 9c8 2 6 12-2 14s-16 2-18 10 6 12 12 8"/></g><path d="M12 54l3-6 3 3Z" fill="currentColor"/></symbol><symbol id="a-mouse" viewBox="0 0 64 64"><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="16" r="9"/><path d="M27 24c-12 2-16 8-18 14l9 1 4-6v12l-6 13h9l7-10 7 10h9l-6-13V33l4 6 9-1c-2-6-6-12-18-14"/><path d="M28 13l3 3m0-3-3 3M34 13l3 3m0-3-3 3M29 20h6M24 46l3-2m10 2-3-2"/></g><path d="M30 31l4 3-4 3 4 3" stroke="currentColor" stroke-width="2.4" fill="none"/></symbol><symbol id="a-acorn" viewBox="0 0 64 64"><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6v14M32 20c-8 0-14 6-16 14M32 20c8 0 14 6 16 14M32 20v8"/><path d="M10 34c0 6 3 10 6 10s6-4 6-10M42 34c0 6 3 10 6 10s6-4 6-10M26 28c0 6 3 10 6 10s6-4 6-10"/><path d="M26 6c3 4 9 4 12 0"/></g><g fill="currentColor"><circle cx="16" cy="50" r="4"/><circle cx="32" cy="45" r="4"/><circle cx="48" cy="50" r="4"/><circle cx="24" cy="56" r="3"/><circle cx="40" cy="56" r="3"/></g></symbol><symbol id="a-mush" viewBox="0 0 64 64"><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 58C24 44 38 22 52 6"/><path d="M52 6c-14 4-26 14-34 34 10-4 22-12 34-34Z"/><path d="M48 12l-6 3M44 18l-8 3M39 25l-9 3M34 32l-9 4M46 14l-2 6M41 21l-2 7M36 28l-3 7"/></g><path d="M52 6c-6 12-16 24-34 34 6-14 18-26 34-34Z" fill="currentColor" opacity=".45"/></symbol><symbol id="a-fly" viewBox="0 0 64 64"><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6 50 22 44 54H20L14 22Z"/><path d="M14 22h36M24 22l8-16 8 16M20 54l4-32m20 32-4-32"/></g><path d="M37 30a8 8 0 1 0 0 14 10 10 0 0 1 0-14Z" fill="currentColor"/></symbol><symbol id="a-lamp" viewBox="0 0 64 64"><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M27 6h10M28 6v14L16 44c-3 7 2 14 9 14h14c7 0 12-7 9-14L36 20V6"/><path d="M25 12h14"/></g><path d="M20 40h24l4 6c2 5-1 10-7 10H23c-6 0-9-5-7-10Z" fill="currentColor"/><path d="M50 20c0 3-2 5-4 5s-4-2-4-5 4-7 4-7 4 4 4 7Z" fill="currentColor"/></symbol><symbol id="a-oak" viewBox="0 0 64 64"><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12h38c3 0 6 3 6 6v34c0-3-3-5-6-5H10Z"/><path d="M10 47v6h38M54 26h4v12h-4"/><circle cx="31" cy="29" r="9"/><path d="M22 29c5-6 13-6 18 0-5 6-13 6-18 0Z"/></g><circle cx="31" cy="29" r="2.4" fill="currentColor"/></symbol><symbol id="a-pond" viewBox="0 0 64 64"><path d="M20 58c-4-12 0-24 6-30l-4-14 8 8h6l8-8-4 14c6 6 10 18 6 30Z" fill="#120a18" stroke="#e9c46a" stroke-width="2.2" stroke-linejoin="round"/><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M44 56c10 0 14-8 10-16"/></g><g fill="currentColor"><path d="M26 32c2-2 4-2 5 0-1 2-3 2-5 0ZM33 32c1-2 3-2 5 0-2 2-4 2-5 0Z"/></g></symbol><symbol id="a-jar" viewBox="0 0 64 64"><path d="M40 8a24 24 0 1 0 0 48 19 19 0 0 1 0-48Z" fill="currentColor" opacity=".35"/><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M40 8a24 24 0 1 0 0 48 19 19 0 0 1 0-48Z"/><path d="M50 18v8m-4-4h8M54 36v6m-3-3h6M46 48v4m-2-2h4"/></g></symbol><symbol id="a-keeper" viewBox="0 0 64 64"><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 26h48M12 26c0 18 8 28 20 28s20-10 20-28M18 54l-4 6M46 54l4 6"/><circle cx="24" cy="16" r="4"/><circle cx="36" cy="12" r="3"/><circle cx="42" cy="20" r="2"/></g><path d="M12 26h40c0 6-1 10-3 14-8-4-26-4-34 0-2-4-3-8-3-14Z" fill="currentColor"/></symbol><symbol id="a-spirit0" viewBox="0 0 64 64"><path d="M14 30h36l-8-3L36 6c-1-2-3-2-4 0l-6 4-2 17Z" fill="#120a18" stroke="#e9c46a" stroke-width="2.2" stroke-linejoin="round"/><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 30c0 10 4 15 9 15s9-5 9-15M18 60c2-9 8-13 14-13s12 4 14 13"/><path d="M28 37h1m6 0h1M30 41h4"/></g><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 30c4 10 4 20 2 30M54 30c-4 10-4 20-2 30"/></g><circle cx="32" cy="54" r="3.5" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol><symbol id="a-spirit1" viewBox="0 0 64 64"><path d="M14 30h36l-8-3L36 6c-1-2-3-2-4 0l-6 4-2 17Z" fill="#120a18" stroke="#e9c46a" stroke-width="2.2" stroke-linejoin="round"/><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 30c0 10 4 15 9 15s9-5 9-15M18 60c2-9 8-13 14-13s12 4 14 13"/><path d="M28 37h1m6 0h1M30 41h4"/></g><circle cx="32" cy="18" r="4" fill="currentColor"/><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 50h10M46 50h10"/></g><circle cx="32" cy="55" r="4" fill="currentColor" opacity=".7"/></symbol><symbol id="a-spirit2" viewBox="0 0 64 64"><path d="M14 30h36l-8-3L36 6c-1-2-3-2-4 0l-6 4-2 17Z" fill="#120a18" stroke="#e9c46a" stroke-width="2.2" stroke-linejoin="round"/><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 30c0 10 4 15 9 15s9-5 9-15M18 60c2-9 8-13 14-13s12 4 14 13"/><path d="M28 37h1m6 0h1M30 41h4"/></g><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M50 40h8v6c0 4-2 6-4 6s-4-2-4-6Z M54 36v4"/></g><path d="M50 44h8v2c0 4-2 6-4 6s-4-2-4-6Z" fill="currentColor"/></symbol><symbol id="a-spirit3" viewBox="0 0 64 64"><path d="M14 30h36l-8-3L36 6c-1-2-3-2-4 0l-6 4-2 17Z" fill="#120a18" stroke="#e9c46a" stroke-width="2.2" stroke-linejoin="round"/><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 30c0 10 4 15 9 15s9-5 9-15M18 60c2-9 8-13 14-13s12 4 14 13"/><path d="M28 37h1m6 0h1M30 41h4"/></g><g fill="currentColor"><circle cx="24" cy="50" r="2"/><circle cx="28" cy="52" r="2"/><circle cx="32" cy="53" r="2"/><circle cx="36" cy="52" r="2"/><circle cx="40" cy="50" r="2"/></g><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M26 27l2-5 4 3 4-3 2 5"/></g></symbol><symbol id="a-coupon" viewBox="0 0 64 64"><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 10c10 10 10 22 0 32-10-10-10-22 0-32Z" transform="rotate(0 32 32)"/><path d="M32 10c10 10 10 22 0 32-10-10-10-22 0-32Z" transform="rotate(120 32 32)"/><path d="M32 10c10 10 10 22 0 32-10-10-10-22 0-32Z" transform="rotate(240 32 32)"/><circle cx="32" cy="32" r="22"/></g></symbol><symbol id="a-ouija" viewBox="0 0 64 64"><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 32c10-14 42-14 52 0-10 14-42 14-52 0Z"/><circle cx="32" cy="32" r="11"/></g><circle cx="32" cy="32" r="6" fill="currentColor"/><circle cx="32" cy="32" r="2.5" fill="#120a18"/></symbol><symbol id="a-skey" viewBox="0 0 64 64"><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="28" r="18"/><path d="M20 46l-4 12h32l-4-12M24 22c2-4 5-6 9-6"/></g><path d="M38 30l2-5 2 5 5 2-5 2-2 5-2-5-5-2Z" fill="currentColor"/></symbol><symbol id="a-hosp" viewBox="0 0 64 64"><path d="M24 26h16v32H24Z" fill="#120a18" stroke="#e9c46a" stroke-width="2.2" stroke-linejoin="round"/><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 32c3 0 3 6 6 6M40 30c-2 0-2 8-4 8M32 26v-4"/></g><path d="M32 4c4 6 6 10 6 13a6 6 0 0 1-12 0c0-3 2-7 6-13Z" fill="currentColor"/></symbol><symbol id="a-paw" viewBox="0 0 64 64"><g fill="none" stroke="#e9c46a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 22c-10 0-14 10-12 20 1 6 6 10 6 18M32 22c10 0 14 10 12 20-1 6-6 10-6 18M22 44l-10 6M42 44l10 6M28 32h1m6 0h1M29 38c2 2 4 2 6 0"/><path d="M32 22c-2-8-8-14-14-14 2 6 6 10 14 14ZM32 22c2-8 8-14 14-14-2 6-6 10-14 14ZM32 22V8"/></g></symbol></defs></svg>
 <div id="app">
-  <header><h1>Cauldron Club</h1><span class="meta" id="rnd"></span><button class="ghost" id="bHelp">Help</button><button class="ghost" id="bLog">Log</button><button class="ghost" id="bNew">New</button></header>
-  <button id="ev" hidden></button>
+  <header><button class="ico" id="bMenu" aria-label="Menu">☰</button><h1>Cauldron Club</h1><button id="ev" class="omen" hidden></button><span id="rnd" hidden></span>
+   <button id="bHelp" hidden></button><button id="bLog" hidden></button><button id="bNew" hidden></button></header>
   <section id="opps"></section>
   <section id="table">
     <button class="stack" id="deckBtn" aria-label="Draw two from the pantry"><div class="deck" id="deckN">0</div><small>Pantry</small></button>
-    <button class="stack" id="p0" aria-label="Take from ash pile 1"></button>
-    <button class="stack" id="p1" aria-label="Take from ash pile 2"></button>
+    <button class="stack" id="p0" aria-label="Ash pile 1"></button>
+    <button class="stack" id="p1" aria-label="Ash pile 2"></button>
   </section>
-  <div id="log"></div>
+  <div id="log" aria-live="polite"></div>
   <section id="me">
-    <div id="stat"></div>
     <div id="hint"></div>
-    <div id="played"></div>
     <div id="hand"></div>
-    <div id="acts">
-      <button id="bPlay">Cast pair</button>
-      <button id="bStop" class="warm">SO MOTE IT BE!</button>
-      <button id="bDare" class="warm">Tempt Fate…</button>
-      <button id="bEnd" class="go">End turn</button>
-    </div>
+    <div id="bar"><div id="stat"></div><div id="played"></div>
+     <div id="acts"><button id="bStop" class="warm">So Mote<br>It Be!</button><button id="bDare" class="dare">Tempt<br>Fate…</button><button id="bPlay" class="go">Cast<br>pair</button><button id="bEnd" class="go">End<br>turn</button></div></div>
   </section>
 </div>
 
@@ -254,7 +306,9 @@ const playable=cs=>{
  return null};
 const lbl=c=>nm(c);
 const art=(t,v)=>`<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#a-${t==='spirit'?'spirit'+(v||0):t}"/></svg>`;
-const cardHTML=(c,x='')=>`<div class="card ${c.c} ${x}" data-id="${c.id}" tabindex="0" role="button" aria-label="${nm(c)}, ${CN[c.c]||'no'} aura"><svg class="bg" aria-hidden="true"><use href="#a-bg"/></svg><b>${art(c.t,c.v)}</b><span>${nm(c)}</span><i>${T[c.t].tag}</i></div>`;
+const IX={fox:['Summon',['1']],owl:['Again',['1']],frog:['Draw',['1']],hawk:['Curse',['1']],mouse:['Curse',['1']],acorn:['',['0','2','4','6','8','10']],mush:['',['0','3','6','9','12']],fly:['',['1','3','5']],lamp:['',['0','5']],oak:['',['+1']],pond:['',['+1']],jar:['',['+2']],keeper:['',['+3']],spirit:['',['✦']],coupon:['Bind',['+2']],ouija:['Hex',['1']],skey:['Scry',['1']],hosp:['',['+1']],paw:['Wild',['✦']]};
+const cardHTML0=(c,x='')=>`<div class="card ${c.c} ${x}" data-id="${c.id}" tabindex="0" role="button" aria-label="${nm(c)}, ${CN[c.c]||'no'} aura"><svg class="bg" aria-hidden="true"><use href="#a-bg"/></svg><b>${art(c.t,c.v)}</b><span>${nm(c)}</span><i>${T[c.t].tag}</i></div>`;
+const cardHTML=(c,x='')=>{const [pw,l]=IX[c.t],a=art(c.t,c.v);return `<div class="card ${c.c} ${x}" data-id="${c.id}" tabindex="0" role="button" aria-label="${nm(c)}, ${CN[c.c]||'no'} aura"><svg class="bg" aria-hidden="true"><use href="#a-bg"/></svg><div class="ix"><div class="ib">${a}</div>${pw?`<s>${pw}</s>`:''}<div class="lad">${l.map(v=>`<u>${v}</u>`).join('')}</div></div><b>${a}</b><span>${nm(c)}</span></div>`};
 const mini=c=>`<span class="mini ${c.c}" data-id="${c.id}" title="${nm(c)}">${art(c.t,c.v)}</span>`;
 const sortHand=h=>h.sort((a,b)=>ORDER.indexOf(a.t)-ORDER.indexOf(b.t)||COL.indexOf(a.c)-COL.indexOf(b.c));
 const who=p=>p.ai?p.name:'You';
@@ -450,16 +504,17 @@ async function humanPlay(){
  busy=false;render()}
 
 /* ---------- render ---------- */
-let flyFrom=null,seen=new Set(),pileTop=[null,null];
+let lastLog='',flyFrom=null,seen=new Set(),pileTop=[null,null];
 function render(){
  if(!G)return;
  const me=G.players[0],mine=cur()===me,sp=hypnotised();
  $('rnd').textContent=`Night ${G.round} · first to ${G.target}`;
- $('ev').hidden=!G.event;if(G.event)$('ev').innerHTML=`<b>${EV[G.event].name}</b> · ${EV[G.event].d}`;
- $('opps').innerHTML=G.players.slice(1).map((p,j)=>{const i=j+1,caller=G.dare&&G.dare.caller===i;
-  return `<div class="opp ${G.cur===i&&G.phase!=='over'?'on':''}"><div class="top"><span>${p.name}</span><em>${p.total}</em></div>
-  ${G.spook&&G.spook.by===i?'<span class="badge">Casting the evil eye</span>':''}
-  ${caller?`<span class="badge">Fate tempted · ${score(all(p))} pts</span><div class="minis">${p.hand.map(mini).join('')}</div>`:`<div class="backs">${p.hand.map(()=>'<span class="back"></span>').join('')}</div>`}
+ $('ev').hidden=!G.event;if(G.event)$('ev').innerHTML=`<span class="m"></span>${EV[G.event].name}`;
+ $('opps').innerHTML=G.players.slice(1).map((p,j)=>{const i=j+1,caller=G.dare&&G.dare.caller===i,on=G.cur===i&&G.phase!=='over';
+  return `<div class="rv ${on?'on':''}"><div class="av" style="--p:${Math.min(100,p.total/G.target*100)}%"><div class="face">${p.name[0]}</div><em>${p.hand.length}</em></div>
+  <div class="nm">${p.name.split(' ')[0]}</div><div class="sc">${p.total} pts</div>
+  ${G.spook&&G.spook.by===i?'<span class="badge">Evil eye</span>':''}
+  ${caller?`<span class="badge">Fate · ${score(all(p))}</span><div class="minis">${p.hand.map(mini).join('')}</div>`:''}
   <div class="minis">${p.played.flat().map(mini).join('')}</div></div>`}).join('');
  $('deckN').textContent=G.deck.length;
  const canDraw=mine&&G.phase==='draw'&&!busy;
@@ -467,20 +522,21 @@ function render(){
  [0,1].forEach(i=>{const pl=G.piles[i],b=$('p'+i);
   const tid=pl.length?pl.at(-1).id:null;b.innerHTML=(pl.length?cardHTML(pl.at(-1),'big'+(tid!==pileTop[i]&&!RM?' flip':'')):'<div class="slot">empty</div>')+`<small>Ash pile ${i+1} · ${pl.length}</small>`;pileTop[i]=tid;
   b.classList.toggle('glow',canDraw&&!sp&&pl.length>0)});
- $('log').innerHTML=G.log.slice(-2).map(s=>`<p>${esc(s)}</p>`).join('');
+ {const L=G.log.at(-1)||'';if(L!==lastLog){lastLog=L;$('log').innerHTML=L?`<p>${esc(L)}</p>`:''}}
  const s=score(all(me)),cb=colorBonus(all(me));
  $('me').classList.toggle('on',mine&&G.phase!=='over');
  const selC=G.sel.map(id=>me.hand.find(c=>c.id===id)).filter(Boolean);
- $('stat').innerHTML=`<span>You · <em>${me.total}</em> / ${G.target} · Night ${G.round}</span><span>Points <em>${s}</em> · Aura <em>${cb}</em></span>`;
+ $('stat').innerHTML=`<div class="av" style="--p:${Math.min(100,me.total/G.target*100)}%"><div class="face">You</div></div><div><strong>${s} <small>pts</small> · ${cb} <small>aura</small></strong><small>Total ${me.total} / ${G.target} · Night ${G.round}</small></div>`;
  const end=s>=need()&&!G.dare&&!sp;
  $('hint').textContent=G.phase==='over'?'Round over.':!mine?(G.dare&&G.dare.caller===0?'Your cards are sealed. Waiting…':`${cur().name} is brewing…`)
   :sp&&G.phase==='draw'?'The evil eye is on you! You can only draw from the pantry this turn.'
   :sp?'The evil eye is on you! No spells or ending the round. Tap End turn.'
   :G.phase==='draw'?`${G.dare?'Last turn! ':''}Forage: tap the pantry for ${ev('estate')?'three':'two'} cards, or tap an ash pile to see its top card and take it.`
-  :`Tap two cards to cast a pair${G.opts.x?' (add a Witch’s Knot for a trio)':''}${end?`, or end the round`:''}${G.dare?'. Beat her fate!':'.'} Press and hold any card for details.`;
+  :`Tap two cards to cast a pair${G.opts.x?' (add a Witch’s Knot for a trio)':''}${end?`, or end the round`:''}${G.dare?'. Beat her fate!':'.'}`;
  if(mine&&G.phase==='act'&&selC.length)$('hint').innerHTML=selC.map(c=>`<b>${esc(nm(c))}</b> · ${T[c.t].q}`).join('<br>');
- $('played').innerHTML=me.played.map(g=>`<div class="grp">${g.map(c=>cardHTML(c)).join('')}</div>`).join('');
- const h=$('hand');h.innerHTML=me.hand.map(c=>cardHTML(c,G.sel.includes(c.id)?'sel':'')).join('');
+ $('hint').classList.toggle('tip',mine&&G.phase==='act'&&selC.length>0);
+ $('played').innerHTML=me.played.flat().map(mini).join('');
+ const h=$('hand');h.innerHTML=me.hand.map(c=>`<div class="fw${G.sel.includes(c.id)?' sel':''}">${cardHTML(c,G.sel.includes(c.id)?'sel':'')}</div>`).join('');fan(h,me.hand);
  if(!RM){let k=0;h.querySelectorAll('.card').forEach(el=>{const id=+el.dataset.id;if(seen.has(id))return;
   const r=el.getBoundingClientRect(),f=flyFrom;
   el.animate(f?[{transform:`translate(${f.left-r.left}px,${f.top-r.top}px) scale(${f.width/r.width})`,opacity:.7},{transform:'none',opacity:1}]
@@ -488,11 +544,16 @@ function render(){
  }
  flyFrom=null;seen=new Set(me.hand.map(c=>c.id));
   const act=mine&&G.phase==='act'&&!busy&&!sp,pl=playable(G.sel.map(id=>me.hand.find(c=>c.id===id)).filter(Boolean));
- $('bPlay').textContent=pl==='trio'?'Play trio':'Cast pair';
- $('bPlay').disabled=!(act&&pl);
- $('bStop').disabled=!(act&&end&&!ev('nohaggle'));
- $('bDare').disabled=!(act&&end);
- $('bEnd').disabled=!(mine&&G.phase==='act'&&!busy)}
+ $('bPlay').innerHTML=pl==='trio'?'Bind<br>trio':'Cast<br>pair';
+ $('bPlay').disabled=!(act&&pl);$('bPlay').hidden=!(act&&pl);
+ $('bStop').disabled=!(act&&end&&!ev('nohaggle'));$('bStop').hidden=$('bStop').disabled;
+ $('bDare').disabled=!(act&&end);$('bDare').hidden=$('bDare').disabled;
+ $('bEnd').disabled=!(mine&&G.phase==='act'&&!busy);$('bEnd').hidden=!$('bPlay').hidden}
+function fan(h,cs){
+ const ws=[...h.children];if(!ws.length)return;const W=h.clientWidth,cw=ws[0].offsetWidth;
+ const st=cs.map((c,i)=>i?(c.t===cs[i-1].t?.26:.42)*cw:0);let sum=st.reduce((a,b)=>a+b,0);
+ const k=sum>0&&sum+cw>W-8?(W-8-cw)/sum:1;let x=(W-(sum*k+cw))/2;
+ ws.forEach((w,i)=>{x+=st[i]*k;const m=(x+cw/2-W/2)/(W/2);w.style.left=x+'px';w.style.setProperty('--a',(m*7).toFixed(2)+'deg');w.style.setProperty('--y',(m*m*12).toFixed(1)+'px');w.style.zIndex=i})}
 
 /* ---------- help: tutorial, cheat sheet, rules, log ---------- */
 const ex=(t,c='purple',v)=>cardHTML({id:-1,t,v,c:t==='spirit'||t==='paw'?'white':c});
@@ -505,7 +566,7 @@ async function tutorial(){
   ['4 · Auras and the Sisters',`<p>Every card has an aura colour. Your biggest colour group is your <b>aura bonus</b>. Each of the Four Sisters scores a colour group too, and gathering all four means THE COVEN RISES: you win on the spot.</p><div class="demo">${ex('spirit','',0)}${ex('spirit','',1)}${ex('spirit','',2)}${ex('spirit','',3)}</div>`],
   ['5 · End the round',`<p>Once your brew is worth 7+ points you may end the round:</p><ul><li><b>SO MOTE IT BE!</b> Everyone scores their cards.</li><li><b>Tempt Fate…</b> Your cards are sealed and safe; rivals get one last turn. If nobody beats you, you score points + aura and they only score aura. If someone does, it flips.</li></ul><p>If the pantry runs out first, the brew spoils and nobody scores.</p>`],
   ['Optional extras',`<p>Switch these on before a game. <b>Extra ingredients</b> add 8 cards:</p><div class="demo">${ex('coupon','pink')}${ex('ouija','blue')}${ex('skey','yellow')}${ex('hosp','green')}${ex('paw')}</div><p><b>Omens</b> flip one rule twist each night, shown in the banner at the top.</p>`],
-  ['You’re ready',`<p><b>Press and hold any card</b> to see it up close with its rules. Tap <b>Help</b> any time for the cheat sheet or full rules, and <b>Log</b> to read or copy everything that’s happened.</p>`]];
+  ['You’re ready',`<p><b>Press and hold any card</b> to see it up close with its rules. Tap a card to see it, press and hold for details, and tap <b>☰</b> any time for help, the game log or a new game.</p>`]];
  for(let i=0;i<S.length&&i>=0;){
   const last=i===S.length-1;
   const r=await ask(S[i][0],S[i][1]+`<p class="meta">${i+1} / ${S.length}</p>`,[...(i?[{html:'Back',val:-1,cls:'opt ghost2'}]:[]),{html:last?'Start playing':'Next',val:1},...(last?[]:[{html:'Skip',val:99,cls:'opt ghost2'}])]);
@@ -563,10 +624,10 @@ $('hand').addEventListener('click',e=>{
  const c=e.target.closest('.card');if(!c||!myTurn()||G.phase!=='act')return;
  const id=+c.dataset.id;G.sel=G.sel.includes(id)?G.sel.filter(x=>x!==id):G.sel.concat(id).slice(-3);render()});
 $('app').addEventListener('click',e=>{
- const el=e.target.closest('.card[data-id],.mini[data-id]');if(!el||el.closest('#hand,#table'))return;
+ if(e.target.closest('#hand,#table')||!e.target.isConnected)return;const el=e.target.closest('.card[data-id],.mini[data-id]');if(!el)return;
  const c=findCard(+el.dataset.id);if(c)inspect(c)});
 $('hand').addEventListener('click',e=>{
- const el=e.target.closest('.card');if(!el||(myTurn()&&G.phase==='act'))return;
+ const el=e.target.closest('.card');if(!el||!el.isConnected||(myTurn()&&G.phase==='act'))return;
  const c=findCard(+el.dataset.id);if(c)inspect(c)});
 $('hand').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}});
 $('bPlay').onclick=humanPlay;
@@ -575,6 +636,7 @@ $('bDare').onclick=()=>{if(myTurn()&&G.phase==='act')callDare()};
 $('bEnd').onclick=()=>{if(myTurn()&&G.phase==='act')endTurn()};
 $('bHelp').onclick=()=>{if(busy&&!$('modal').hidden)return;overlay(async()=>{const r=await ask('Help','<p>What do you need?</p>',[{html:'Cheat sheet',val:1},{html:'Tutorial',val:2},{html:'Full rules',val:3},{html:'Close',val:0,cls:'opt ghost2'}]);if(r===1)await sheet();if(r===2)await tutorial();if(r===3)await rules()})};
 $('bLog').onclick=()=>overlay(showLog);
+$('bMenu').onclick=async()=>{if(!$('modal').hidden)return;const r=await ask('Menu','',[{html:'Help',val:1},{html:'Game log',val:2},{html:'New game',val:3},{html:'Close',val:0,cls:'opt ghost2'}]);if(r===1)$('bHelp').click();if(r===2)$('bLog').click();if(r===3)$('bNew').click()};
 $('ev').onclick=()=>G&&G.event&&ask(`${EV[G.event].name}`,`<p>${EV[G.event].d}</p><p class="meta">Tonight’s Omen for tonight only.</p>`,[{html:'OK',val:1}]);
 $('bNew').onclick=()=>{if(!busy){$('modal').hidden=true;$('setup').hidden=false}};
 $('bTut').onclick=()=>overlay(tutorial);
