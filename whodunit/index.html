@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Midnight at the Manor</title>
-<meta name="claude:search" content="A single-player whodunit deduction card game for phones: find who committed the murder, with what weapon and in which room, before three AI detectives do. Move between illustrated rooms on a manor board, make suggestions, get shown cards, and mark off clues in a detective's notebook. Every case shuffles the suspects, weapons, room layout and solution. A mystery game in the style of classic murder-mystery board games.">
+<meta name="claude:search" content="A single-player whodunit deduction card game for phones: find who committed the murder, with what weapon and in which room, before three AI detectives do. Move between illustrated rooms on a manor board, make suggestions, get shown cards, mark off clues in a detective's notebook, and copy the case log. Every case shuffles the suspects, weapons, room layout and solution. A mystery game in the style of classic murder-mystery board games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -277,7 +277,7 @@ function renderPanel(){
       `<p class="foot">Tap the box to cycle ✗ ruled out, ? suspicious, ✓ think so. Your cards and cards you've been shown cross themselves off.</p>`;
   }else if(tab==='hand'){
     h=`<h3>Your cards</h3><p class="foot">No one else can be holding these, so none of them is the answer.</p><div class="hand">`+ps[0].hand.map(c=>`<div class="card"><small>${{s:'Suspect',w:'Weapon',r:'Room'}[c[0]]}</small><b>${nm(c)}</b></div>`).join('')+'</div>';
-  }else h=`<ul class="log">${S.log.map(l=>`<li class="${l.me?'me':''}">${l.t}</li>`).join('')}</ul>`;
+  }else h=`<div class="acts" style="justify-content:flex-start;margin:0 0 8px"><button class="btn" id="b-copy">Copy log</button><span id="copied" class="who" role="status"></span></div><textarea id="logtxt" readonly hidden style="width:100%;height:160px;font:14px Inter,sans-serif;background:#0d241d;color:var(--ink);border:1px solid var(--line);border-radius:8px"></textarea><ul class="log">${S.log.map(l=>`<li class="${l.me?'me':''}">${l.t}</li>`).join('')}</ul>`;
   $('panel').innerHTML=h;
 }
 
@@ -308,6 +308,9 @@ document.addEventListener('click',e=>{
   if(t.dataset.c){sel[t.dataset.c]=t.dataset.v;openModal(modal,true);return}
   if(t.dataset.show){const p=S.pending;S.pending=null;closeModal();show(p.s,p.q,t.dataset.show,p.cs);render();later(()=>aiAfter(p.s),600);return}
   switch(t.id){
+    case 'b-copy':{const txt=`Midnight at the Manor: ${$('case').textContent}\n\n`+S.log.slice().reverse().map(l=>'- '+l.t).join('\n');
+      const ok=()=>{$('copied').textContent='Copied'};const fb=()=>{const a=$('logtxt');a.hidden=false;a.value=txt;a.select();$('copied').textContent='Select all and copy the text below'};
+      try{navigator.clipboard.writeText(txt).then(ok,fb)}catch(e){fb()}break}
     case 'b-stay':S.phase='suggest';S.flash=null;render();break;
     case 'b-sug':openModal('suggest');break;
     case 'b-acc':openModal('accuse');break;
