@@ -944,7 +944,7 @@ function renderBoard(){
  });
  H.forEach((h,i)=>{
   const t=T[i],hi=t.n===6||t.n===8;
-  s+=`<g class="tile${G.hl&&t.n===G.hl?' hot':''}"><polygon points="${hexPts(h.x,h.y,S*.97)}" fill="url(#g-${t.t})"/><polygon points="${hexPts(h.x,h.y,S*.88)}" fill="none" stroke="${RIM[t.t]}" stroke-width="2" opacity=".95"/><use href="#a-${t.t}" x="${h.x-S}" y="${h.y-S}" width="${2*S}" height="${2*S}"/>${t.t!=='dunes'?`<circle cx="${h.x}" cy="${h.y+38}" r="11" fill="#070a1ccc"/><use href="#i-${t.t}" x="${h.x-8}" y="${h.y+30}" width="16" height="16"/>`:''}`;
+  s+=`<g class="tile${G.hl&&t.n===G.hl?' hot':''}" transform="translate(${h.x} ${h.y}) scale(.84) translate(${-h.x} ${-h.y})"><polygon points="${hexPts(h.x,h.y,S*.97)}" fill="url(#g-${t.t})"/><polygon points="${hexPts(h.x,h.y,S*.88)}" fill="none" stroke="${RIM[t.t]}" stroke-width="2" opacity=".95"/><use href="#a-${t.t}" x="${h.x-S}" y="${h.y-S}" width="${2*S}" height="${2*S}"/>${t.t!=='dunes'?`<circle cx="${h.x}" cy="${h.y+38}" r="11" fill="#070a1ccc"/><use href="#i-${t.t}" x="${h.x-8}" y="${h.y+30}" width="16" height="16"/>`:''}`;
   if(t.n){const p=pips(t.n);s+=`<circle class="tok" cx="${h.x}" cy="${h.y}" r="21"/><text class="num${hi?' hi':''}" x="${h.x}" y="${h.y+6}">${t.n}</text>${[...Array(p)].map((_,k)=>`<circle class="pip${hi?' hi':''}" cx="${h.x+(k-(p-1)/2)*4.6}" cy="${h.y+14}" r="1.8"/>`).join('')}`}
   s+='</g>';
  });
