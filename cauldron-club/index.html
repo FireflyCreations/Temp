@@ -190,13 +190,18 @@ header{padding:0 0 4px;background:none}#opps{margin-top:-44px;padding:0 44px}
 .card b{position:absolute;left:28%;right:3%;top:16%;width:auto;aspect-ratio:1;color:var(--c);margin:0}
 .card span{position:absolute;left:0;right:0;bottom:6%;transform:none;font:700 calc(var(--cw)*.1)/1 'Cinzel Decorative',serif;text-align:center;color:#f3dca0;padding-left:22%;padding-right:2%}
 .card::after{top:5%;right:6%;width:12%;box-shadow:0 0 0 1.5px #120a18}
-/* type colour vs aura gem */
-.card{border-color:#e9c46a77;background:linear-gradient(160deg,color-mix(in srgb,var(--k) 16%,#160c1c),#120a18 70%)}
-.card b{color:var(--k)}.card::after{display:none}
-.card .ib{background:color-mix(in srgb,var(--k) 85%,#000);box-shadow:0 0 0 1.5px #e9c46a}
-.card .gem{display:block;width:44%;aspect-ratio:1;margin:3px 0 2px;background:linear-gradient(135deg,#fff8 0 18%,var(--c) 40%,color-mix(in srgb,var(--c) 55%,#000));transform:rotate(45deg);border:1.5px solid #120a18;box-shadow:0 0 0 1px #e9c46a,0 0 8px var(--c)}
-.card.white .gem{display:none}.card .gem{padding:0}
-.mini{color:var(--k)}
+/* aura colour = whole card, like the reference game */
+.card{border:2px solid #f3e6cf;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 78%,#fff 0%),color-mix(in srgb,var(--c) 52%,#120a18))}
+.card .bg{opacity:.25}
+.card b{color:#f3e6cf}.card b svg *{stroke:#fff6e6!important}.card::after{display:none}
+.card .ib{background:#f3e6cf;box-shadow:none}.card .ib svg *{stroke:color-mix(in srgb,var(--c) 60%,#120a18)!important}
+.card .ib{color:color-mix(in srgb,var(--c) 60%,#120a18)}
+.card .lad{background:#f3e6cf;border:0}.card .lad u{color:color-mix(in srgb,var(--c) 55%,#120a18)}
+.card .ix s{color:#fff6e6}
+.card span{color:#fff6e6;text-shadow:0 1px 3px #0009}
+.card .gem{display:none}
+.card.white{--c:#3a2a40}.card.white{border-color:#e9c46a}
+.mini{color:var(--ink);background:var(--c)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
