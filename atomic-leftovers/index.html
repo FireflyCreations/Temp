@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0f1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Atomic Leftovers</title>
+<meta name="claude:search" content="Atomic Leftovers is a 1950s creature-feature card game for phones: you and one to three rival mad scientists scavenge still-twitching monster parts, play pairs like long tongues, spare heads and hungry ooze for powers, hoard tentacles and hearts, and collect four weird brains. Neon ink style, with a tutorial, cheat sheet, optional expansion parts and Tonight’s Feature events. A set-collection, push-your-luck card game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Rubik+Wet+Paint&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg2:#3a2140;--ink:#fff3e0;--dim:#e6c9cc;--moon:#ffe6a8;--acc:#39ff6a;
+--purple:#a64dff;--yellow:#ffe23d;--green:#39ff6a;--blue:#2fd0ff;--pink:#ff2d95;--orange:#ff7a1a;--white:#e8e0ff;--cw:clamp(52px,15vw,76px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 85% 0,#1f7a4a55,transparent 45%),linear-gradient(180deg,#0d0f1f,#1a1033 60%,#0b2a1f) fixed;color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px}
+button:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+#app{max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:10px;padding:10px 12px 14px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-bottom:14px;background:radial-gradient(circle,#39ff6a 0 3px,#39ff6a44 4px,transparent 7px) 0 100%/30px 14px repeat-x}
+h1{font:400 clamp(20px,6vw,30px)/1.05 'Rubik Wet Paint','Permanent Marker',sans-serif;text-shadow:0 0 12px #39ff6a;margin:0;flex:1 1 100%;color:var(--moon);white-space:nowrap}
+#rnd{flex:1}
+.ghost{background:#ffffff14;padding:0 14px}
+.meta{font-size:13px;color:var(--dim)}
+#opps{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
+.opp{background:#ffffff0d;border:2px solid transparent;border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.opp.on{border-color:var(--acc);background:#ffd84a14}
+.opp .top{display:flex;justify-content:space-between;gap:6px;font-weight:800}
+.opp .top em{font-style:normal;color:var(--acc)}
+.backs{display:flex;flex-wrap:wrap;gap:2px;min-height:20px}
+.back{width:13px;height:19px;border-radius:3px;background:#c08a52;border:1px solid #7a5230}
+.minis{display:flex;flex-wrap:wrap;gap:2px;font-size:15px;line-height:1}
+.mini{display:inline-block;width:24px;height:24px;background:#14072e;border-bottom:3px solid var(--c);border-radius:4px;padding:1px}
+.badge{font-size:12px;background:var(--acc);color:#1b1b1b;border-radius:6px;padding:1px 6px;align-self:flex-start;font-weight:800}
+#table{flex:1;display:flex;justify-content:center;align-items:center;gap:clamp(12px,5vw,34px);padding:14px 0;
+background:radial-gradient(circle at 50% 40%,#2a3a4a,#141a22);border:6px solid #ffe23d;border-image:repeating-linear-gradient(45deg,#ffe23d 0 10px,#12061f 10px 20px) 6;box-shadow:0 10px 0 #0005;border-radius:14px;min-height:170px}
+.stack{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;padding:0}
+.stack small{background:#2a1838e0;color:var(--ink);font-size:13px;padding:1px 8px;border-radius:8px;font-weight:700}
+.slot{width:calc(var(--cw)*1.2);aspect-ratio:5/7;border:2px dashed #ffffff33;border-radius:12px;display:grid;place-items:center;color:var(--dim);font-size:13px}
+.deck{width:calc(var(--cw)*1.2);aspect-ratio:5/7;border-radius:12px;background:linear-gradient(#c99a62 0 18%,#a8743f 18% 22%,#c08a52 22%);border:3px solid #7a5230;
+display:grid;place-items:center;font:700 26px 'Permanent Marker';color:#3a2410;box-shadow:0 5px 0 #0008}
+.glow .deck,.glow .card,.glow .slot{box-shadow:0 0 0 3px var(--acc),0 0 22px #ffd84a99}
+.card{width:var(--cw);aspect-ratio:5/7;border-radius:10px;background:#14072e;color:#fff0dc;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+padding:5px 2px;border:3px solid var(--c);box-shadow:0 3px 0 #0006;position:relative;transition:transform .15s;flex:none;user-select:none}
+.card b{flex:none;width:86%;aspect-ratio:1;margin-top:1px;display:block;position:relative}
+.card b svg,.mini svg,.ref .e svg{width:100%;height:100%;display:block}
+.card .bg{position:absolute;inset:0;width:100%;height:100%}
+.card span{position:relative;font:400 calc(var(--cw)*.16)/.95 'Rubik Wet Paint','Permanent Marker',sans-serif;text-align:center;color:#fff0dc;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 6px #ff2d95;transform:rotate(-3deg)}
+.card i{font-style:normal;font-size:calc(var(--cw)*.13);font-weight:800;position:relative;color:#140a1e;background:#f4e6c8;padding:1px 4px 2px;clip-path:polygon(0 12%,8% 0,22% 10%,40% 0,58% 8%,76% 0,92% 9%,100% 2%,98% 88%,86% 100%,68% 90%,50% 100%,30% 91%,12% 100%,0 90%);text-align:center;line-height:1.05}
+.card::after{content:"";position:absolute;top:3px;right:3px;width:22%;aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:0 1px 0 #0004}
+.big .card,.card.big{--cw:clamp(64px,20vw,92px)}
+.purple{--c:var(--purple)}.yellow{--c:var(--yellow)}.green{--c:var(--green)}.blue{--c:var(--blue)}.pink{--c:var(--pink)}.orange{--c:var(--orange)}.white{--c:var(--white)}
+#log{min-height:44px;font-size:14px;color:var(--dim);text-align:center}
+#log p{margin:0}#log p:last-child{color:var(--ink);font-weight:700}
+#me{background:#ffffff0b;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:8px;border:2px solid transparent}
+#me.on{border-color:var(--acc)}
+#stat{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:800}
+#stat em{font-style:normal;color:var(--acc)}
+#hint{font-size:14px;color:var(--dim)}
+#played{display:flex;flex-wrap:wrap;gap:6px}
+#played .grp{display:flex;gap:2px;--cw:34px}
+#played .card{padding:2px}#played .card span,#played .card i{display:none}
+#hand{display:flex;padding-top:16px;min-height:calc(var(--cw)*1.4 + 20px)}
+#hand .card{cursor:pointer}
+#hand .card.sel{transform:translateY(-16px);box-shadow:0 0 0 3px var(--acc),0 8px 0 #0006}
+#acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#acts button{background:#ffffff18;font-weight:800;font-size:15px;padding:0 4px}
+#acts .go{background:var(--acc);color:#1b1b1b}
+#acts .warm{background:#f08a98;color:#1b1b1b}
+#modal,#setup{position:fixed;inset:0;background:#070a18cc;display:grid;place-items:center;padding:16px;z-index:5}
+[hidden]{display:none!important}
+.box{background:var(--bg2);border-radius:20px;padding:18px;max-width:520px;width:100%;max-height:90vh;overflow:auto;border:2px solid #ffffff22}
+.box h2{font:700 24px/1.1 'Permanent Marker';margin:0 0 8px;color:var(--moon)}
+#mo{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
+.opt{background:var(--acc);color:#1b1b1b;font-weight:800;padding:0 18px}
+.copt{background:#ffffff12;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800}
+.sum{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.sum td,.sum th{padding:6px 4px;text-align:center;border-bottom:1px solid #ffffff1c}
+.sum td:first-child,.sum th:first-child{text-align:left}
+.sum .h{font-size:16px;letter-spacing:-1px;text-align:left}
+#setup .box{text-align:center;background:linear-gradient(#1a1033,#0b2a1f)}
+.moon{width:min(270px,85%);margin:6px auto 14px;background:#fff6d8;color:#c62f2f;font:30px/1.05 'Permanent Marker',sans-serif;padding:14px 10px;transform:rotate(-3deg);box-shadow:0 6px 0 #0006;border-radius:4px}
+.moon small{display:block;color:#333;font-size:15px;margin-top:6px}
+.title{font:700 clamp(34px,9vw,48px)/1.05 'Permanent Marker';color:var(--moon);margin:0}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
+.row button{background:var(--acc);color:#1b1b1b;font-weight:800;padding:0 18px}
+.rules{text-align:left;font-size:15px}.rules h3{font:700 17px 'Permanent Marker';margin:14px 0 4px;color:var(--acc)}
+.rules ul{margin:0;padding-left:18px}.rules li{margin:3px 0}
+.ref{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;font-size:14px}
+.ref .e{width:34px;height:34px}
+.receipt{background:#fffdf5;color:#222;font:14px/1.4 "Courier New",monospace;padding:14px;border-radius:4px;box-shadow:0 4px 0 #0005}
+.receipt p{margin:8px 0}.rc{text-align:center;font-weight:700}.rl{display:flex;justify-content:space-between;gap:8px}.rl b{margin-top:10px}.rh{font-size:16px;margin:2px 0}.tot{border-top:1px dashed #999;font-weight:700;margin-bottom:6px}
+.row .ghost2,.opt.ghost2{background:#ffffff1c;color:var(--ink)}
+#ev{background:#ffb83d22;border:1px dashed var(--acc);text-align:left;padding:6px 12px;font-size:14px;line-height:1.35}
+.evp{background:#ffb83d22;border-radius:10px;padding:8px}
+.demo{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0;font-weight:700}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opts label{display:flex;gap:12px;align-items:center;text-align:left;background:#ffffff12;padding:10px 12px;border-radius:12px;min-height:44px;font-size:15px;cursor:pointer}
+.opts input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+textarea{width:100%;font:13px/1.4 "Courier New",monospace;background:#fffdf5;color:#222;border-radius:8px;padding:10px;border:0}
+.rules ol{margin:0;padding-left:20px}
+.card{box-shadow:inset 0 0 16px -3px var(--c),0 3px 0 #0006}
+#acts .go,.opt,.row button{color:#06140b}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="ht" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".55" fill="#39ff6a" opacity=".18"/></pattern><symbol id="a-bg" viewBox="0 0 50 70" preserveAspectRatio="xMidYMid slice"><rect width="50" height="70" fill="#0f0a24"/><rect width="50" height="70" fill="url(#ht)"/><g fill="none" stroke-width=".9" stroke-linecap="round" opacity=".55"><path d="M2 8l4-3 3 4 4-4M38 4l3 5 3-5 3 5M3 60l5 4 4-5 4 5M36 62l4-4 3 5 4-4" stroke="#39ff6a"/><path d="M44 18l-3 6h4l-3 6M6 30l-3 6h4l-3 6" stroke="#2fd0ff"/><circle cx="44" cy="46" r="3" stroke="#ffe23d"/><path d="M44 43v6M41 46h6" stroke="#ffe23d"/><circle cx="7" cy="18" r="2.4" stroke="#ff2d95"/><path d="M20 3l3 5h-6zM26 66l3-5h-6z" stroke="#a64dff"/></g></symbol><filter id="ink" x="-15%" y="-15%" width="130%" height="130%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="d"/><feFlood flood-color="#000"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter><symbol id="a-fox" viewBox="0 0 64 64"><path d="M8 20q24-18 48 0q-6 16-24 16T8 20z" fill="#ff2d95"/><path d="M15 21q17-9 34 0q-6 9-17 9t-17-9z" fill="#12061f"/><path d="M19 21l2 4 2-4 2 4 2-4 2 4 2-4 2 4 2-4 2 4 2-4 2 4 2-4" stroke="#fff0dc" stroke-width="1.4" fill="none"/><path d="M30 27q-3 16 8 21t3 13q-5 4-10-1" stroke="#ff6fae" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M30 30q-2 12 6 17" stroke="#c2407e" stroke-width="1.5" fill="none"/></symbol><symbol id="a-owl" viewBox="0 0 64 64"><rect x="24" y="48" width="16" height="12" fill="#1f9a4a"/><path d="M26 52h12M28 50v4M32 50v4M36 50v4" stroke="#12061f"/><rect x="16" y="10" width="32" height="38" rx="6" fill="#39ff6a"/><path d="M14 16q18-12 36 0V8H14z" fill="#12061f"/><path d="M19 20h16M21 18v4M25 18v4M29 18v4M33 18v4" stroke="#12061f" stroke-width="1.4"/><circle cx="25" cy="30" r="5" fill="#fff0dc"/><circle cx="40" cy="31" r="3" fill="#fff0dc"/><circle cx="26" cy="31" r="2" fill="#ff2d95"/><circle cx="40" cy="31.5" r="1.3" fill="#ff2d95"/><path d="M21 41h22" stroke="#12061f" stroke-width="2.2"/><path d="M24 41l2 5 2-5M36 41l2 5 2-5" fill="#fff0dc"/><rect x="8" y="36" width="8" height="6" rx="1" fill="#c0c6d8"/><rect x="48" y="36" width="8" height="6" rx="1" fill="#c0c6d8"/></symbol><symbol id="a-frog" viewBox="0 0 64 64"><path d="M8 56q-2-26 14-34 10-12 22-4 14 6 12 22 6 8 0 16z" fill="#39ff6a"/><path d="M14 56v6M40 56v7M52 55v4" stroke="#39ff6a" stroke-width="4" stroke-linecap="round"/><g opacity=".55"><circle cx="46" cy="32" r="4" fill="#fff0dc"/><path d="M14 34l9-3" stroke="#fff0dc" stroke-width="2.5"/></g><ellipse cx="31" cy="42" rx="13" ry="8" fill="#12061f"/><path d="M22 40q9 6 18 0" stroke="#ff2d95" stroke-width="2" fill="none"/><circle cx="25" cy="24" r="4" fill="#fff0dc"/><circle cx="38" cy="21" r="5" fill="#fff0dc"/><circle cx="26" cy="25" r="1.8" fill="#12061f"/><circle cx="39" cy="22" r="2.2" fill="#12061f"/></symbol><symbol id="a-hawk" viewBox="0 0 64 64"><path d="M50 31l14-9v18z" fill="#2fd0ff" opacity=".85"/><path d="M16 24l-7-9h10l5 9zM16 38l-7 9h10l5-9z" fill="#a64dff"/><path d="M22 38l-5 15h9l3-15z" fill="#12061f"/><rect x="12" y="23" width="28" height="16" rx="8" fill="#ff2d95"/><rect x="38" y="26" width="9" height="10" fill="#a64dff"/><rect x="46" y="24" width="5" height="14" rx="1" fill="#ffe23d"/><circle cx="22" cy="31" r="3.5" fill="#fff0dc"/><path d="M28 27h8M28 31h8M28 35h8" stroke="#c2407e" stroke-width="1.5"/></symbol><symbol id="a-mouse" viewBox="0 0 64 64"><rect x="16" y="12" width="32" height="46" rx="6" fill="#2fd0ff" opacity=".3" stroke="#bff3ff" stroke-width="1.5"/><rect x="14" y="5" width="36" height="9" rx="2" fill="#ffe23d"/><path d="M22 9h2M30 9h2M38 9h2" stroke="#12061f" stroke-width="2"/><circle cx="32" cy="23" r="3.8" fill="#f2b6a0"/><path d="M30.5 24.5h3" stroke="#12061f"/><path d="M32 27v8M32 29l-6-5M32 29l6-5M32 35l-3 6M32 35l3 6" stroke="#f2b6a0" stroke-width="2" stroke-linecap="round"/><rect x="20" y="44" width="24" height="10" fill="#fff0dc"/><text x="32" y="51.5" font-size="6" text-anchor="middle" font-family="monospace" font-weight="700" fill="#d81b4a">No.13</text></symbol><symbol id="a-acorn" viewBox="0 0 64 64"><path d="M22 62C14 40 26 20 44 18c8-1 10 8 4 11-4 2-7-2-5-4" stroke="#b0287a" stroke-width="11" fill="none" stroke-linecap="round"/><g fill="#ffc2dd"><circle cx="24" cy="54" r="2.4"/><circle cx="21" cy="44" r="2.4"/><circle cx="23" cy="34" r="2.2"/><circle cx="29" cy="26" r="2"/><circle cx="37" cy="21" r="1.8"/></g><path d="M18 50q-1-8 1-14" stroke="#ff7ab8" stroke-width="1.5" fill="none" opacity=".7"/></symbol><symbol id="a-mush" viewBox="0 0 64 64"><g stroke="#8a6a4a" stroke-width="5.5" stroke-linecap="round" fill="none"><path d="M22 36L15 18"/><path d="M29 33L27 11"/><path d="M36 33L38 11"/><path d="M43 36L50 19"/><path d="M45 46l11-6"/></g><path d="M19 62V42q0-8 7-10h14q7 2 7 10v20z" fill="#8a6a4a"/><path d="M15 18l-4-7 6 4M27 11l-2-7 5 6M38 11l1-7 3 7M50 19l3-7 1 8M56 40l7-3-4 6" fill="#fff0dc" stroke="#fff0dc" stroke-width="1.6"/><path d="M24 46l2-3M30 48l1-3M38 46l1-3M26 54l2-2M36 55l1-3" stroke="#3a2818" stroke-width="1.2"/><path d="M22 28l2 1M30 24l2 1M37 24l2 1" stroke="#5a4030" stroke-width="2"/></symbol><symbol id="a-fly" viewBox="0 0 64 64"><path d="M28 63q-10-20 6-36" stroke="#39ff6a" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M27 58q-6-12 2-24" stroke="#1f9a4a" stroke-width="2" fill="none"/><circle cx="36" cy="19" r="14" fill="#fff0dc"/><path d="M23 17q4 2 5 0M47 27q-3-2-5 1M28 31q1-3 3-2M44 9q-1 3-4 3" stroke="#ff2d95" stroke-width="1.2" fill="none"/><circle cx="38" cy="19" r="6.5" fill="#2fd0ff"/><circle cx="38" cy="19" r="3.2" fill="#12061f"/><circle cx="36" cy="17" r="1.4" fill="#fff"/></symbol><symbol id="a-lamp" viewBox="0 0 64 64"><path d="M26 22V7M40 22l7-12" stroke="#2fd0ff" stroke-width="5" stroke-linecap="round"/><path d="M33 20V5" stroke="#ff2d95" stroke-width="6" stroke-linecap="round"/><path d="M32 60C14 50 10 34 16 24c4-8 12-8 16-2 4-6 14-6 18 2 6 12-2 28-18 36z" fill="#d81b4a"/><path d="M20 30q2-6 8-6" stroke="#ff8fb0" stroke-width="2.4" fill="none"/><path d="M30 30q4 10-2 20M38 32q-2 8 4 14M24 38q4 2 6 0" stroke="#7a0a2a" stroke-width="1.6" fill="none"/></symbol><symbol id="a-oak" viewBox="0 0 64 64"><path d="M22 62h20l-4-8H26z" fill="#6a6f86"/><path d="M32 56V22" stroke="#c0c6d8" stroke-width="4"/><circle cx="32" cy="19" r="5.5" fill="#ffe23d"/><path d="M46 1l-13 15h8l-11 15 20-19h-8z" fill="#2fd0ff"/><path d="M21 14l-7-3M23 23l-8 2M42 26l7 3" stroke="#ffe23d" stroke-width="2"/></symbol><symbol id="a-pond" viewBox="0 0 64 64"><path d="M32 6V1" stroke="#c0c6d8" stroke-width="2.5"/><path d="M19 6h26v27q0 6-6 6H25q-6 0-6-6z" fill="#39ff6a" stroke="#bff3ff" stroke-width="1.5"/><rect x="23" y="12" width="18" height="8" fill="#fff0dc"/><text x="32" y="18.4" font-size="5.5" text-anchor="middle" font-family="monospace" font-weight="700" fill="#12061f">FEED</text><path d="M32 39q0 8-10 10t0 8 14 2" stroke="#bff3ff" stroke-width="2.5" fill="none"/><circle cx="37" cy="59" r="3" fill="#39ff6a"/></symbol><symbol id="a-jar" viewBox="0 0 64 64"><rect x="12" y="4" width="40" height="56" fill="#fff0dc"/><ellipse cx="32" cy="16" rx="10" ry="6.5" fill="#fff" stroke="#12061f" stroke-width="2"/><circle cx="32" cy="16" r="4" fill="#ff2d95"/><circle cx="32" cy="16" r="1.8" fill="#12061f"/><g fill="#12061f" font-family="monospace" font-weight="700" text-anchor="middle"><text x="32" y="33" font-size="8">R U N</text><text x="32" y="43" font-size="6">G E T O U T</text><text x="32" y="52" font-size="4.4">I T S E E S Y O U</text></g></symbol><symbol id="a-keeper" viewBox="0 0 64 64"><path d="M22 42q-6 10-12 20" stroke="#ff2d95" stroke-width="3.5" fill="none"/><path d="M42 42q6 10 12 20" stroke="#2fd0ff" stroke-width="3.5" fill="none"/><g transform="rotate(-22 22 30)"><rect x="18" y="20" width="9" height="22" rx="2" fill="#ff2d95"/><path d="M18 20l4.5-12 4.5 12z" fill="#c0c6d8"/></g><g transform="rotate(22 42 30)"><rect x="37" y="20" width="9" height="22" rx="2" fill="#2fd0ff"/><path d="M37 20l4.5-12 4.5 12z" fill="#c0c6d8"/></g><path d="M32 10l-7-6M32 10l7-7M32 10V1M32 10l-10 2M32 10l10 1" stroke="#ffe23d" stroke-width="2.2"/></symbol><symbol id="a-spirit0" viewBox="0 0 64 64"><g stroke="#ff8fc0" stroke-width="3" fill="none" stroke-linecap="round"><path d="M20 40q-9 8-13 20l-3 2"/><path d="M26 43q-4 10-6 18"/><path d="M38 43q4 10 6 18"/><path d="M44 40q9 8 13 20l3 2"/></g><g transform="translate(4 -6) scale(.88)"><path d="M14 32c-4-10 4-20 12-18 4-6 14-6 18 0 8-2 14 8 10 16 4 8-4 16-12 14-4 6-16 6-20 0-8 2-12-6-8-12z" fill="#ff8fc0"/><path d="M22 20q4 4 0 8t4 8M32 16q-4 6 2 10t-2 10M42 20q-4 4 0 8t-4 8M18 34q6-2 8 2M40 36q6 0 8-4M32 14v34" stroke="#c2407e" stroke-width="1.6" fill="none"/></g><circle cx="27" cy="26" r="2" fill="#12061f"/><circle cx="37" cy="26" r="2" fill="#12061f"/></symbol><symbol id="a-spirit1" viewBox="0 0 64 64"><circle cx="32" cy="35" r="25" fill="#2fd0ff" opacity=".28" stroke="#bff3ff" stroke-width="1.6"/><ellipse cx="32" cy="11" rx="12" ry="2.6" fill="none" stroke="#bff3ff" stroke-width="1.6"/><path d="M13 47q19 9 38 0v4q-19 11-38 0z" fill="#ffe23d"/><path d="M40 47v-9h2v2h2v-2h2v2h2v-2h1v9z" fill="#a64dff"/><g transform="translate(12 10) scale(.62)"><path d="M14 32c-4-10 4-20 12-18 4-6 14-6 18 0 8-2 14 8 10 16 4 8-4 16-12 14-4 6-16 6-20 0-8 2-12-6-8-12z" fill="#ff8fc0"/><path d="M22 20q4 4 0 8t4 8M32 16q-4 6 2 10t-2 10M42 20q-4 4 0 8t-4 8M18 34q6-2 8 2M40 36q6 0 8-4M32 14v34" stroke="#c2407e" stroke-width="1.6" fill="none"/></g><g fill="none" stroke="#bff3ff"><circle cx="46" cy="22" r="2"/><circle cx="50" cy="15" r="1.4"/><circle cx="18" cy="20" r="1.6"/></g></symbol><symbol id="a-spirit2" viewBox="0 0 64 64"><rect x="17" y="49" width="30" height="13" rx="2" fill="#7a4a2a"/><path d="M21 53h12M21 57h12" stroke="#12061f" stroke-width="1.5"/><circle cx="41" cy="55.5" r="3" fill="#ffe23d"/><g transform="translate(2 -2) scale(.94)"><path d="M14 32c-4-10 4-20 12-18 4-6 14-6 18 0 8-2 14 8 10 16 4 8-4 16-12 14-4 6-16 6-20 0-8 2-12-6-8-12z" fill="#ff8fc0"/><path d="M22 20q4 4 0 8t4 8M32 16q-4 6 2 10t-2 10M42 20q-4 4 0 8t-4 8M18 34q6-2 8 2M40 36q6 0 8-4M32 14v34" stroke="#c2407e" stroke-width="1.6" fill="none"/></g><path d="M4 8l9 8-5 2 9 9M60 6l-9 9 5 2-8 9M2 40l8-2-2 5 9-1M62 40l-8-2 2 5-9-1" stroke="#2fd0ff" stroke-width="2.4" fill="none" stroke-linejoin="round"/></symbol><symbol id="a-spirit3" viewBox="0 0 64 64"><path d="M5 28v24M3 28v7M7 28v7" stroke="#c0c6d8" stroke-width="1.6"/><path d="M60 28v24" stroke="#c0c6d8" stroke-width="2.8"/><ellipse cx="32" cy="47" rx="25" ry="10" fill="#fff0dc" stroke="#2fd0ff" stroke-width="2"/><ellipse cx="32" cy="46" rx="17" ry="6" fill="none" stroke="#bcd0ff"/><g transform="translate(11 3) scale(.66)"><path d="M14 32c-4-10 4-20 12-18 4-6 14-6 18 0 8-2 14 8 10 16 4 8-4 16-12 14-4 6-16 6-20 0-8 2-12-6-8-12z" fill="#ff8fc0"/><path d="M22 20q4 4 0 8t4 8M32 16q-4 6 2 10t-2 10M42 20q-4 4 0 8t-4 8M18 34q6-2 8 2M40 36q6 0 8-4M32 14v34" stroke="#c2407e" stroke-width="1.6" fill="none"/></g><path d="M26 34l6 9 6-9z" fill="#ff2d95"/><path d="M48 16q8-8 12 2" stroke="#ffe23d" stroke-width="1.6" fill="none"/><path d="M58 18h4M58 21h4" stroke="#c0c6d8" stroke-width="1.6"/></symbol><symbol id="a-coupon" viewBox="0 0 64 64"><rect x="4" y="32" width="56" height="16" rx="7" fill="#f2b6a0"/><path d="M6 40h52" stroke="#d81b4a" stroke-width="2.2"/><path d="M12 34l4 12M22 34l4 12M32 34l4 12M42 34l4 12" stroke="#12061f" stroke-width="2"/><path d="M44 8l15 15" stroke="#c0c6d8" stroke-width="2.6"/><ellipse cx="45.5" cy="9.5" rx="1.6" ry=".8" fill="#12061f" transform="rotate(45 45.5 9.5)"/><path d="M59 23q-4 11-11 12" stroke="#39ff6a" stroke-width="1.6" fill="none"/></symbol><symbol id="a-ouija" viewBox="0 0 64 64"><path d="M2 30h60" stroke="#12061f" stroke-width="5"/><circle cx="20" cy="30" r="13" fill="#fff0dc" stroke="#c0c6d8" stroke-width="4"/><circle cx="44" cy="30" r="13" fill="#fff0dc" stroke="#c0c6d8" stroke-width="4"/><g fill="none" stroke="#a64dff" stroke-width="1.9"><path d="M20 30a2 2 0 1 1 2-2a4 4 0 1 1-6 4a6 6 0 1 1 10-6a8 8 0 1 1-12 9"/><path d="M44 30a2 2 0 1 1 2-2a4 4 0 1 1-6 4a6 6 0 1 1 10-6a8 8 0 1 1-12 9"/></g></symbol><symbol id="a-skey" viewBox="0 0 64 64"><path d="M14 24q11-12 22 0" stroke="#12061f" stroke-width="3" fill="none"/><rect x="8" y="24" width="34" height="28" rx="4" fill="#ffe23d"/><path d="M14 42a11 11 0 0 1 22 0z" fill="#fff0dc"/><path d="M25 42l7-8" stroke="#d81b4a" stroke-width="2"/><path d="M42 42q10 0 12-16" stroke="#12061f" stroke-width="2.2" fill="none"/><rect x="50" y="9" width="8" height="17" rx="3" fill="#c0c6d8"/><path d="M58 6l3-3M60 12h4M56 3l1-3" stroke="#39ff6a" stroke-width="1.6"/></symbol><symbol id="a-hosp" viewBox="0 0 64 64"><path d="M30 0q-2 14 2 26M37 2q2 12-1 24" stroke="#ff8fc0" stroke-width="2.4" fill="none"/><path d="M14 26h36l-4 32H18z" fill="#9aa3b8"/><ellipse cx="32" cy="26" rx="18" ry="4.5" fill="#c0c6d8"/><ellipse cx="32" cy="26.5" rx="14" ry="2.8" fill="#ff8fc0"/><path d="M16 38h32M17 48h30" stroke="#6a6f86" stroke-width="1.6"/></symbol><symbol id="a-paw" viewBox="0 0 64 64"><path d="M10 58q0-20 16-28l10-14q14 0 18 12-6-2-12 4 10 0 14 8-12 6-22 0-6 10-14 18z" fill="#ff7a1a"/><path d="M26 30l6 6M18 44l6 4" stroke="#12061f" stroke-width="1.6"/><path d="M20 52l3 3M24 50l3 3M28 47l3 3" stroke="#12061f" stroke-width="1.4"/><circle cx="14" cy="56" r="4" fill="#39ff6a"/><circle cx="20" cy="60" r="2.6" fill="#39ff6a"/></symbol></defs></svg>
+<div id="app">
+  <header><h1>Atomic Leftovers</h1><span class="meta" id="rnd"></span><button class="ghost" id="bHelp">Help</button><button class="ghost" id="bLog">Log</button><button class="ghost" id="bNew">New</button></header>
+  <button id="ev" hidden></button>
+  <section id="opps"></section>
+  <section id="table">
+    <button class="stack" id="deckBtn" aria-label="Draw two from the parts crate"><div class="deck" id="deckN">0</div><small>Parts crate</small></button>
+    <button class="stack" id="p0" aria-label="Take from discard crate 1"></button>
+    <button class="stack" id="p1" aria-label="Take from discard crate 2"></button>
+  </section>
+  <div id="log"></div>
+  <section id="me">
+    <div id="stat"></div>
+    <div id="hint"></div>
+    <div id="played"></div>
+    <div id="hand"></div>
+    <div id="acts">
+      <button id="bPlay">Play pair</button>
+      <button id="bStop" class="warm">IT’S ALIVE!</button>
+      <button id="bDare" class="warm">Pull the Lever!</button>
+      <button id="bEnd" class="go">End turn</button>
+    </div>
+  </section>
+</div>
+
+<div id="modal" hidden><div class="box"><h2 id="mt"></h2><div id="mb"></div><div id="mo"></div></div></div>
+
+<div id="setup" hidden><div class="box">
+  <div class="moon">PARTS! PARTS! PARTS!<small>Still twitching · No refunds · 1958</small></div>
+  <h2 class="title">Atomic Leftovers</h2>
+  <p>The creature features are over and the leftovers ended up at a midnight swap meet behind the drive-in. Scavenge still-twitching parts and build the best monster before dawn.</p>
+  <p class="meta">How many rival mad scientists?</p>
+  <div class="row"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button></div>
+  <div class="opts">
+    <label><input type="checkbox" id="optX"><span><b>Extra parts</b> · surgical stitches, hypno goggles, a Geiger counter, a spit bucket and a regrowing claw</span></label>
+    <label><input type="checkbox" id="optE"><span><b>Tonight’s Feature events</b> · a new rule twist each round</span></label>
+  </div>
+  <div class="row"><button class="ghost2" id="bTut">Tutorial</button><button class="ghost2" id="bSheet">Cheat sheet</button></div>
+</div></div>
+
+<script>
+{
+const T={
+ fox:{n:8,name:'Long Tongue',tag:'Slurp',kind:'duo',q:'Pair → take any card from a discard crate',d:'Pair: a freakishly long tongue reaches into a discard crate and slurps out any card you like.'},
+ owl:{n:7,name:'Spare Head',tag:'Extra turn',kind:'duo',q:'Pair → take another turn',d:'Pair: take another full turn. Two heads are better than one.'},
+ frog:{n:7,name:'Hungry Ooze',tag:'Draw',kind:'duo',q:'Pair → draw the top card of the crate',d:'Pair: draw the top card of the parts crate. It grows when you feed it.'},
+ hawk:{n:4,name:'Shrink Ray',tag:'Bottle',kind:'duo',q:'+ Specimen Jar → steal a random card',d:'With a Specimen Jar: shrink a random card from a rival and bottle it for yourself.'},
+ mouse:{n:4,name:'Specimen Jar',tag:'Bottle',kind:'duo',q:'+ Shrink Ray → steal a random card',d:'With a Shrink Ray: shrink a random card from a rival and bottle it for yourself.'},
+ acorn:{n:6,name:'Tentacle',tag:'0·2·4·6·8·10',kind:'set',q:'1–6 owned → 0·2·4·6·8·10',d:'0/2/4/6/8/10 pts for 1–6. One wiggles, six is a sea monster.'},
+ mush:{n:5,name:'Clawed Hand',tag:'0·3·6·9·12',kind:'set',q:'1–5 owned → 0·3·6·9·12',d:'0/3/6/9/12 pts for 1–5. Still twitching.'},
+ fly:{n:3,name:'Eyestalk',tag:'1·3·5',kind:'set',q:'1–3 owned → 1·3·5',d:'1/3/5 pts for 1–3. It’s watching.'},
+ lamp:{n:2,name:'Anatomical Heart',tag:'0·5',kind:'set',q:'1–2 owned → 0·5',d:'0/5 pts for 1–2. One is just a heart; two and it’s unkillable.'},
+ oak:{n:1,name:'Lightning Rod',tag:'+1 per Head',kind:'mult',q:'+1 per Spare Head',d:'+1 pt per Spare Head. Give it a jolt.'},
+ pond:{n:1,name:'Feeding Tube',tag:'+1 per Ooze',kind:'mult',q:'+1 per Hungry Ooze',d:'+1 pt per Hungry Ooze.'},
+ jar:{n:1,name:'Eye Chart',tag:'+2 per Eyestalk',kind:'mult',q:'+2 per Eyestalk',d:'+2 pts per Eyestalk. Read the bottom line.'},
+ keeper:{n:1,name:'Jumper Cables',tag:'+3 per Heart',kind:'mult',q:'+3 per Anatomical Heart',d:'+3 pts per Anatomical Heart. Clear!'},
+ spirit:{n:4,name:'Weird Brain',tag:'Glow',kind:'spirit',q:'Scores a glow-colour group · all 4 form the Hive Mind',d:'Four different brains: Walking, Fishbowl, Electric and On a Dinner Plate. Each scores 1 pt per card of a different glow colour: your largest group, then the next largest. Hold all 4 and they form THE HIVE MIND (instant win).'},
+ coupon:{n:3,x:1,name:'Surgical Stitch',tag:'Trio +2',kind:'extra',q:'Play with a pair → trio worth 3, power cancelled',d:'Play it together with a pair to stitch a trio worth 3 pts instead of 1. The pair’s power is cancelled. Worth nothing in hand.'},
+ ouija:{n:2,x:1,name:'Hypno Goggles',tag:'Hypnotise',kind:'duo',q:'+ Shrink Ray → rivals may only draw from the crate until your next turn',d:'With a Shrink Ray (1 pt): hypnotise every rival. Until your next turn they can only draw from the parts crate, and can’t play pairs or end the round.'},
+ skey:{n:1,x:1,name:'Geiger Counter',tag:'Scan 5',kind:'duo',q:'+ Long Tongue → look at the top 5, keep 1',d:'With a Long Tongue (1 pt): scan the top 5 cards of the parts crate, keep 1, shuffle the rest back.'},
+ hosp:{n:1,x:1,name:'Spit Bucket',tag:'+1 per Tongue',kind:'mult',q:'+1 per Long Tongue',d:'+1 pt per Long Tongue.'},
+ paw:{n:1,x:1,name:'Regrowing Claw',tag:'Wild',kind:'wild',q:'Fills one gap in a set you started',d:'Counts as one more card in a set you already started (tentacles, hands, eyestalks or hearts). It just keeps growing back.'}
+};
+const BR=['Walking Brain','Fishbowl Brain','Electric Brain','Brain on a Plate'];
+const nm=c=>c.t==='spirit'?BR[c.v||0]:T[c.t].name;
+const EV={
+ rain:{name:'Tentacle Tuesday',d:'Every Tentacle scores a flat 2.'},
+ termites:{name:'Torch Mob',d:'The villagers scared the hands stiff: every Clawed Hand scores only 1.'},
+ blackout:{name:'Power Outage at the Lab',d:'Weird Brains score nothing (all 4 still wins).'},
+ seance:{name:'Full Moon',d:'Hold 3 Weird Brains to form the Hive Mind and win instantly.'},
+ early:{name:'Night Shift',d:'You need 10+ points to end the round.'},
+ nohaggle:{name:'No Turning Back',d:'Nobody can shout IT’S ALIVE!. Only Pull the Lever ends the round.'},
+ estate:{name:'Radiation Leak',d:'From the parts crate, draw 3 and keep 1. The others go one on each discard crate.'},
+ rewind:{name:'Feeding Frenzy',d:'Hungry Ooze pairs draw 2 cards instead of 1.'},
+ twofer:{name:'Double Feature',d:'Shrink Ray + Specimen Jar bottles 2 random cards.'},
+ nosy:{name:'Blood Drive',d:'When you put a set card (tentacle, hand, eyestalk, heart) on a crate, draw the top card of the parts crate.'},
+ match:{name:'Glow in the Dark',d:'If both discard crates show the same glow colour when you end your turn, take one of them.'}
+};
+const ORDER=Object.keys(T),COL=['purple','yellow','green','blue','pink','orange'],MAXS={acorn:6,mush:5,fly:3,lamp:2};
+const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+let G=null,busy=false;
+
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const ev=t=>!!(G&&G.event===t);
+const need=()=>ev('early')?10:7;
+const makeDeck=()=>{const d=[];let id=0;ORDER.forEach((t,k)=>{if(T[t].x&&!G.opts.x)return;for(let i=0;i<T[t].n;i++)d.push({id:id++,t,v:i,c:t==='spirit'||t==='paw'?'white':COL[(i+k*2)%6]})});return shuffle(d)};
+const cnt=(cs,t)=>cs.filter(c=>c.t===t).length;
+const all=p=>p.hand.concat(p.played.flat());
+const cur=()=>G.players[G.cur];
+const hypnotised=()=>!!(G.spook&&G.spook.by!==G.cur);
+const colors=cs=>{const m={};cs.forEach(c=>{if(c.c!=='white')m[c.c]=(m[c.c]||0)+1});return Object.values(m).sort((a,b)=>b-a)};
+const colorBonus=cs=>colors(cs)[0]||0;
+function core(cs){
+ const n=t=>cnt(cs,t),a=n('acorn'),m=n('mush'),f=n('fox');
+ let dp=0;for(let u=0;u<=Math.min(n('skey'),f);u++)dp=Math.max(dp,u+((f-u)>>1));
+ let s=dp+(n('owl')>>1)+(n('frog')>>1)+Math.min(n('hawk'),n('mouse')+n('ouija'));
+ s+=2*cs.filter(c=>c.t==='coupon'&&c.on).length;
+ s+=ev('rain')?a*2:a?(a-1)*2:0;
+ s+=ev('termites')?m:m?(m-1)*3:0;
+ s+=[0,1,3,5][n('fly')];s+=[0,0,5][n('lamp')];
+ if(n('oak'))s+=n('owl');if(n('pond'))s+=n('frog');if(n('jar'))s+=2*n('fly');if(n('keeper'))s+=3*n('lamp');if(n('hosp'))s+=f;
+ const k=n('spirit');if(k&&!ev('blackout')){const cl=colors(cs);for(let i=0;i<k;i++)s+=cl[i]||0}
+ return s}
+function score(cs){let s=core(cs);if(cnt(cs,'paw'))for(const t in MAXS){const k=cnt(cs,t);if(k&&k<MAXS[t])s=Math.max(s,core(cs.concat({t,c:'white'})))}return s}
+function val(cs){
+ const n=t=>cnt(cs,t);let v=score(cs);
+ ['fox','owl','frog'].forEach(t=>v+=(n(t)%2)*.45);
+ v+=Math.abs(n('hawk')-n('mouse')-n('ouija'))*.4+n('skey')*.4+n('paw')+cs.filter(c=>c.t==='coupon'&&!c.on).length*.8;
+ if(n('acorn')===1)v+=.6;if(n('mush')===1)v+=.8;if(n('lamp')===1)v+=1.6;
+ if(n('oak')&&!n('owl'))v+=.5;if(n('pond')&&!n('frog'))v+=.5;if(n('jar')&&!n('fly'))v+=.8;if(n('keeper')&&!n('lamp'))v+=.8;if(n('hosp')&&!n('fox'))v+=.5;
+ v+=n('spirit')*1.2+colorBonus(cs)*.15;
+ return v}
+const pairOf=(a,b)=>{const k=[a.t,b.t].sort().join();return a.t===b.t&&['fox','owl','frog'].includes(a.t)?a.t:k==='hawk,mouse'?'steal':k==='hawk,ouija'?'spook':k==='fox,skey'?'basement':null};
+const playable=cs=>{
+ if(cs.length===2)return pairOf(cs[0],cs[1]);
+ if(cs.length===3){const r=cs.filter(c=>c.t!=='coupon');return r.length===2&&pairOf(r[0],r[1])?'trio':null}
+ return null};
+const lbl=c=>nm(c);
+const art=(t,v)=>`<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#a-${t==='spirit'?'spirit'+(v||0):t}" filter="url(#ink)"/></svg>`;
+const cardHTML=(c,x='')=>`<div class="card ${c.c} ${x}" data-id="${c.id}" tabindex="0" role="button" aria-label="${nm(c)}, ${c.c} glow"><svg class="bg" aria-hidden="true"><use href="#a-bg"/></svg><b>${art(c.t,c.v)}</b><span>${nm(c)}</span><i>${T[c.t].tag}</i></div>`;
+const mini=c=>`<span class="mini ${c.c}" title="${nm(c)}">${art(c.t,c.v)}</span>`;
+const sortHand=h=>h.sort((a,b)=>ORDER.indexOf(a.t)-ORDER.indexOf(b.t)||COL.indexOf(a.c)-COL.indexOf(b.c));
+const who=p=>p.ai?p.name:'You';
+function log(s){G.log.push(s);if(G.log.length>3000)G.log.shift()}
+
+function ask(title,body,opts){
+ return new Promise(res=>{
+  $('mt').textContent=title;$('mb').innerHTML=body;
+  $('mo').innerHTML=opts.map((o,i)=>`<button class="${o.cls||'opt'}" data-i="${i}">${o.html}</button>`).join('');
+  $('modal').hidden=false;
+  $('mo').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('modal').hidden=true;res(opts[b.dataset.i].val)};
+ })}
+const tableOpt=i=>({html:`Crate ${i+1}${cardHTML(G.piles[i].at(-1))}`,val:i,cls:'copt'});
+
+/* ---------- game flow ---------- */
+async function newGame(nOpp,opts){
+ const names=['Dr. Vex','Prof. Mortimer','Madame Ohm'];
+ G={players:[{name:'You',ai:false,hand:[],played:[],total:0}].concat(names.slice(0,nOpp).map(n=>({name:n,ai:true,hand:[],played:[],total:0}))),
+  target:{2:40,3:35,4:30}[nOpp+1],round:0,starter:Math.random()*(nOpp+1)|0,log:[],sel:[],opts,evDeck:[]};
+ $('setup').hidden=true;
+ if(!store.get('al-tut',0))await tutorial();
+ log(`New game: you vs ${names.slice(0,nOpp).join(', ')}. First to ${G.target}.${opts.x?' Extra parts on.':''}${opts.e?' Tonight’s Feature events on.':''}`);
+ newRound()}
+function newRound(){
+ G.round++;G.deck=makeDeck();G.piles=[[G.deck.pop()],[G.deck.pop()]];
+ G.players.forEach(p=>{p.hand=[];p.played=[]});
+ Object.assign(G,{cur:G.starter,dare:null,spook:null,extra:false,phase:'draw',sel:[],summary:null,pending:null,event:null});
+ log(`— Night ${G.round} — ${cur().ai?cur().name+' starts':'You start'}.`);
+ if(G.opts.e){if(!G.evDeck.length)G.evDeck=shuffle(Object.keys(EV));G.event=G.evDeck.pop();log(`Tonight’s Feature: ${EV[G.event].name}. ${EV[G.event].d}`)}
+ startTurn()}
+function startTurn(){
+ if(G.spook&&G.spook.by===G.cur){G.spook=null;log('The hypnosis wears off.')}
+ if(G.dare&&G.cur===G.dare.caller)return endRound({type:'dare',caller:G.cur});
+ if(!G.deck.length){log('The parts crate ran dry. The torch mob arrives. Nobody scores.');return endRound(null)}
+ G.phase='draw';G.sel=[];render();
+ if(cur().ai)aiTurn()}
+function nextTurn(){
+ if(G.extra){G.extra=false;log(`${cur().ai?cur().name+' takes':'You take'} another turn.`)}
+ else G.cur=(G.cur+1)%G.players.length;
+ startTurn()}
+async function endTurn(){
+ const p=cur(),P=G.piles;
+ if(ev('match')&&P[0].length&&P[1].length&&P[0].at(-1).c===P[1].at(-1).c){
+  let i;
+  if(p.ai)i=val(p.hand.concat(P[0].at(-1)))>=val(p.hand.concat(P[1].at(-1)))?0:1;
+  else{busy=true;i=await ask('Glow in the Dark!','Both crates show the same glow colour. Take one.',[0,1].map(tableOpt));busy=false}
+  const c=P[i].pop();p.hand.push(c);sortHand(p.hand);log(`Glow in the Dark: ${p.ai?p.name:'you'} took ${lbl(c)}.`);
+  if(gained(p))return}
+ nextTurn()}
+function gained(p){
+ if(cnt(all(p),'spirit')>=(ev('seance')?3:4)){G.phase='over';G.done=`${who(p)} formed THE HIVE MIND! All four Weird Brains linked.`;log(G.done);G.summary=null;render();showEnd();return true}
+ return false}
+function drawN(){const d=[];while(d.length<(ev('estate')?3:2)&&G.deck.length)d.push(G.deck.pop());return d}
+function takePile(i){
+ const p=cur(),c=G.piles[i].pop();p.hand.push(c);
+ log(`${who(p)} took ${lbl(c)} from discard crate ${i+1}.`);
+ if(!gained(p))G.phase='act'}
+function keepCard(keep,toss=[],piles=[]){
+ const p=cur();p.hand.push(keep);G.pending=null;
+ toss.forEach((c,i)=>G.piles[piles[i]].push(c));
+ log(toss.length?(p.ai?`${p.name} drew ${toss.length+1} and put back ${toss.map(lbl).join(' and ')}.`:`You kept ${lbl(keep)} and put back ${toss.map(lbl).join(' and ')}.`):`${who(p)} drew the last card.`);
+ if(ev('nosy'))toss.forEach(c=>{if(T[c.t].kind==='set'&&G.deck.length){const d=G.deck.pop();p.hand.push(d);log(`Blood Drive: ${p.ai?p.name+' draws a card':'you draw '+lbl(d)}.`)}});
+ if(!gained(p))G.phase='act'}
+
+async function playPair(p,cards,choose){
+ const kind=playable(cards),w=who(p),icons=cards.map(c=>nm(c)).join(' + ');
+ p.hand=p.hand.filter(c=>!cards.includes(c));p.played.push(cards);
+ if(kind==='trio'){cards.find(c=>c.t==='coupon').on=true;log(`${w} played a Surgical Stitch trio (${icons}): worth 3, no power.`)}
+ else if(kind==='owl'){G.extra=true;log(`${w} played ${icons}. Two heads are better than one: extra turn.`)}
+ else if(kind==='frog'){
+  const k=ev('rewind')?2:1,got=[];for(let i=0;i<k&&G.deck.length;i++){const c=G.deck.pop();p.hand.push(c);got.push(c)}
+  log(got.length?`${w} played ${icons} and drew ${p.ai?got.length+' card(s)':got.map(lbl).join(' and ')}. It burps.`:`${w} played ${icons}, but the parts crate is empty.`);gained(p)}
+ else if(kind==='fox'){
+  const pick=await choose.fox();
+  if(pick){const [pi,c]=pick;G.piles[pi].splice(G.piles[pi].indexOf(c),1);p.hand.push(c);log(`${w} played ${icons} and slurped ${lbl(c)} out of crate ${pi+1}.`);gained(p)}
+  else log(`${w} played ${icons}, but the crates are bare.`)}
+ else if(kind==='steal'){
+  const tgt=await choose.steal();
+  if(tgt){for(let i=0;i<(ev('twofer')?2:1)&&tgt.hand.length;i++){const c=tgt.hand.splice(Math.random()*tgt.hand.length|0,1)[0];p.hand.push(c);
+   log(!p.ai?`You shrank ${tgt.name}’s ${lbl(c)} and bottled it!`:!tgt.ai?`${p.name} shrank your ${lbl(c)} and bottled it!`:`${p.name} bottled a card from ${tgt.name}.`)}gained(p)}
+  else log(`${w} played ${icons}, but nobody had anything to bottle.`)}
+ else if(kind==='spook'){G.spook={by:G.cur};log(`${w} played ${icons}. Everyone else is hypnotised: box draws only, no pairs, no ending the round until ${p.ai?p.name+"'s":'your'} next turn.`)}
+ else if(kind==='basement'){
+  const top=G.deck.splice(-5);
+  if(!top.length)log(`${w} played ${icons}, but the basement is empty.`);
+  else{const c=await choose.basement(top);top.splice(top.indexOf(c),1);G.deck.push(...top);shuffle(G.deck);p.hand.push(c);
+   log(`${w} played ${icons} and ran the Geiger counter over the crate${p.ai?'':`, coming back with ${lbl(c)}`}.`);gained(p)}}
+ sortHand(p.hand)}
+const stealTargets=p=>G.players.filter((o,i)=>o!==p&&o.hand.length&&!(G.dare&&G.dare.caller===i));
+
+function callStop(){G.extra=false;log(`${cur().ai?cur().name+' shouts':'You shout'} “IT’S ALIVE!”`);endRound({type:'stop',caller:G.cur})}
+function callDare(){
+ G.extra=false;G.dare={caller:G.cur};
+ log(`${cur().ai?cur().name+' pulls':'You pull'} THE LEVER! Those parts are locked in. Everyone else gets one last turn.`);
+ G.cur=(G.cur+1)%G.players.length;startTurn()}
+
+function endRound(info){
+ G.phase='over';const N=G.players.length;
+ const rows=G.players.map((p,i)=>({p,i,cards:score(all(p)),color:colorBonus(all(p)),gain:0}));
+ let head;
+ if(!info)head='The parts crate ran dry before anyone finished. The torch mob arrives. Nobody scores.';
+ else if(info.type==='stop'){rows.forEach(r=>r.gain=r.cards);head=`${who(rows[info.caller].p)} shouted IT’S ALIVE! Everyone scores their monster.`}
+ else{
+  const c=rows[info.caller],nm=who(c.p),beat=rows.some(r=>r!==c&&r.cards>c.cards);
+  if(!beat){c.gain=c.cards+c.color;rows.forEach(r=>{if(r!==c)r.gain=r.color});head=`${nm} pulled the lever and it worked: full points plus glow bonus. Everyone else gets only their glow bonus.`}
+  else{c.gain=c.color;rows.forEach(r=>{if(r!==c)r.gain=r.cards});head=`${nm} pulled the lever and it mutated wrong: glow bonus only. Everyone else scores their monsters.`}}
+ rows.forEach(r=>r.p.total+=r.gain);
+ log(head+' '+rows.map(r=>`${r.p.name} +${r.gain} (${r.p.total})`).join(', ')+'.');
+ G.starter=info?(info.caller+1)%N:(G.starter+1)%N;
+ G.summary={head,rows:rows.map(r=>({name:r.p.name,cards:r.cards,color:r.color,gain:r.gain,total:r.p.total,hand:sortHand(all(r.p))}))};
+ const max=Math.max(...G.players.map(p=>p.total)),top=G.players.filter(p=>p.total===max);
+ G.done=max>=G.target?`${top.map(who).join(' & ')} ${top.length>1||!top[0].ai?'win':'wins'} with ${max} points!`:null;
+ if(G.done)log(G.done);
+ render();showEnd()}
+
+async function showEnd(){
+ const s=G.summary;let body='';
+ if(s)body=`<div class="receipt"><div class="rc">*** ATOMIC LEFTOVERS ***<br>NIGHT ${G.round} LAB REPORT</div>${G.event?`<p>Event: ${EV[G.event].name}</p>`:''}<p>${s.head}</p>${s.rows.map(r=>`<div class="rl"><b>${r.name.toUpperCase()}</b><b>${r.total} total</b></div><div class="rh">${r.hand.map(mini).join('')||'(empty-handed)'}</div><div class="rl"><span>Points</span><span>${r.cards}</span></div><div class="rl"><span>Glow bonus</span><span>${r.color}</span></div><div class="rl"><span>Torch mob damage</span><span>$0.00</span></div><div class="rl tot"><span>TONIGHT</span><span>+${r.gain}</span></div>`).join('')}<div class="rc">First to ${G.target} wins.<br>NO REFUNDS · NO RETURNS · IT KEEPS GROWING</div></div>`;
+ if(G.done){
+  await ask(G.done.startsWith('You')?'IT’S ALIVE! You win':'Lights out',body+`<p><b>${G.done}</b></p><p>Somewhere, a generator hums.</p>`,[{html:'Play again',val:1}]);
+  $('setup').hidden=false}
+ else{await ask('Lab report',body,[{html:'Next night',val:1}]);newRound()}}
+
+/* ---------- AI ---------- */
+const best=(p,cs)=>cs.reduce((a,b)=>val(p.hand.concat(b))>val(p.hand.concat(a))?b:a);
+async function aiTurn(){
+ if(busy)return;busy=true;const p=cur(),sp=hypnotised();
+ await sleep(700);
+ if(G.phase==='draw'){
+  const base=val(p.hand);let bi=-1,bd=-9;
+  if(!sp)G.piles.forEach((pl,i)=>{if(pl.length){const d=val(p.hand.concat(pl.at(-1)))-base;if(d>bd){bd=d;bi=i}}});
+  if(bi>=0&&(bd>=1.2||G.deck.length<2&&bd>0))takePile(bi);
+  else{const d=drawN();
+   if(d.length<2)keepCard(d[0]);
+   else{const keep=best(p,d),toss=d.filter(c=>c!==keep);
+    keepCard(keep,toss,toss.length===2?[0,1]:[!G.piles[0].length?0:!G.piles[1].length?1:Math.random()*2|0])}}
+  sortHand(p.hand);render();
+  if(G.phase==='over'){busy=false;return}
+  await sleep(650)}
+ const ai={
+  fox:async()=>{let b=null,bd=-9;G.piles.forEach((pl,i)=>pl.forEach(c=>{const d=val(p.hand.concat(c))-val(p.hand);if(d>bd){bd=d;b=[i,c]}}));return b},
+  steal:async()=>stealTargets(p).sort((a,b)=>b.hand.length-a.hand.length)[0]||null,
+  basement:async top=>best(p,top)};
+ for(let again=!sp;again&&G.phase==='act';){
+  again=false;const h=p.hand,f=t=>h.filter(c=>c.t===t),fx=await ai.fox(),cp=f('coupon').slice(0,1);
+  const opts=[
+   [f('frog').slice(0,2),G.deck.length>0],
+   [[f('hawk')[0],f('mouse')[0]],stealTargets(p).length>0],
+   [[f('hawk')[0],f('ouija')[0]],!G.dare],
+   [[f('skey')[0],f('fox')[0]],G.deck.length>1],
+   [f('owl').slice(0,2).concat(cp),G.deck.length>2||cp.length],
+   [f('fox').slice(0,2).concat(cp),cp.length||fx&&val(h.concat(fx[1]))-val(h)>=1.5]];
+  for(const [cards,ok] of opts){
+   if(ok&&cards.every(Boolean)&&playable(cards)){await playPair(p,cards,ai);render();await sleep(800);again=true;break}}}
+ busy=false;
+ if(G.phase==='over')return;
+ const s=score(all(p)),cb=colorBonus(all(p));
+ if(!G.dare&&!sp&&s>=need()){
+  if(s>=10&&cb>=4&&Math.random()<.6||ev('nohaggle')&&s>=need()+2)return callDare();
+  if(!ev('nohaggle')&&(s>=9||Math.random()<.7||G.deck.length<8))return callStop()}
+ endTurn()}
+
+/* ---------- human ---------- */
+const myTurn=()=>G&&!cur().ai&&!busy&&G.phase!=='over';
+async function humanDeck(){
+ if(!myTurn()||G.phase!=='draw')return;busy=true;
+ const d=drawN();G.pending=d;render();
+ if(d.length<2)keepCard(d[0]);
+ else{
+  const keep=await ask('Keep one',d.length>2?'The other two go one on each discard crate.':'The other goes on a discard crate.',d.map(c=>({html:cardHTML(c,'big'),val:c,cls:'copt'})));
+  const toss=d.filter(c=>c!==keep);
+  const piles=toss.length===2?[0,1]:[!G.piles[0].length?0:!G.piles[1].length?1:await ask(`Put back the ${nm(toss[0])}`,'Which discard crate?',[0,1].map(tableOpt))];
+  keepCard(keep,toss,piles)}
+ sortHand(cur().hand);busy=false;render()}
+function humanPile(i){if(!myTurn()||G.phase!=='draw'||hypnotised()||!G.piles[i].length)return;takePile(i);sortHand(cur().hand);render()}
+async function humanPlay(){
+ const p=cur();if(!myTurn()||G.phase!=='act'||hypnotised())return;
+ const cards=G.sel.map(id=>p.hand.find(c=>c.id===id)).filter(Boolean);if(!playable(cards))return;
+ busy=true;G.sel=[];
+ await playPair(p,cards,{
+  fox:async()=>{const ps=[0,1].filter(i=>G.piles[i].length);if(!ps.length)return null;
+   const pi=ps.length===1?ps[0]:await ask('Long Tongues','Which crate should they slurp through?',ps.map(i=>({html:`Crate ${i+1} (${G.piles[i].length})${cardHTML(G.piles[i].at(-1))}`,val:i,cls:'copt'})));
+   const c=await ask(`Crate ${pi+1}`,'Take any one card.',G.piles[pi].slice().reverse().map(c=>({html:cardHTML(c),val:c,cls:'copt'})));return [pi,c]},
+  steal:async()=>{const t=stealTargets(p);if(!t.length)return null;
+   return t.length===1?t[0]:ask('Shrink Ray + Specimen Jar','Who gets bottled?',t.map(o=>({html:`${o.name}<br><small>${o.hand.length} parts</small>`,val:o,cls:'copt'})))},
+  basement:top=>ask('Geiger Counter','Keep one. The rest go back into the parts crate.',top.map(c=>({html:cardHTML(c),val:c,cls:'copt'})))});
+ busy=false;render()}
+
+/* ---------- render ---------- */
+function render(){
+ if(!G)return;
+ const me=G.players[0],mine=cur()===me,sp=hypnotised();
+ $('rnd').textContent=`Night ${G.round} · first to ${G.target}`;
+ $('ev').hidden=!G.event;if(G.event)$('ev').innerHTML=`<b>${EV[G.event].name}</b> · ${EV[G.event].d}`;
+ $('opps').innerHTML=G.players.slice(1).map((p,j)=>{const i=j+1,caller=G.dare&&G.dare.caller===i;
+  return `<div class="opp ${G.cur===i&&G.phase!=='over'?'on':''}"><div class="top"><span>${p.name}</span><em>${p.total}</em></div>
+  ${G.spook&&G.spook.by===i?'<span class="badge">Hypnotising</span>':''}
+  ${caller?`<span class="badge">Lever pulled · ${score(all(p))} pts</span><div class="minis">${p.hand.map(mini).join('')}</div>`:`<div class="backs">${p.hand.map(()=>'<span class="back"></span>').join('')}</div>`}
+  <div class="minis">${p.played.flat().map(mini).join('')}</div></div>`}).join('');
+ $('deckN').textContent=G.deck.length;
+ const canDraw=mine&&G.phase==='draw'&&!busy;
+ $('deckBtn').classList.toggle('glow',canDraw);
+ [0,1].forEach(i=>{const pl=G.piles[i],b=$('p'+i);
+  b.innerHTML=(pl.length?cardHTML(pl.at(-1),'big'):'<div class="slot">empty</div>')+`<small>Crate ${i+1} · ${pl.length}</small>`;
+  b.classList.toggle('glow',canDraw&&!sp&&pl.length>0)});
+ $('log').innerHTML=G.log.slice(-2).map(s=>`<p>${esc(s)}</p>`).join('');
+ const s=score(all(me)),cb=colorBonus(all(me));
+ $('me').classList.toggle('on',mine&&G.phase!=='over');
+ $('stat').innerHTML=`<span>You · <em>${me.total}</em> total</span><span>Points <em>${s}</em> · Glow <em>${cb}</em></span>`;
+ const end=s>=need()&&!G.dare&&!sp;
+ $('hint').textContent=G.phase==='over'?'Round over.':!mine?(G.dare&&G.dare.caller===0?'Your parts are locked in. Waiting…':`${cur().name} is scavenging…`)
+  :sp&&G.phase==='draw'?'Hypnotised! You can only draw from the parts crate this turn.'
+  :sp?'Hypnotised! No pairs or ending the sale. Tap End turn.'
+  :G.phase==='draw'?`${G.dare?'Last turn! ':''}Scavenge: tap the parts crate for ${ev('estate')?'three':'two'} parts, or grab the top of a discard crate.`
+  :`Tap two parts to play a pair${G.opts.x?' (add a Surgical Stitch for a trio)':''}${end?`, or end the round`:''}${G.dare?'. Beat the lever pull!':'.'}`;
+ $('played').innerHTML=me.played.map(g=>`<div class="grp">${g.map(c=>cardHTML(c)).join('')}</div>`).join('');
+ const h=$('hand');h.innerHTML=me.hand.map(c=>cardHTML(c,G.sel.includes(c.id)?'sel':'')).join('');
+ const cs=[...h.children],w=cs[0]?.offsetWidth||0,av=h.clientWidth;
+ if(cs.length>1&&cs.length*w>av){const ml=-(cs.length*w-av)/(cs.length-1);cs.slice(1).forEach(c=>c.style.marginLeft=ml+'px')}
+ const act=mine&&G.phase==='act'&&!busy&&!sp,pl=playable(G.sel.map(id=>me.hand.find(c=>c.id===id)).filter(Boolean));
+ $('bPlay').textContent=pl==='trio'?'Play trio':'Play pair';
+ $('bPlay').disabled=!(act&&pl);
+ $('bStop').disabled=!(act&&end&&!ev('nohaggle'));
+ $('bDare').disabled=!(act&&end);
+ $('bEnd').disabled=!(mine&&G.phase==='act'&&!busy)}
+
+/* ---------- help: tutorial, cheat sheet, rules, log ---------- */
+const ex=(t,c='purple',v)=>cardHTML({id:-1,t,v,c:t==='spirit'||t==='paw'?'white':c});
+async function tutorial(){
+  const S=[
+  ['Welcome to the swap meet',`<p>It’s 1958. The movie monsters lost, and their leftover parts are for sale behind the drive-in. Over several nights, build the most valuable monster. First to 40 / 35 / 30 points (2 / 3 / 4 players) wins.</p><div class="demo">${ex('acorn')}${ex('owl','blue')}${ex('spirit','',2)}</div>`],
+  ['1 · Scavenge',`<p>Every turn starts here. Tap the <b>parts crate</b> to draw two cards, keep one and put the other on a discard crate, <b>or</b> grab the top card of a discard crate.</p><div class="demo"><div class="deck" style="width:var(--cw)">42</div>${ex('mush','green')}${ex('frog','pink')}</div>`],
+  ['2 · Play pairs',`<p>Tap two matching cards, then <b>Play pair</b> to use their power. Played pairs can’t be stolen and still score 1 pt each. Pairs left in your hand score too.</p><div class="demo">${ex('fox','blue')}${ex('fox','pink')}<span>slurp a card from a crate</span></div><div class="demo">${ex('hawk','yellow')}${ex('mouse','green')}<span>bottle a rival’s card</span></div>`],
+  ['3 · Hoard parts',`<p>Tentacles, clawed hands, eyestalks and anatomical hearts are worth more the more you hoard. Lab gear boosts them.</p><div class="demo">${ex('fly','blue')}${ex('fly','pink')}${ex('jar','orange')}<span>3 + 4 = 7 pts</span></div>`],
+  ['4 · Glow and brains',`<p>Every card glows a colour. Your biggest colour group is your <b>glow bonus</b>. Each Weird Brain scores a colour group too, and holding all four forms THE HIVE MIND: you win on the spot.</p><div class="demo">${ex('spirit','',0)}${ex('spirit','',1)}${ex('spirit','',2)}${ex('spirit','',3)}</div>`],
+  ['5 · End the round',`<p>Once your monster is worth 7+ points you may end the round:</p><ul><li><b>IT’S ALIVE!</b> Everyone scores their cards.</li><li><b>Pull the Lever!</b> Your parts are locked in and safe; rivals get one last turn. If nobody beats you, you score points + glow and they only score glow. If someone does, it flips.</li></ul><p>If the parts crate runs dry first, nobody scores.</p>`],
+  ['Optional extras',`<p>Switch these on before a game. <b>Extra parts</b> add 8 cards:</p><div class="demo">${ex('coupon','pink')}${ex('ouija','blue')}${ex('skey','yellow')}${ex('hosp','green')}${ex('paw')}</div><p><b>Tonight’s Feature</b> events flip one rule twist each night, shown in the banner at the top.</p>`],
+  ['You’re ready',`<p>Tap <b>Help</b> any time for the cheat sheet or full rules, and <b>Log</b> to read or copy everything that’s happened.</p>`]];
+ for(let i=0;i<S.length&&i>=0;){
+  const last=i===S.length-1;
+  const r=await ask(S[i][0],S[i][1]+`<p class="meta">${i+1} / ${S.length}</p>`,[...(i?[{html:'Back',val:-1,cls:'opt ghost2'}]:[]),{html:last?'Start playing':'Next',val:1},...(last?[]:[{html:'Skip',val:99,cls:'opt ghost2'}])]);
+  if(r===99)break;i+=r}
+ store.set('al-tut',1)}
+function sheetHTML(){
+ const ts=ORDER.filter(t=>!T[t].x||!G||G.opts.x),e=G&&G.event;
+ return `<div class="rules">${e?`<p class="evp"><b>Tonight: ${EV[e].name}.</b> ${EV[e].d}</p>`:''}
+ <h3>Each turn</h3><ol><li><b>Scavenge:</b> draw 2 from the box, keep 1, put 1 on a crate, or take a crate’s top card.</li><li><b>Pairs</b> (optional): play them for powers.</li><li><b>End the round</b> (optional) with a monster of ${G?need():7}+.</li></ol>
+ <h3>Cards</h3><div class="ref">${ts.map(t=>`<span class="e">${art(t)}</span><span><b>${T[t].name}</b> · ${T[t].q}</span>`).join('')}</div>
+ <h3>Scoring</h3><ul><li>Every pair: 1 pt, played or in hand.</li><li>Glow bonus: parts in your biggest colour group.</li><li><b>IT’S ALIVE!</b> Everyone scores their monster.</li><li><b>Pull the Lever:</b> win = monster + glow (rivals: glow only). Lose = glow only (rivals: full monster). Ties go to the offer.</li></ul></div>`}
+function rulesHTML(){
+ return `<div class="rules"><p>You and 1–3 rival mad scientists scavenge a midnight monster-parts swap meet. Everyone starts empty-handed.</p>
+ <h3>Your turn</h3><ul><li><b>Scavenge:</b> take the top two parts from the parts crate, keep one and put the other face up on a discard crate (an empty crate must be filled first), <i>or</i> grab the top card of either crate.</li>
+ <li><b>Play pairs</b> (optional): lay pairs in front of you for their power. Played pairs can’t be stolen and still score.</li>
+ <li><b>End the round</b> (optional, with a monster of 7+): yell <b>IT’S ALIVE!</b> or make <b>Pull the Lever!</b>.</li></ul>
+ <h3>Ending a round</h3><ul><li><b>IT’S ALIVE!</b> Everyone scores their monster right away.</li>
+ <li><b>Pull the Lever:</b> your parts are locked in, revealed and safe from theft; everyone else gets one last turn. If nobody beats your monster (ties go to you), you score monster + glow bonus and they score only their glow bonus. If someone beats you, you score only your glow bonus and they score their monsters.</li>
+ <li><b>Glow bonus:</b> 1 pt per card of your most common glow colour.</li><li>If the parts crate empties first, the torch mob arrives and nobody scores.</li></ul>
+ <h3>Winning</h3><p>First to 40 / 35 / 30 points (2 / 3 / 4 players) after a round wins. Holding all four Weird Brains forms THE HIVE MIND: instant win.</p>
+ <h3>Cards</h3><div class="ref">${ORDER.map(t=>`<span class="e">${art(t)}</span><span><b>${T[t].name}</b> ×${T[t].n}${T[t].x?' <i>(extra)</i>':''}${T[t].kind==='duo'?' · 1 pt per pair':''}. ${T[t].d}</span>`).join('')}</div>
+ <h3>Tonight’s Feature events (optional)</h3><p>One is flipped at the start of each round and lasts until it ends.</p><ul>${Object.values(EV).map(v=>`<li><b>${v.name}</b>. ${v.d}</li>`).join('')}</ul></div>`}
+async function showLog(){
+ const txt=G&&G.log.length?G.log.join('\n'):'No moves yet.';let msg='',sel=false;
+ for(;;){
+  const pr=ask('Game log',`${msg}<textarea id="logtxt" readonly rows="12" aria-label="Game log">${esc(txt)}</textarea>`,[{html:'Copy log',val:1},{html:'Close',val:0,cls:'opt ghost2'}]);
+  $('logtxt').scrollTop=1e9;if(sel){$('logtxt').focus();$('logtxt').select()}
+  if(!await pr)break;
+  try{await navigator.clipboard.writeText(txt);msg='<p>Copied to your clipboard ✓</p>';sel=false}
+  catch(e){msg='<p>Couldn’t reach the clipboard. The log is selected below: copy it from there.</p>';sel=true}}}
+async function overlay(fn){const s=!$('setup').hidden;$('setup').hidden=true;await fn();if(s)$('setup').hidden=false}
+const sheet=()=>ask('Cheat sheet',sheetHTML(),[{html:'Back to the lab',val:1}]);
+const rules=()=>ask('Full rules',rulesHTML(),[{html:'Got it',val:1}]);
+
+/* ---------- events ---------- */
+$('deckBtn').onclick=humanDeck;
+$('p0').onclick=()=>humanPile(0);$('p1').onclick=()=>humanPile(1);
+$('hand').addEventListener('click',e=>{
+ const c=e.target.closest('.card');if(!c||!myTurn()||G.phase!=='act')return;
+ const id=+c.dataset.id;G.sel=G.sel.includes(id)?G.sel.filter(x=>x!==id):G.sel.concat(id).slice(-3);render()});
+$('hand').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}});
+$('bPlay').onclick=humanPlay;
+$('bStop').onclick=()=>{if(myTurn()&&G.phase==='act'&&!ev('nohaggle'))callStop()};
+$('bDare').onclick=()=>{if(myTurn()&&G.phase==='act')callDare()};
+$('bEnd').onclick=()=>{if(myTurn()&&G.phase==='act')endTurn()};
+$('bHelp').onclick=()=>{if(busy&&!$('modal').hidden)return;overlay(async()=>{const r=await ask('Help','<p>What do you need?</p>',[{html:'Cheat sheet',val:1},{html:'Tutorial',val:2},{html:'Full rules',val:3},{html:'Close',val:0,cls:'opt ghost2'}]);if(r===1)await sheet();if(r===2)await tutorial();if(r===3)await rules()})};
+$('bLog').onclick=()=>overlay(showLog);
+$('ev').onclick=()=>G&&G.event&&ask(`${EV[G.event].name}`,`<p>${EV[G.event].d}</p><p class="meta">Tonight’s Feature for tonight only.</p>`,[{html:'OK',val:1}]);
+$('bNew').onclick=()=>{if(!busy){$('modal').hidden=true;$('setup').hidden=false}};
+$('bTut').onclick=()=>overlay(tutorial);
+$('bSheet').onclick=()=>overlay(sheet);
+const o=store.get('al-opts',{x:false,e:false});$('optX').checked=!!o.x;$('optE').checked=!!o.e;
+['optX','optE'].forEach(id=>$(id).onchange=()=>store.set('al-opts',{x:$('optX').checked,e:$('optE').checked}));
+document.querySelectorAll('#setup [data-n]').forEach(b=>b.onclick=()=>newGame(+b.dataset.n,{x:$('optX').checked,e:$('optE').checked}));
+addEventListener('resize',render);
+
+const start=d=>{
+ if(d&&d.players){G=d;busy=false;G.opts=G.opts||{};G.evDeck=G.evDeck||[];
+  if(G.pending){G.deck.push(...G.pending);G.pending=null}
+  render();
+  if(G.phase==='over')showEnd();else if(cur().ai)aiTurn()}
+ else $('setup').hidden=false};
+window.claude?.hot?.snapshot?.(()=>G);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
