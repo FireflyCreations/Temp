@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Russo+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--deep:#0c0320;--sea:#160636;--panel:#14062e;--card:#221046;--line:#5a2a8a;--sand:#ffd23f;--ink:#ffffff;--mute:#d6b8ff;--coral:#ff2a9d;--coral2:#c4127a}
+:root{color-scheme:dark;--deep:#0e2448;--sea:#173a6e;--panel:#10284f;--card:#183a6b;--line:#2f5a96;--sand:#ffd23f;--ink:#ffffff;--mute:#b3c6e4;--coral:#2f8cff;--coral2:#1d62c4}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--deep);color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -27,7 +27,7 @@ header nav{display:flex;gap:6px}
 .ghost:hover{color:var(--ink);border-color:var(--mute)}
 #players{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:6px;padding:10px 12px 4px}
 .turn{position:absolute;top:-9px;right:6px;background:var(--c);color:#070a1c;font-size:13px;font-weight:900;border-radius:999px;padding:0 7px;line-height:18px}
-#bank{position:absolute;top:8px;left:10px;display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);min-width:44px;min-height:44px;justify-content:center;align-items:flex-start;align-items:center;background:#070a1ccc;border-radius:10px;padding:4px 6px;font-size:13px;font-weight:900}
+#bank{position:absolute;top:8px;left:10px;display:flex;flex-direction:column;gap:5px;border:1px solid var(--line);min-width:44px;min-height:44px;justify-content:center;align-items:flex-start;align-items:center;background:#13203acc;border-radius:10px;padding:4px 6px;font-size:13px;font-weight:900}
 #bank span{display:flex;align-items:center;gap:4px;line-height:1}
 #bank svg{width:18px;height:18px}
 #bank em{font-style:normal;color:var(--mute);margin-right:3px}
@@ -41,9 +41,9 @@ header nav{display:flex;gap:6px}
 .ps{font-size:13px;font-weight:800;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap}.ps span{display:inline-flex;align-items:center;gap:2px}.ps svg{width:13px;height:13px}
 .pb{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
 .pb span{font-size:13px;font-weight:800;background:var(--sand);color:#0a1030;border-radius:6px;padding:0 5px}
-#board-wrap{position:relative;background:linear-gradient(#ff2a9d22 1px,transparent 1px) 0 0/100% 28px,linear-gradient(90deg,#ff2a9d22 1px,transparent 1px) 0 0/40px 100%,linear-gradient(#0c0320 0,#2a0b4f 55%,#6a1250 85%,#ff6b3d 120%);overflow:hidden}
+#board-wrap{position:relative;background:radial-gradient(1.5px 1.5px at 30px 40px,#ffffff30,transparent),radial-gradient(1.5px 1.5px at 120px 150px,#ffffff25,transparent) 0 0/170px 170px,#1d4a8a;overflow:hidden}
 #board{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-#fit{position:absolute;left:10px;bottom:10px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#070a1ccc;font-weight:900;font-size:14px;padding:0 12px}
+#fit{position:absolute;left:10px;bottom:10px;min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#13203acc;font-weight:900;font-size:14px;padding:0 12px}
 #fit[hidden]{display:none}
 #dice{position:absolute;top:8px;right:10px;display:flex;gap:6px}
 .die{width:34px;height:34px;background:#fbf6e8;border-radius:8px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:4px;box-shadow:0 3px 0 #b9ad8c}
@@ -61,12 +61,12 @@ header nav{display:flex;gap:6px}
 #status button.ok{background:var(--sand);color:#0a1030}
 #hand{display:flex;gap:10px;align-items:stretch;min-height:48px;padding-top:6px}
 #hand .rc{width:48px;height:66px;flex:none;position:relative;align-content:center}
-#hand .rc svg{width:26px;height:26px;padding:5px;box-sizing:content-box;border-radius:50%;background:color-mix(in srgb,var(--rc) 22%,transparent)}
+#hand .rc svg{width:26px;height:26px;padding:5px;box-sizing:content-box;border-radius:50%;background:#fffffff0}
 #hand .rc b{position:absolute;top:-8px;right:-8px;background:#fff;color:#02060d;border:2px solid #02060d;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:15px;padding:0 4px}
 #hand .none{flex:1;display:grid;align-items:center;color:var(--mute);font-weight:800}
 #hand .tot{margin-left:auto}
-.rc{border-radius:8px;padding:4px 2px 3px;display:grid;justify-items:center;background:linear-gradient(var(--rc) 0 9px,#1c1040 9px,#120830);border:1px solid var(--rc);color:var(--ink);box-shadow:0 2px 6px #0008;transition:opacity .2s}
-.rc.stack{box-shadow:4px 4px 0 -1.5px #120830,4px 4px 0 0 var(--rc),0 2px 6px #0008}
+.rc{border-radius:8px;padding:4px 2px 3px;display:grid;justify-items:center;background:linear-gradient(color-mix(in srgb,var(--rc) 85%,#fff),color-mix(in srgb,var(--rc) 80%,#000));border:2px solid #13203a;color:var(--ink);box-shadow:0 2px 6px #0008;transition:opacity .2s}
+.rc.stack{box-shadow:4px 4px 0 -2px var(--rc),4px 4px 0 0 #13203a,0 2px 6px #0008}
 .rc svg{width:28px;height:28px}
 .rc b{font:400 20px/1 'Russo One',sans-serif}
 .rc small{font-size:13px;font-weight:800;opacity:.8}
@@ -83,10 +83,10 @@ header nav{display:flex;gap:6px}
 #actions button.act{border-color:var(--sand);background:#1d5562}
 .bopt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0}
 .bopt b{font-size:18px}.bopt small{grid-column:1/-1;color:var(--mute);font-size:13px}
-.bopt:disabled{opacity:1;background:#0b0420;border-style:dashed}.bopt:disabled b{color:var(--mute)}
+.bopt:disabled{opacity:1;background:#0c1f3d;border-style:dashed}.bopt:disabled b{color:var(--mute)}
 .cost{display:flex;gap:2px}.cost svg{width:22px;height:22px}.cost svg{padding:2px;box-sizing:content-box;border-radius:6px}.cost .no{filter:grayscale(1) brightness(1.3);opacity:.75;outline:1.5px dashed #ff2d55;outline-offset:-1px}
 .logl{font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
-#a-main{box-shadow:0 0 16px #ff4f8b99;background:var(--coral)!important;border-color:var(--coral2)!important;color:#fff;font-size:17px!important}
+#a-main{box-shadow:0 3px 0 #0f3d80;background:var(--coral)!important;border-color:var(--coral2)!important;color:#fff;font-size:17px!important}
 #a-main:disabled{background:var(--card)!important;border-color:var(--line)!important}
 #log{font-size:13px;color:var(--mute);height:38px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
 #log div{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -103,21 +103,21 @@ header nav{display:flex;gap:6px}
 }
 @media(max-height:700px) and (max-width:899px){#log{display:none}.pb{display:none}.pv{font-size:22px}}
 /* board svg */
-.shore{fill:#0b0620;stroke:#ffffff;stroke-width:1;stroke-opacity:.12}
+.shore{fill:#c9d7ea;stroke:#c9d7ea;stroke-width:2}
 .shallow{fill:#8a7dff;opacity:.04}
-.tile polygon{stroke:#0c0320;stroke-width:3}
-.tile.hot polygon{stroke:#8ff3ff;stroke-width:3}
-.tok{fill:#0c0320;stroke:#ffd23f;stroke-width:1.5}
-.num{font:400 21px 'Russo One',sans-serif;fill:#fff;text-anchor:middle}
-.num.hi{fill:#ff6b8a}
-.pip{fill:#fff}.pip.hi{fill:#ff6b8a}
-.port circle{fill:#0a0614;stroke:#ffffff80;stroke-width:1.2}
-.port line{stroke:#ffffff70;stroke-width:1.5;stroke-dasharray:3 4;stroke-linecap:round}
-.port text{font:900 11px Nunito,sans-serif;fill:#e8e4f5;text-anchor:middle}
-.tgt{fill:#0c0320;stroke:#fff;stroke-width:2.2;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 9px #ffd23f)}.tgtr{fill:none;stroke:#ffd23f;stroke-width:1.5;opacity:.8;pointer-events:none}
+.tile polygon{stroke:#e8eef7;stroke-width:3}
+.tile.hot polygon{stroke:#fff;stroke-width:6}
+.tok{fill:#f7f1e1;stroke:#13203a55;stroke-width:1.5}
+.num{font:400 21px 'Russo One',sans-serif;fill:#13203a;text-anchor:middle}
+.num.hi{fill:#d62828}
+.pip{fill:#13203a}.pip.hi{fill:#d62828}
+.port circle{fill:#f7f1e1;stroke:#13203a;stroke-width:1.5}
+.port line{stroke:#c9d7ea;stroke-width:3.5;stroke-linecap:round}
+.port text{font:900 11px Nunito,sans-serif;fill:#13203a;text-anchor:middle}
+.tgt{fill:#fff;stroke:#13203a;stroke-width:2.5}.tgtr{fill:none;stroke:#fff;stroke-width:3;opacity:.8;pointer-events:none}
 .ghost{opacity:.75}
 .hit{fill:transparent;stroke:transparent;cursor:pointer}
-.tgte{stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 8px #ffd23f);stroke-dasharray:9 5;pointer-events:none;stroke-linecap:round}.tgtc{stroke:#0c0320;stroke-width:8;stroke-linecap:round;opacity:.85;pointer-events:none}.tgtm{fill:#0c0320;stroke:#fff;stroke-width:2.2;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 9px #ffd23f);pointer-events:none}.tgtp{stroke:#fff;stroke-width:1.8;stroke-linecap:round;pointer-events:none}.tgtg{pointer-events:none}
+.tgte{stroke:#fff;stroke-width:4;stroke-dasharray:9 5;pointer-events:none;stroke-linecap:round}.tgtc{stroke:#13203a;stroke-width:8;stroke-linecap:round;opacity:.85;pointer-events:none}.tgtm{fill:#fff;stroke:#13203a;stroke-width:2.5;pointer-events:none}.tgtp{stroke:#13203a;stroke-width:1.8;stroke-linecap:round;pointer-events:none}.tgtg{pointer-events:none}
 .tgth{fill:#39ff14;fill-opacity:.08;stroke:#39ff14;stroke-opacity:.7;stroke-width:1.8;cursor:pointer}
 @media(prefers-reduced-motion:no-preference){.tgtg,.tgtv{animation:glow 1s ease-in-out infinite alternate}@keyframes glow{from{opacity:1}to{opacity:.7}}.tgtr{animation:ping 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes ping{from{transform:scale(.7);opacity:.9}to{transform:scale(1.5);opacity:0}}}
 .star{fill:#fff}
@@ -264,11 +264,11 @@ header nav{display:flex;gap:6px}
 {
 const R=['clay','timber','stone','wheat','wool'];
 const RN={clay:'Regolith',timber:'Starwood',stone:'Iridium',wheat:'Rations',wool:'Biogel'};
-const RC={clay:'#ff7b29',timber:'#19e3c4',stone:'#8a5cff',wheat:'#ffd23f',wool:'#ff2a9d'};
-const RIM={clay:'#ffffff55',timber:'#ffffff55',stone:'#ffffff55',wheat:'#ffffff55',wool:'#ffffff55',dunes:'#ff2a9d'};
+const RC={clay:'#e2643a',timber:'#2f8f46',stone:'#8f9bb3',wheat:'#f2b632',wool:'#e872b8'};
+const RIM={clay:'#ffffff33',timber:'#ffffff33',stone:'#ffffff33',wheat:'#ffffff33',wool:'#ffffff33',dunes:'#9b7bff'};
 const COST={road:{clay:1,timber:1},village:{clay:1,timber:1,wheat:1,wool:1},town:{stone:3,wheat:2},charter:{stone:1,wheat:1,wool:1}};
-const PCOL=['#ff3b3b','#2fa8ff','#b6ff3b','#ffffff'];
-const PNAME=['Red','Blue','Lime','White'];
+const PCOL=['#e53935','#1e6fe0','#f5f5f5','#8e44ad'];
+const PNAME=['Red','Blue','White','Purple'];
 const DEVN={knight:'Escort',road:'Lane crew',mono:'Embargo',plenty:'Salvage',vp:'Relic'};
 const DEVD={knight:'Move the raider and take a card from a neighbour. Counts toward Biggest fleet.',road:'Open 2 lanes for free.',mono:'Name a resource. Every opponent hands you all of theirs.',plenty:'Take any 2 resources from the bank.',vp:'1 hidden victory point. Counts automatically.'};
 const S=60,SQ=Math.sqrt(3),KEY='starcrest-save-v1';
@@ -335,7 +335,7 @@ function buildGeo(shape,rw){
   wool:planet(-2,-30,19,'#2b8fd6','#155a92',`<path d="M-14 -36 q6 -6 12 0 t10 2 M-12 -24 q8 4 16 -2" stroke="#ff8ac4" stroke-width="3" fill="none" stroke-linecap="round"/>`)+`<circle cx="-34" cy="26" r="5" fill="#ff8ac4aa"/><circle cx="-27" cy="31" r="3" fill="#ff8ac4aa"/><circle cx="32" cy="22" r="4" fill="#ff8ac4aa"/>`,
   dunes:`<circle cx="0" cy="0" r="46" fill="url(#bh)"/><ellipse cx="0" cy="0" rx="44" ry="11" fill="none" stroke="#ff1fd1" stroke-width="3" opacity=".9" transform="rotate(-18)"/><circle cx="0" cy="0" r="20" fill="#000"/><path d="M-44 -1 A44 11 0 0 1 44 1" stroke="#00f0ff" stroke-width="2" fill="none" transform="rotate(-18)"/>`
  };
- const grad={clay:['#ff9a4d','#b8400a'],timber:['#4ff0d6','#08806e'],stone:['#a184ff','#3d1fa8'],wheat:['#ffe27a','#b88a0a'],wool:['#ff5cb5','#a00a5c'],dunes:['#0a0020','#000']};
+ const grad={clay:['#ec7a4f','#c94f27'],timber:['#3fa457','#26793a'],stone:['#a5afc4','#7a869f'],wheat:['#f7c64e','#e0a020'],wool:['#f08cc7','#d45ea3'],dunes:['#0a0020','#000']};
  $('bdefs').innerHTML=Object.entries(grad).map(([k,[a,b]])=>`<linearGradient id="g-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('')
   +Object.entries(art).map(([k,v])=>`<symbol id="a-${k}" viewBox="-60 -60 120 120">${v}</symbol>`).join('')
   +`<radialGradient id="bh"><stop offset=".4" stop-color="#ff7a3d55"/><stop offset="1" stop-color="#ff7a3d00"/></radialGradient><symbol id="squall" viewBox="0 0 80 80"><path d="M28 40 L52 40 L66 78 L14 78Z" fill="#39ff14" opacity=".28"/><path d="M28 40 L14 78 M52 40 L66 78" stroke="#39ff14" stroke-width="2" opacity=".8"/><ellipse cx="40" cy="36" rx="36" ry="12" fill="#39ff14" opacity=".18"/><path d="M26 28 A14 14 0 0 1 54 28Z" fill="#00f0ff" stroke="#fff" stroke-width="2.5"/><path d="M31 24 A8 8 0 0 1 40 18" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="40" cy="33" rx="32" ry="9" fill="#ff1fd1" stroke="#fff" stroke-width="2.8"/><ellipse cx="40" cy="31" rx="20" ry="4" fill="#ff8af0"/>${[14,27,40,53,66].map(x=>`<circle cx="${x}" cy="35" r="2.8" fill="#ffe600" stroke="#02060d"/>`).join('')}<path d="M36 12 L40 4 L44 12" stroke="#fff" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="40" cy="4" r="2.5" fill="#ff2d55"/></symbol>`;
@@ -944,19 +944,19 @@ function renderBoard(){
  });
  H.forEach((h,i)=>{
   const t=T[i],hi=t.n===6||t.n===8;
-  s+=`<g class="tile${G.hl&&t.n===G.hl?' hot':''}" transform="translate(${h.x} ${h.y}) scale(.84) translate(${-h.x} ${-h.y})"><polygon points="${hexPts(h.x,h.y,S*.97)}" fill="url(#g-${t.t})"/><polygon points="${hexPts(h.x,h.y,S*.88)}" fill="none" stroke="${RIM[t.t]}" stroke-width="2" opacity=".95"/><use href="#a-${t.t}" x="${h.x-S}" y="${h.y-S}" width="${2*S}" height="${2*S}"/>${t.t!=='dunes'?`<circle cx="${h.x}" cy="${h.y+38}" r="11" fill="#070a1ccc"/><use href="#i-${t.t}" x="${h.x-8}" y="${h.y+30}" width="16" height="16"/>`:''}`;
+  s+=`<g class="tile${G.hl&&t.n===G.hl?' hot':''}" transform="translate(${h.x} ${h.y}) scale(.97) translate(${-h.x} ${-h.y})"><polygon points="${hexPts(h.x,h.y,S*.97)}" fill="url(#g-${t.t})"/><polygon points="${hexPts(h.x,h.y,S*.88)}" fill="none" stroke="${RIM[t.t]}" stroke-width="2" opacity=".95"/><use href="#a-${t.t}" x="${h.x-S}" y="${h.y-S}" width="${2*S}" height="${2*S}"/>${t.t!=='dunes'?`<circle cx="${h.x}" cy="${h.y+38}" r="11" fill="#070a1ccc"/><use href="#i-${t.t}" x="${h.x-8}" y="${h.y+30}" width="16" height="16"/>`:''}`;
   if(t.n){const p=pips(t.n);s+=`<circle class="tok" cx="${h.x}" cy="${h.y}" r="21"/><text class="num${hi?' hi':''}" x="${h.x}" y="${h.y+6}">${t.n}</text>${[...Array(p)].map((_,k)=>`<circle class="pip${hi?' hi':''}" cx="${h.x+(k-(p-1)/2)*4.6}" cy="${h.y+14}" r="1.8"/>`).join('')}`}
   s+='</g>';
  });
  const r=H[G.robber],np=prevB&&prevB.id===G.id;s+=`<polygon points="${hexPts(r.x,r.y,S*.9)}" fill="#000" opacity=".45" pointer-events="none"/><polygon points="${hexPts(r.x,r.y,S*.88)}" fill="none" stroke="#39ff14" stroke-width="2.5" stroke-dasharray="8 6" pointer-events="none"/>`;const rs=`<use id="raider" pointer-events="none" class="${G.mode==='robber'&&myTurn()?'lift':''}" href="#squall" x="${r.x-42}" y="${r.y-70}" width="84" height="84"/>`;
  tg.h.forEach(h=>{s+=`<circle class="ring" cx="${H[h].x}" cy="${H[h].y}" r="30" fill="#39ff1426" stroke="#39ff14" stroke-width="3.5" opacity=".95" pointer-events="none"/><polygon class="tgth" data-k="h" data-i="${h}" points="${hexPts(H[h].x,H[h].y,S*.9)}"/>`});
  G.edges.forEach((o,e)=>{if(o==null)return;const a=V[E[e].a],b=V[E[e].b],k=.17,x1=a.x+(b.x-a.x)*k,y1=a.y+(b.y-a.y)*k,x2=b.x+(a.x-b.x)*k,y2=b.y+(a.y-b.y)*k;
-  s+=`<g class="${np&&prevB.e[e]!==o?'pop':''}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${o===viewer()?'#fff':'#02060d'}" stroke-width="${o===viewer()?12:11}" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PCOL[P(o).col]}" stroke-width="7" stroke-linecap="round" style="filter:drop-shadow(0 0 4px ${PCOL[P(o).col]})"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".7"/></g>`});
+  s+=`<g class="${np&&prevB.e[e]!==o?'pop':''}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#13203a" stroke-width="13" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PCOL[P(o).col]}" stroke-width="8.5" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".35" transform="translate(-1 -1.5)"/></g>`});
  tg.e.forEach(e=>{const a=V[E[e].a],b=V[E[e].b],k=.2,x1=a.x+(b.x-a.x)*k,y1=a.y+(b.y-a.y)*k,x2=b.x+(a.x-b.x)*k,y2=b.y+(a.y-b.y)*k;
   const mx=(x1+x2)/2,my=(y1+y2)/2;s+=`<g class="tgtg"><line class="tgtc" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="tgte" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle class="tgtm" cx="${mx}" cy="${my}" r="9"/><path class="tgtp" d="M${mx-4} ${my}h8M${mx} ${my-4}v8"/></g><line class="hit" data-k="e" data-i="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="26"/>`});
  G.verts.forEach((b,v)=>{if(b.o==null)return;const{x,y}=V[v],c=PCOL[P(b.o).col];
-  const me=b.o===viewer();s+=`<g class="${np&&prevB.v[v]!==b.o*3+b.k?'pop':''}"><g transform="translate(${x} ${y}) scale(1.3) translate(${-x} ${-y})"><circle cx="${x}" cy="${y}" r="${b.k===1?15:18}" fill="#02060d" stroke="${me?'#fff':c}" stroke-width="${me?2.2:1.5}" style="filter:drop-shadow(0 0 4px ${c})"/>`+(b.k===1?`<path d="M${x-11},${y+8} V${y+2} A11,11 0 0 1 ${x+11},${y+2} V${y+8}Z" fill="${c}" stroke="#05070f" stroke-width="1.4" stroke-linejoin="round"/><path d="M${x-5},${y-3} A6,6 0 0 1 ${x+1},${y-7}" stroke="#fff9" stroke-width="2" fill="none"/>`
-   :`<path d="M${x-16},${y+11} V${y+4} A8,8 0 0 1 ${x-2},${y+1} V${y-14} H${x+5} V${y-1} A9,9 0 0 1 ${x+16},${y+4} V${y+11}Z" fill="${c}" stroke="#05070f" stroke-width="1.4" stroke-linejoin="round"/><circle cx="${x+1.5}" cy="${y-16}" r="3" fill="#fff"/>`)+'</g></g>'});
+  const me=b.o===viewer();s+=`<g class="${np&&prevB.v[v]!==b.o*3+b.k?'pop':''}"><g transform="translate(${x} ${y}) scale(1.3) translate(${-x} ${-y})"><ellipse cx="${x+1}" cy="${y+(b.k===1?9:12)}" rx="${b.k===1?12:17}" ry="3.5" fill="#0006"/>`+(b.k===1?`<path d="M${x-11},${y+8} V${y+2} A11,11 0 0 1 ${x+11},${y+2} V${y+8}Z" fill="${c}" stroke="#13203a" stroke-width="2" stroke-linejoin="round"/><path d="M${x-5},${y-3} A6,6 0 0 1 ${x+1},${y-7}" stroke="#fff9" stroke-width="2" fill="none"/>`
+   :`<path d="M${x-16},${y+11} V${y+4} A8,8 0 0 1 ${x-2},${y+1} V${y-14} H${x+5} V${y-1} A9,9 0 0 1 ${x+16},${y+4} V${y+11}Z" fill="${c}" stroke="#13203a" stroke-width="2" stroke-linejoin="round"/><circle cx="${x+1.5}" cy="${y-16}" r="3" fill="#fff"/>`)+'</g></g>'});
  if(pick&&G.mode){const c=PCOL[P(G.cur).col];if(pick.k==='v'){const{x,y}=V[pick.i];s+=`<circle cx="${x}" cy="${y}" r="16" fill="none" stroke="#fff" stroke-width="2"/><circle class="ghost" cx="${x}" cy="${y}" r="11" fill="${c}"/>`}else{const a=V[E[pick.i].a],b=V[E[pick.i].b];s+=`<line class="ghost" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`}}
  tg.v.forEach(v=>{const{x,y}=V[v];s+=`<g class="tgtv" pointer-events="none"><circle class="tgtr" cx="${x}" cy="${y}" r="12"/><circle class="tgt" cx="${x}" cy="${y}" r="9"/><path class="tgtp" d="M${x-4} ${y}h8M${x} ${y-4}v8"/></g><circle class="hit" data-k="v" data-i="${v}" cx="${x}" cy="${y}" r="22"/>`});
  $('layer').innerHTML=s+rs;
