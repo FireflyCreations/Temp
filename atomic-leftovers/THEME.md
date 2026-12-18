@@ -11,7 +11,7 @@ Art direction: neon ink poster style (thick black linework, hot pink / electric 
 | Pair power | Long Tongues | 8 | Pair: search a discard crate, take any card |
 | Pair power | Spare Heads | 7 | Pair: take another turn ("two heads are better than one") |
 | Pair power | Hungry Ooze | 7 | Pair: draw the top card |
-| Pair power | Shrink Ray + Specimen Jar | 4 + 4 | Together: bottle (steal) a random card from a rival |
+| Pair power | Bone Saw + Specimen Jar | 4 + 4 | Together: bottle (steal) a random card from a rival |
 | Set | Tentacles | 6 | 0/2/4/6/8/10 for 1–6 |
 | Set | Clawed Hands | 5 | 0/3/6/9/12 for 1–5 |
 | Set | Eyestalks | 3 | 1/3/5 for 1–3 |
@@ -19,7 +19,7 @@ Art direction: neon ink poster style (thick black linework, hot pink / electric 
 | Lab gear | Lightning Rod | 1 | +1 per Spare Head |
 | Lab gear | Feeding Tube | 1 | +1 per Hungry Ooze |
 | Lab gear | Eye Chart | 1 | +2 per Eyestalk |
-| Lab gear | Jumper Cables | 1 | +3 per Anatomical Heart |
+| Lab gear | Defib Paddles | 1 | +3 per Anatomical Heart |
 | Wild | Weird Brains: Walking Brain, Fishbowl Brain, Electric Brain, Brain on a Dinner Plate | 4 | Each scores a glow-colour group; all four form THE HIVE MIND (instant win) |
 
 Every pair scores 1 point (played or in hand).
@@ -33,7 +33,7 @@ Glow colours (colour bonus): atomic green, Geiger yellow, ray-gun pink, Tesla bl
 
 ## Expansion (optional)
 - Surgical Stitch ×3 — play with a pair to make a trio worth 3 (power cancelled).
-- Hypno-Spiral Goggles ×2 — with a Shrink Ray: rivals may only draw from the crate until your next turn.
+- Hypno-Spiral Goggles ×2 — with a Bone Saw: rivals may only draw from the crate until your next turn.
 - Regrowing Claw — wild that fills one gap in a set you started.
 - "Tonight's Feature" events — one rule twist per round (Radiation Leak, Torch Mob, Blood Drive, Full Moon, Power Outage at the Lab…).
 
