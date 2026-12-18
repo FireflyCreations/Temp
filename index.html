@@ -63,6 +63,7 @@ header nav{display:flex;gap:6px}
 #hand .rc{cursor:pointer;width:48px;height:66px;flex:none;position:relative;align-content:center}
 #hand .rc svg{width:26px;height:26px;padding:5px;box-sizing:content-box;border-radius:50%;background:#fffffff0}
 #hand .rc b{position:absolute;top:-8px;right:-8px;background:#fff;color:#02060d;border:2px solid #02060d;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:15px;padding:0 4px}
+#hand .warn{order:9;margin-left:auto;align-self:center;background:#ffd23f;color:#13203a;border-radius:10px;padding:5px 9px;font-weight:900;font-size:14px;line-height:1.1;max-width:130px}#hand .warn small{display:block;font-size:11px;font-weight:800}
 #hand .none{flex:1;display:grid;align-items:center;color:var(--mute);font-weight:800}
 #hand .tot{margin-left:auto}
 .rc{border-radius:8px;padding:4px 2px 3px;display:grid;justify-items:center;background:linear-gradient(color-mix(in srgb,var(--rc) 85%,#fff),color-mix(in srgb,var(--rc) 80%,#000));border:2px solid #13203a;color:var(--ink);box-shadow:0 2px 6px #0008;transition:opacity .2s}
@@ -374,7 +375,7 @@ const hsize=p=>R.reduce((a,r)=>a+p.hand[r],0);
 const D=()=>G.opts.fast?110:650;
 const humans=()=>G.players.filter(p=>!p.bot).length;
 const viewer=()=>!isBot(G.cur)?G.cur:G.lastHuman;
-function log(m,i){G.log.push({m,i:i??-1});if(G.log.length>1500)G.log.shift()}
+function log(m,i){const L=G.log[G.log.length-1];if(L&&(L.b||L.m)===m&&L.i===(i??-1)){L.b=m;L.n=(L.n||1)+1;L.m=`${m} (×${L.n})`;return}G.log.push({m,i:i??-1});if(G.log.length>1500)G.log.shift()}
 function give(i,r,k){P(i).hand[r]+=k;G.bank[r]-=k}
 function xfer(a,b,r,k){P(a).hand[r]-=k;P(b).hand[r]+=k}
 function pay(i,c){for(const[r,k]of Object.entries(COST[c]))give(i,r,-k)}
@@ -863,7 +864,7 @@ function openTrade(){
  const draw=()=>{
   const ws=sum(st.want),gs=sum(st.give),wr=R.find(r=>st.want[r]);
   const bank=ws===1?R.filter(r=>r!==wr&&p.hand[r]>=rate(i,r)&&G.bank[wr]>0):[];
-  const resp=st.resp?st.resp.map(o=>`<div class="resp"><span><i class="dot" style="display:inline-block;--c:${PCOL[P(o.j).col]}"></i> ${esc(nm(o.j))}</span>${o.ok?`<button class="sec" data-a="deal" data-r="${o.j}">${isBot(o.j)?'Trade':'They accept'}</button>`:'<em>No thanks</em>'}</div>`).join(''):'';
+  const resp=st.resp?st.resp.map(o=>`<div class="resp"><span><i class="dot" style="display:inline-block;--c:${PCOL[P(o.j).col]}"></i> ${esc(nm(o.j))}</span>${o.ok?`<button class="sec" data-a="deal" data-r="${o.j}">${isBot(o.j)?'Trade':'They accept'}</button>`:o.ctr?`<button class="sec" data-a="ctr" data-r="${o.j}">Counter: I give ${R.filter(x=>o.ctr[x]).map(x=>o.ctr[x]+' '+ic(x)).join(' ')}</button>`:'<em>No thanks</em>'}</div>`).join('')+(st.resp.some(o=>o.ok||o.ctr)?'':`<p class="hint">No takers. ${ws===1&&bank.length?'Try the bank deal above.':'Offer more cards, or collect 4 of one kind for a bank trade.'}</p>`):'';
   sheet(`${X}<h2>Trade</h2>
 <h3>1. I want</h3><div class="tcs">${R.map(r=>card(r,st.want[r],'w',G.bank[r]<1&&false,RN[r])).join('')}</div>
 <h3>2. I give</h3><div class="tcs">${R.some(r=>p.hand[r])?R.filter(r=>p.hand[r]).map(r=>card(r,st.give[r],'g',st.give[r]>=p.hand[r],`${p.hand[r]-st.give[r]} left`)).join(''):'<p>You have no cards to give.</p>'}</div>
@@ -877,9 +878,12 @@ ${ws===1?(bank.length?`<p>Bank: get 1 ${RN[wr]} by paying</p><div class="row">${
    if(a==='clear'){R.forEach(x=>{st.want[x]=0;st.give[x]=0});st.resp=null}
    if(a==='bank'){const w=R.find(x=>st.want[x]),rt=rate(i,r);if(w&&p.hand[r]>=rt&&G.bank[w]>0){give(i,r,-rt);give(i,w,1);log(`${nm(i)} traded ${rt} ${RN[r]} to the bank for 1 ${RN[w]}`,i);toast(`+1 ${RN[w]}`);R.forEach(x=>{st.want[x]=0;st.give[x]=0});render()}}
    if(a==='offer'){
-    st.resp=[...Array(G.n).keys()].filter(j=>j!==i).map(j=>({j,ok:isBot(j)?botAccept(j,st.give,st.want,i):R.every(x=>P(j).hand[x]>=st.want[x])}));
-    if(!st.resp.some(o=>o.ok))log(`${nm(i)}'s offer found no takers`,i);
+    st.resp=[...Array(G.n).keys()].filter(j=>j!==i).map(j=>{const ok=isBot(j)?botAccept(j,st.give,st.want,i):R.every(x=>P(j).hand[x]>=st.want[x]);let ctr=null;
+     if(!ok&&isBot(j)&&R.every(x=>P(j).hand[x]>=st.want[x])){const c={...st.give};for(let n=0;n<2&&!ctr;n++){const r2=maxBy(R.filter(x=>p.hand[x]>c[x]&&!st.want[x]),x=>(p.hand[x]-c[x])+(c[x]?1:0));if(r2==null)break;c[r2]++;if(botAccept(j,c,st.want,i))ctr={...c}}}
+     return{j,ok,ctr}});
+    if(!st.resp.some(o=>o.ok||o.ctr))log(`${nm(i)==='You'?'Your':nm(i)+'\'s'} offer found no takers`,i);
    }
+   if(a==='ctr'){const o=st.resp.find(o=>o.j===+r);if(o&&o.ctr){R.forEach(x=>st.give[x]=o.ctr[x]);a='deal'}}
    if(a==='deal'){const j=+r;
     if(R.every(x=>p.hand[x]>=st.give[x]&&P(j).hand[x]>=st.want[x])){
      R.forEach(x=>{if(st.give[x])xfer(i,j,x,st.give[x]);if(st.want[x])xfer(j,i,x,st.want[x])});
@@ -984,7 +988,7 @@ function render(){
  $('bank').setAttribute('aria-expanded',bankOpen);
  $('bank').innerHTML=!bankOpen?BI:R.map(r=>`<span title="${RN[r]}"><svg><use href="#i-${r}"/></svg>${G.bank[r]}</span>`).join('')+`<span title="Tech cards"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="#8ff3ff" stroke="#0a1030" stroke-width="1.5"/><path d="M9 12l2 2 4-5" stroke="#0a1030" stroke-width="2" fill="none"/></svg>${G.deck.length}</span>`;
  const vp=P(vw),tot=hsize(vp);
- $('hand').innerHTML=(R.some(r=>vp.hand[r])?'':'<div class="none">No resources yet</div>')+R.filter(r=>vp.hand[r]).map(r=>`<div class="rc${vp.hand[r]?'':' zero'}${vp.hand[r]>1?' stack':''}${lastHand&&lastHand.who===vw&&vp.hand[r]>lastHand.h[r]?' up':''}" style="--rc:${RC[r]}" title="${RN[r]}"><svg><use href="#i-${r}"/></svg><b>${vp.hand[r]}</b></div>`).join('')+(tot>7?`<div class="tot warn" title="More than 7: a 7 costs you half"><b>${tot}</b>cards</div>`:'');
+ $('hand').innerHTML=(R.some(r=>vp.hand[r])?'':'<div class="none">No resources yet</div>')+(hsize(vp)>7?`<div class="warn" title="Tap to trade">${hsize(vp)} cards<small>A 7 makes you discard ${Math.floor(hsize(vp)/2)}. Trade or build!</small></div>`:'')+R.filter(r=>vp.hand[r]).map(r=>`<div class="rc${vp.hand[r]?'':' zero'}${vp.hand[r]>1?' stack':''}${lastHand&&lastHand.who===vw&&vp.hand[r]>lastHand.h[r]?' up':''}" style="--rc:${RC[r]}" title="${RN[r]}"><svg><use href="#i-${r}"/></svg><b>${vp.hand[r]}</b></div>`).join('')+(tot>7?`<div class="tot warn" title="More than 7: a 7 costs you half"><b>${tot}</b>cards</div>`:'');
  lastHand={who:vw,h:{...vp.hand}};
  const main=me&&G.phase==='main'&&!G.mode;
  const can=c=>main&&afford(cp,c);
