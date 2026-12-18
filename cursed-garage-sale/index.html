@@ -33,7 +33,7 @@ h1{font:400 clamp(18px,5.2vw,26px)/1.05 'Permanent Marker',sans-serif;margin:0;f
 .backs{display:flex;flex-wrap:wrap;gap:2px;min-height:20px}
 .back{width:13px;height:19px;border-radius:3px;background:#c08a52;border:1px solid #7a5230}
 .minis{display:flex;flex-wrap:wrap;gap:2px;font-size:15px;line-height:1}
-.mini{background:var(--c);border-radius:4px;padding:2px 2px}
+.mini{display:inline-block;width:24px;height:24px;background:#1b1411;border-bottom:3px solid var(--c);border-radius:4px;padding:1px}
 .badge{font-size:12px;background:var(--acc);color:#1b1b1b;border-radius:6px;padding:1px 6px;align-self:flex-start;font-weight:800}
 #table{flex:1;display:flex;justify-content:center;align-items:center;gap:clamp(12px,5vw,34px);padding:14px 0;
 background:linear-gradient(90deg,#d0454f66 50%,transparent 0) 0 0/30px 30px,linear-gradient(#d0454f66 50%,#f6e8cf 0) 0 0/30px 30px;border:5px solid #8a5a3b;box-shadow:0 10px 0 #0005;border-radius:14px;min-height:170px}
@@ -43,11 +43,12 @@ background:linear-gradient(90deg,#d0454f66 50%,transparent 0) 0 0/30px 30px,line
 .deck{width:calc(var(--cw)*1.2);aspect-ratio:5/7;border-radius:12px;background:linear-gradient(#c99a62 0 18%,#a8743f 18% 22%,#c08a52 22%);border:3px solid #7a5230;
 display:grid;place-items:center;font:700 26px 'Permanent Marker';color:#3a2410;box-shadow:0 5px 0 #0008}
 .glow .deck,.glow .card,.glow .slot{box-shadow:0 0 0 3px var(--acc),0 0 22px #ffd84a99}
-.card{width:var(--cw);aspect-ratio:5/7;border-radius:10px;background:#fbf1dc;color:#2a1a1a;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+.card{width:var(--cw);aspect-ratio:5/7;border-radius:10px;background:radial-gradient(circle at 50% 35%,#4a3a30,#1b1411 75%);color:#ece2cf;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
 padding:5px 2px;border:3px solid var(--c);box-shadow:0 3px 0 #0006;position:relative;transition:transform .15s;flex:none;user-select:none}
-.card b{font-size:calc(var(--cw)*.44);line-height:1;margin-top:3px}
+.card b{flex:none;width:86%;aspect-ratio:1;margin-top:1px;display:block;filter:drop-shadow(0 2px 2px #000)}
+.card b svg,.mini svg,.ref .e svg{width:100%;height:100%;display:block}
 .card span{font:700 calc(var(--cw)*.15)/1 'Permanent Marker';text-align:center}
-.card i{font-style:normal;font-size:calc(var(--cw)*.13);font-weight:800;opacity:.75;text-align:center;line-height:1.05}
+.card i{font-style:normal;font-size:calc(var(--cw)*.13);font-weight:800;color:var(--c);text-align:center;line-height:1.05}
 .card::after{content:"";position:absolute;top:3px;right:3px;width:22%;aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:0 1px 0 #0004}
 .big .card,.card.big{--cw:clamp(64px,20vw,92px)}
 .red{--c:var(--red)}.yellow{--c:var(--yellow)}.green{--c:var(--green)}.blue{--c:var(--blue)}.pink{--c:var(--pink)}.orange{--c:var(--orange)}.white{--c:var(--white)}
@@ -88,7 +89,7 @@ padding:5px 2px;border:3px solid var(--c);box-shadow:0 3px 0 #0006;position:rela
 .rules{text-align:left;font-size:15px}.rules h3{font:700 17px 'Permanent Marker';margin:14px 0 4px;color:var(--acc)}
 .rules ul{margin:0;padding-left:18px}.rules li{margin:3px 0}
 .ref{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;font-size:14px}
-.ref .e{font-size:22px}
+.ref .e{width:34px;height:34px}
 .receipt{background:#fffdf5;color:#222;font:14px/1.4 "Courier New",monospace;padding:14px;border-radius:4px;box-shadow:0 4px 0 #0005}
 .receipt p{margin:8px 0}.rc{text-align:center;font-weight:700}.rl{display:flex;justify-content:space-between;gap:8px}.rl b{margin-top:10px}.rh{font-size:16px;margin:2px 0}.tot{border-top:1px dashed #999;font-weight:700;margin-bottom:6px}
 .row .ghost2,.opt.ghost2{background:#ffffff1c;color:var(--ink)}
@@ -104,6 +105,7 @@ textarea{width:100%;font:13px/1.4 "Courier New",monospace;background:#fffdf5;col
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="a-fox" viewBox="0 0 64 64"><path d="M12 30C12 14 21 7 32 7s20 7 20 23c-3-5-6-8-10-9-4 3-16 3-20 0-4 1-7 4-10 9z" fill="#2b1810"/><ellipse cx="32" cy="31" rx="15" ry="17" fill="#ece2cf"/><ellipse cx="25.5" cy="29" rx="4" ry="5" fill="#050303"/><ellipse cx="38.5" cy="29" rx="4" ry="5" fill="#050303"/><circle cx="26" cy="30" r="1.2" fill="#ff2a2a"/><circle cx="39" cy="30" r="1.2" fill="#ff2a2a"/><path d="M30 14l4 7-5 5 6 6-3 5" stroke="#1a1010" stroke-width="1.3" fill="none"/><path d="M26 41q6 3 12 0" stroke="#5a0a14" stroke-width="2" fill="none"/><path d="M28 40v3M32 41v3M36 40v3" stroke="#1a1010"/><path d="M39 34q1 6-1 12" stroke="#a3101f" stroke-width="2" fill="none"/><path d="M18 64c2-10 26-10 28 0" fill="#5a1020"/></symbol><symbol id="a-owl" viewBox="0 0 64 64"><path d="M16 22L8 6" stroke="#bfb3a0" stroke-width="2"/><rect x="6" y="22" width="52" height="34" rx="7" fill="#4a2c1b" stroke="#120a05" stroke-width="2"/><circle cx="25" cy="39" r="12" fill="#0b0705"/><circle cx="21" cy="36" r="1.8" fill="#9ff0c8"/><circle cx="29" cy="36" r="1.8" fill="#9ff0c8"/><ellipse cx="25" cy="43" rx="2.6" ry="4" fill="#9ff0c8"/><circle cx="47" cy="33" r="5" fill="#d8ccb4"/><path d="M47 33l3-3" stroke="#000" stroke-width="1.5"/><rect x="41" y="43" width="12" height="6" rx="2" fill="#120a05"/><path d="M25 26c-5-6 5-9 0-16 4 3 6 8 2 12" stroke="#9ff0c8" stroke-width="1.5" fill="none" opacity=".7"/></symbol><symbol id="a-frog" viewBox="0 0 64 64"><rect x="5" y="16" width="54" height="32" rx="3" fill="#121212" stroke="#555" stroke-width="1.5"/><g transform="rotate(-3 32 25)"><rect x="10" y="20" width="44" height="11" fill="#e8e0cc"/><text x="32" y="28.5" font-family="Permanent Marker,cursive" font-size="7.5" fill="#b3122a" text-anchor="middle">DON'T WATCH</text></g><circle cx="21" cy="39" r="5" fill="#2b2b2b"/><circle cx="43" cy="39" r="5" fill="#2b2b2b"/><circle cx="21" cy="39" r="2" fill="#000"/><circle cx="43" cy="39" r="2" fill="#000"/><path d="M44 14c3 2 7 4 8 10-3-2-5 0-7-2zM47 18l3 6M43 15l1 5" fill="#8a0d1c" stroke="#8a0d1c"/><path d="M8 48c4 6 2 10 6 14" stroke="#555" stroke-width="1.2" fill="none"/></symbol><symbol id="a-hawk" viewBox="0 0 64 64"><path d="M10 60c-1-14 4-24 11-28l-3-15 9 10c3-1 7-1 10 0l9-10-3 15c8 5 12 14 11 28z" fill="#050505" stroke="#55555e" stroke-width="1.2"/><path d="M52 58c8-4 10-14 4-20" stroke="#050505" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="26" cy="36" rx="4" ry="2.6" fill="#d8ff3a"/><ellipse cx="38" cy="36" rx="4" ry="2.6" fill="#d8ff3a"/><path d="M26 33.5v5M38 33.5v5" stroke="#000" stroke-width="1.6"/><path d="M29 44l3 2 3-2" stroke="#55555e" fill="none"/><path d="M30 46l-1 4M34 46l1 4" stroke="#e8e0cc" stroke-width="1.2"/></symbol><symbol id="a-mouse" viewBox="0 0 64 64"><rect x="12" y="3" width="40" height="13" fill="#000" stroke="#5a4030" stroke-width="2"/><circle cx="27" cy="10" r="1.6" fill="#ff2a2a"/><circle cx="35" cy="10" r="1.6" fill="#ff2a2a"/><path d="M15 16c2 5 5 4 7 1M49 16c-2 5-5 4-7 1M44 16c0 4-2 4-3 2" stroke="#cfc2a8" stroke-width="1.5" fill="none"/><path d="M22 16l-7 46M42 16l7 46" stroke="#8a6a4a" stroke-width="3.5"/><path d="M21 24h22M19 36h26M17 48h12M35 46l11 3M16 58h32" stroke="#8a6a4a" stroke-width="3"/></symbol><symbol id="a-acorn" viewBox="0 0 64 64"><path d="M21 3h22l5 9v50H16V12z" fill="#3b2216" stroke="#120804" stroke-width="2"/><circle cx="32" cy="19" r="9" fill="#e2d6bd"/><path d="M32 19l-4-6M32 19l5 1" stroke="#000" stroke-width="1.6"/><path d="M27 12l5 6 2 9" stroke="#6a5a4a" stroke-width=".8" fill="none"/><rect x="25" y="32" width="14" height="25" fill="#090504"/><path d="M32 32v12" stroke="#b08d3a" stroke-width="1.5"/><circle cx="32" cy="48" r="5" fill="#e8e0cc"/><circle cx="32" cy="48" r="2.6" fill="#b3122a"/><circle cx="32" cy="48" r="1" fill="#000"/></symbol><symbol id="a-mush" viewBox="0 0 64 64"><path d="M8 44l6-26h42l-6 26z" fill="#2a0c14"/><rect x="8" y="42" width="48" height="16" fill="#5a1626" stroke="#1a050a" stroke-width="2"/><path d="M12 50h40" stroke="#b08d3a" stroke-width="1.5"/><path d="M56 48h5" stroke="#b08d3a" stroke-width="3"/><path d="M32 42V26" stroke="#cfc2a8" stroke-width="1.5"/><path d="M24 34l8-5 8 5z" fill="#e8e0cc" opacity=".85"/><path d="M32 30l-7-8M32 30l7-8" stroke="#cfc2a8" stroke-width="1.3"/><circle cx="32" cy="20" r="4.5" fill="#e8e0cc"/><circle cx="30.3" cy="19.5" r="1.3" fill="#000"/><circle cx="33.7" cy="19.5" r="1.3" fill="#000"/><path d="M31 22.5h2" stroke="#000"/><path d="M48 9v10" stroke="#e8e0cc" stroke-width="1.5"/><circle cx="46" cy="19" r="2.5" fill="#e8e0cc"/><path d="M46 22v5" stroke="#b3122a" stroke-width="1.5"/></symbol><symbol id="a-fly" viewBox="0 0 64 64"><circle cx="32" cy="29" r="21" fill="#16303a" stroke="#6fb3c4"/><g fill="#d6ecee" opacity=".75"><rect x="25" y="30" width="14" height="13" rx="4"/><rect x="25" y="19" width="3" height="13" rx="1.5"/><rect x="29" y="16" width="3" height="16" rx="1.5"/><rect x="33" y="17" width="3" height="15" rx="1.5"/><rect x="37" y="21" width="3" height="12" rx="1.5"/><rect x="19" y="31" width="8" height="3" rx="1.5" transform="rotate(-35 23 32)"/></g><circle cx="23" cy="17" r="3" fill="#fff" opacity=".25"/><path d="M18 51h28l4 10H14z" fill="#3b2216" stroke="#120804"/></symbol><symbol id="a-lamp" viewBox="0 0 64 64"><path d="M12 5h32l9 9v46H12z" fill="#d8c8a0"/><path d="M44 5v9h9z" fill="#a8987a"/><text x="30" y="18" font-family="Permanent Marker,cursive" font-size="7" fill="#7a0a16" text-anchor="middle">RECIPE</text><path d="M18 25h28M18 31h24M18 37h27M18 43h18" stroke="#5a3a2a" stroke-width="1.6"/><circle cx="41" cy="50" r="5" fill="#8a0d1c"/><path d="M38 53q3 6 1 9M17 5v10" stroke="#8a0d1c" stroke-width="2"/></symbol><symbol id="a-oak" viewBox="0 0 64 64"><path d="M12 64c0-15 9-24 20-24s20 9 20 24z" fill="#0c0c0c" stroke="#444"/><rect x="29" y="39" width="6" height="4" fill="#f2f2f2"/><circle cx="32" cy="25" r="11" fill="#bfae92"/><path d="M21 21q11-10 22 0" fill="#d9d9d9"/><path d="M26 25h4M34 25h4" stroke="#000" stroke-width="2.2"/><path d="M26 28q2 1.5 4 0M34 28q2 1.5 4 0" stroke="#5a3a3a" fill="none"/><path d="M28 32h8" stroke="#3a2020" stroke-width="1.5"/><path d="M37 17l2 9M39.5 17l2 8" stroke="#a3101f" stroke-width="1.2"/><path d="M52 30v20M47 36h10" stroke="#c8a84a" stroke-width="3"/></symbol><symbol id="a-pond" viewBox="0 0 64 64"><path d="M14 52c0-12 8-18 18-18s18 6 18 18z" fill="#1f3a7a"/><circle cx="32" cy="24" r="11" fill="#d8c9ac"/><path d="M20 21q12-13 24 0z" fill="#1f4fa0"/><path d="M20 21h28" stroke="#1f4fa0" stroke-width="3"/><path d="M23 26q9 9 18 0z" fill="#2a0a0a"/><path d="M26 27.5l1 2M30 28.5v2M34 28.5v2M38 27.5l-1 2" stroke="#e8e0cc"/><rect x="38" y="40" width="8" height="5" fill="#e8e0cc"/><rect x="4" y="50" width="56" height="14" fill="#2a2a2a"/><text x="32" y="60" font-family="Permanent Marker,cursive" font-size="6" fill="#d8ff3a" text-anchor="middle">LATE FEE: 1 SOUL</text></symbol><symbol id="a-jar" viewBox="0 0 64 64"><path d="M10 64c0-30 9-52 22-52s22 22 22 52z" fill="#3a0f3a" stroke="#1a051a"/><ellipse cx="32" cy="32" rx="10" ry="12" fill="#070207"/><circle cx="28" cy="31" r="1.8" fill="#ffe14a"/><circle cx="36" cy="31" r="1.8" fill="#ffe14a"/><path d="M14 52l6-4 2 3M50 52l-6-4-2 3" stroke="#d8c9ac" stroke-width="2" fill="none"/><g transform="rotate(-8 32 54)"><rect x="25" y="46" width="14" height="16" rx="1.5" fill="#e8e0cc"/><circle cx="32" cy="53" r="3" fill="none" stroke="#7a0a16" stroke-width="1.5"/><path d="M32 51v4" stroke="#7a0a16"/></g></symbol><symbol id="a-keeper" viewBox="0 0 64 64"><g fill="#dfeaf0" opacity=".85"><path d="M16 62V34c0-12 7-18 16-18s16 6 16 18v28l-4-5-4 5-4-5-4 5-4-5-4 5-4-5z"/><circle cx="32" cy="14" r="6"/></g><circle cx="27" cy="31" r="4" fill="#0a0a0a" stroke="#7a7a7a" stroke-width="1.5"/><circle cx="37" cy="31" r="4" fill="#0a0a0a" stroke="#7a7a7a" stroke-width="1.5"/><path d="M31 31h2" stroke="#7a7a7a" stroke-width="1.5"/><ellipse cx="32" cy="42" rx="3" ry="5" fill="#0a0a0a"/><path d="M50 30L42 46" stroke="#8a6a4a" stroke-width="3"/><ellipse cx="51" cy="28" rx="3" ry="4" fill="#8a6a4a"/><path d="M51 32v5" stroke="#8a0d1c" stroke-width="2"/></symbol><symbol id="a-spirit" viewBox="0 0 64 64"><ellipse cx="32" cy="31" rx="20" ry="27" fill="#8a6a2a" stroke="#4a3510" stroke-width="2"/><ellipse cx="32" cy="31" rx="15" ry="22" fill="#0c1418"/><path d="M24 53c0-10 3-16 8-16s8 6 8 16z" fill="#000"/><circle cx="32" cy="31" r="6" fill="#000"/><circle cx="30" cy="31" r="1" fill="#fff"/><circle cx="34" cy="31" r="1" fill="#fff"/><path d="M20 18l10 9-3 7 9 4 8 10" stroke="#9ab" stroke-width=".8" fill="none" opacity=".7"/><path d="M40 13c2 2 3 1 4 5" stroke="#8a0d1c" stroke-width="2.5" fill="none"/></symbol><symbol id="a-coupon" viewBox="0 0 64 64"><path d="M4 18h56v28H4z" fill="#e6d48a" stroke="#6a5a2a" stroke-dasharray="3 2" stroke-width="1.5"/><text x="37" y="30" font-family="Permanent Marker,cursive" font-size="7.5" fill="#7a0a16" text-anchor="middle">BUY 1 SOUL</text><text x="37" y="40" font-family="Permanent Marker,cursive" font-size="6" fill="#3a2a10" text-anchor="middle">EXP: YOU</text><circle cx="12" cy="31" r="5" fill="#e8e0cc" stroke="#3a2a10"/><circle cx="10.5" cy="30.5" r="1.2" fill="#000"/><circle cx="13.5" cy="30.5" r="1.2" fill="#000"/><path d="M10 34h4" stroke="#000"/><path d="M52 46l2 6-3 6" stroke="#8a0d1c" stroke-width="2" fill="none"/></symbol><symbol id="a-ouija" viewBox="0 0 64 64"><rect x="4" y="12" width="56" height="40" rx="6" fill="#b98b52" stroke="#5a3a1a" stroke-width="2"/><g fill="#2a1508" font-family="serif" font-size="5"><text x="9" y="19">YES</text><text x="48" y="19">NO</text><text x="32" y="26" text-anchor="middle" font-size="6">A B C D E F G H</text><text x="32" y="50" text-anchor="middle">GOOD BYE</text></g><path d="M32 29c8 0 11 7 9 14l-9 4-9-4c-2-7 1-14 9-14z" fill="#efe6d2" stroke="#2a1508"/><circle cx="32" cy="37" r="4" fill="#000"/><circle cx="32" cy="37" r="1.8" fill="#ff2a2a"/></symbol><symbol id="a-skey" viewBox="0 0 64 64"><circle cx="18" cy="22" r="10" fill="#9a8a5a" stroke="#4a3a1a" stroke-width="1.5"/><circle cx="14.5" cy="20" r="2.6" fill="#120c06"/><circle cx="21.5" cy="20" r="2.6" fill="#120c06"/><path d="M16 27h4M17 27v2M19 27v2" stroke="#120c06"/><rect x="27" y="20" width="30" height="4.5" fill="#9a8a5a"/><path d="M49 24h8v8h-2v-4h-2v6h-4z" fill="#9a8a5a"/><path d="M18 32c-3 5 0 9 4 11" stroke="#cfc2a8" fill="none"/><g transform="rotate(-10 25 50)"><rect x="12" y="43" width="26" height="12" fill="#e8dcc4"/><text x="25" y="51" font-family="Permanent Marker,cursive" font-size="5" fill="#8a0d1c" text-anchor="middle">DON'T OPEN</text></g></symbol><symbol id="a-hosp" viewBox="0 0 64 64"><rect x="18" y="6" width="28" height="7" rx="2" fill="#6a6a6a"/><path d="M32 7v5M29.5 9.5h5" stroke="#b3122a" stroke-width="2"/><rect x="14" y="13" width="36" height="46" rx="9" fill="#4a6a4a" opacity=".55" stroke="#9ab09a"/><g fill="#ece2cf"><circle cx="25" cy="45" r="7"/><circle cx="39" cy="47" r="7"/><circle cx="32" cy="30" r="7"/></g><g fill="#000"><circle cx="22.5" cy="44" r="1.6"/><circle cx="27.5" cy="44" r="1.6"/><circle cx="36.5" cy="46" r="1.6"/><circle cx="41.5" cy="46" r="1.6"/><circle cx="29.5" cy="29" r="1.6"/><circle cx="34.5" cy="29" r="1.6"/></g><path d="M37 26l-3 4 2 3" stroke="#1a1010" fill="none"/></symbol><symbol id="a-paw" viewBox="0 0 64 64"><g stroke="#5e4630" stroke-linecap="round" fill="none"><path d="M32 62V46" stroke-width="11"/><path d="M22 41q-4-12 2-20q4-4 5 2" stroke-width="5"/><path d="M29 37q-1-14 4-20q4-3 4 3" stroke-width="5"/><path d="M37 38q1-13 7-17q4-2 3 4" stroke-width="5"/><path d="M44 42q4-9 9-10q3 0 1 4" stroke-width="4.5"/><path d="M22 48l-8-4q-3-2 0-4" stroke-width="5"/></g><ellipse cx="33" cy="45" rx="12" ry="8" fill="#5e4630"/><path d="M29 23l-1 4M37 20l-2 3M47 25l-2 3M54 36l-3 1M12 41l1 3" stroke="#e8dcc4" stroke-width="1.5"/><path d="M27 51l4 2M34 53l4-1" stroke="#3a2818"/><path d="M26 57h12" stroke="#b3122a" stroke-width="2.5"/></symbol></defs></svg>
 <div id="app">
   <header><h1>Cursed Garage Sale</h1><span class="meta" id="rnd"></span><button class="ghost" id="bHelp">Help</button><button class="ghost" id="bLog">Log</button><button class="ghost" id="bNew">New</button></header>
   <button id="ev" hidden></button>
@@ -146,38 +148,38 @@ textarea{width:100%;font:13px/1.4 "Courier New",monospace;background:#fffdf5;col
 <script>
 {
 const T={
- fox:{n:8,e:'🪆',name:'Porcelain Doll',tag:'Dig',kind:'duo',q:'Pair → take any item from a bargain table',d:'Pair: take any item from a bargain table. She chose you.'},
- owl:{n:7,e:'📻',name:'Possessed Radio',tag:'Extra turn',kind:'duo',q:'Pair → take another turn',d:'Pair: take another full turn. It keeps tuning back to your station.'},
- frog:{n:7,e:'📼',name:'Unlabeled VHS',tag:'Draw',kind:'duo',q:'Pair → draw the top card of the box',d:'Pair: draw the top card of the sale box. Seven days. Whatever.'},
- hawk:{n:4,e:'🐈‍⬛',name:'Black Cat',tag:'Steal',kind:'duo',q:'+ Ladder → steal a random item',d:'With a Ladder: steal a random item from a rival.'},
- mouse:{n:4,e:'🪜',name:'Ladder',tag:'Steal',kind:'duo',q:'+ Black Cat → steal a random item',d:'With a Black Cat: steal a random item from a rival.'},
- acorn:{n:6,e:'🕰️',name:'Grandfather Clock',tag:'0·2·4·6·8·10',kind:'set',q:'1–6 owned → 0·2·4·6·8·10',d:'0/2/4/6/8/10 pts for 1–6. They chime louder together.'},
- mush:{n:5,e:'🎵',name:'Music Box',tag:'0·3·6·9·12',kind:'set',q:'1–5 owned → 0·3·6·9·12',d:'0/3/6/9/12 pts for 1–5. Don’t wind it.'},
- fly:{n:3,e:'🔮',name:'Crystal Ball',tag:'1·3·5',kind:'set',q:'1–3 owned → 1·3·5',d:'1/3/5 pts for 1–3.'},
- lamp:{n:2,e:'📕',name:'Cookbook Page',tag:'0·5',kind:'set',q:'1–2 owned → 0·5',d:'0/5 pts for 1–2. One page is useless; two make a recipe.'},
- oak:{n:1,e:'✝️',name:'Retired Exorcist',tag:'+1 per 📻',kind:'mult',q:'+1 per Radio',d:'+1 pt per Possessed Radio.'},
- pond:{n:1,e:'🧢',name:'Video Store Clerk',tag:'+1 per 📼',kind:'mult',q:'+1 per VHS',d:'+1 pt per Unlabeled VHS.'},
- jar:{n:1,e:'🃏',name:'Madame Zorinda',tag:'+2 per 🔮',kind:'mult',q:'+2 per Crystal Ball',d:'+2 pts per Crystal Ball. She saw this coming.'},
- keeper:{n:1,e:'👵',name:"Grandma's Ghost",tag:'+3 per 📕',kind:'mult',q:'+3 per Cookbook Page',d:'+3 pts per Cookbook Page. “That’s my recipe.”'},
- spirit:{n:4,e:'🪞',name:'Haunted Mirror',tag:'Stickers',kind:'spirit',q:'Scores a sticker-colour group · own all 4 to win',d:'Each scores 1 pt per item of a different sticker colour: your largest group, then the next largest. Own all 4 and you buy the whole house (instant win).'},
- coupon:{n:3,x:1,e:'🎟️',name:'Cursed Coupon',tag:'Trio +2',kind:'extra',q:'Play with a pair → trio worth 3, power cancelled',d:'Play it together with a pair to make a trio worth 3 pts instead of 1. The pair’s power is cancelled. Worth nothing in hand.'},
- ouija:{n:2,x:1,e:'👻',name:'Ouija Board',tag:'Spook',kind:'duo',q:'+ Black Cat → rivals may only draw from the box until your next turn',d:'With a Black Cat (1 pt): spook every rival. Until your next turn they can only draw from the sale box, and can’t play pairs or end the sale.'},
- skey:{n:1,x:1,e:'🗝️',name:'Basement Key',tag:'Peek 5',kind:'duo',q:'+ Doll → look at the top 5, keep 1',d:'With a Porcelain Doll (1 pt): look at the top 5 cards of the sale box, keep 1, shuffle the rest back.'},
- hosp:{n:1,x:1,e:'🧸',name:'Doll Hospital',tag:'+1 per 🪆',kind:'mult',q:'+1 per Doll',d:'+1 pt per Porcelain Doll.'},
- paw:{n:1,x:1,e:'🐒',name:"Monkey's Paw",tag:'Wish',kind:'wild',q:'Fills one gap in a set you started',d:'Counts as one more item in a set you already started (clock, music box, crystal ball or cookbook page). Be careful what you wish for.'}
+ fox:{n:8,name:'Porcelain Doll',tag:'Dig',kind:'duo',q:'Pair → take any item from a bargain table',d:'Pair: take any item from a bargain table. She chose you.'},
+ owl:{n:7,name:'Dead Man’s Radio',tag:'Extra turn',kind:'duo',q:'Pair → take another turn',d:'Pair: take another full turn. It keeps tuning back to your station.'},
+ frog:{n:7,name:'Cursed Tape',tag:'Draw',kind:'duo',q:'Pair → draw the top card of the box',d:'Pair: draw the top card of the sale box. Seven days. Whatever.'},
+ hawk:{n:4,name:'Black Cat',tag:'Steal',kind:'duo',q:'+ Ladder → steal a random item',d:'With a Ladder: steal a random item from a rival.'},
+ mouse:{n:4,name:'Attic Ladder',tag:'Steal',kind:'duo',q:'+ Black Cat → steal a random item',d:'With a Black Cat: steal a random item from a rival.'},
+ acorn:{n:6,name:'Stopped Clock',tag:'0·2·4·6·8·10',kind:'set',q:'1–6 owned → 0·2·4·6·8·10',d:'0/2/4/6/8/10 pts for 1–6. They chime louder together.'},
+ mush:{n:5,name:'Music Box',tag:'0·3·6·9·12',kind:'set',q:'1–5 owned → 0·3·6·9·12',d:'0/3/6/9/12 pts for 1–5. Don’t wind it.'},
+ fly:{n:3,name:'Crystal Ball',tag:'1·3·5',kind:'set',q:'1–3 owned → 1·3·5',d:'1/3/5 pts for 1–3.'},
+ lamp:{n:2,name:'Cookbook Page',tag:'0·5',kind:'set',q:'1–2 owned → 0·5',d:'0/5 pts for 1–2. One page is useless; two make a recipe.'},
+ oak:{n:1,name:'Retired Exorcist',tag:'+1 per Radio',kind:'mult',q:'+1 per Radio',d:'+1 pt per Dead Man’s Radio.'},
+ pond:{n:1,name:'Night Clerk',tag:'+1 per Tape',kind:'mult',q:'+1 per Cursed Tape',d:'+1 pt per Cursed Tape.'},
+ jar:{n:1,name:'Madame Zorinda',tag:'+2 per Ball',kind:'mult',q:'+2 per Crystal Ball',d:'+2 pts per Crystal Ball. She saw this coming.'},
+ keeper:{n:1,name:"Grandma's Ghost",tag:'+3 per Page',kind:'mult',q:'+3 per Cookbook Page',d:'+3 pts per Cookbook Page. “That’s my recipe.”'},
+ spirit:{n:4,name:'Haunted Mirror',tag:'Stickers',kind:'spirit',q:'Scores a sticker-colour group · own all 4 to win',d:'Each scores 1 pt per item of a different sticker colour: your largest group, then the next largest. Own all 4 and you buy the whole house (instant win).'},
+ coupon:{n:3,x:1,name:'Soul Coupon',tag:'Trio +2',kind:'extra',q:'Play with a pair → trio worth 3, power cancelled',d:'Play it together with a pair to make a trio worth 3 pts instead of 1. The pair’s power is cancelled. Worth nothing in hand.'},
+ ouija:{n:2,x:1,name:'Ouija Board',tag:'Spook',kind:'duo',q:'+ Black Cat → rivals may only draw from the box until your next turn',d:'With a Black Cat (1 pt): spook every rival. Until your next turn they can only draw from the sale box, and can’t play pairs or end the sale.'},
+ skey:{n:1,x:1,name:'Basement Key',tag:'Peek 5',kind:'duo',q:'+ Doll → look at the top 5, keep 1',d:'With a Porcelain Doll (1 pt): look at the top 5 cards of the sale box, keep 1, shuffle the rest back.'},
+ hosp:{n:1,x:1,name:'Jar of Doll Heads',tag:'+1 per Doll',kind:'mult',q:'+1 per Doll',d:'+1 pt per Porcelain Doll.'},
+ paw:{n:1,x:1,name:"Monkey's Paw",tag:'Wish',kind:'wild',q:'Fills one gap in a set you started',d:'Counts as one more item in a set you already started (clock, music box, crystal ball or cookbook page). Be careful what you wish for.'}
 };
 const EV={
- rain:{e:'🌧️',name:'Rain Shower',d:'Soggy boxes: every Grandfather Clock scores a flat 2.'},
- termites:{e:'🐜',name:'Termites',d:'Every Music Box scores only 1.'},
- blackout:{e:'🔌',name:'Power Outage',d:'Haunted Mirrors score nothing (all 4 still wins).'},
- seance:{e:'🕯️',name:'Séance Next Door',d:'Own 3 Haunted Mirrors to win instantly.'},
- early:{e:'⏰',name:'Early Birds',d:'You need a haul of 10+ to end the sale.'},
- nohaggle:{e:'🚫',name:'No Haggling',d:'Nobody can yell “I’ll take it all!”. Only Final Offers end the sale.'},
- estate:{e:'🏚️',name:'Estate Sale',d:'From the sale box, draw 3 and keep 1. The others go one on each table.'},
- rewind:{e:'⏪',name:'Be Kind, Rewind',d:'VHS pairs draw 2 cards instead of 1.'},
- twofer:{e:'✌️',name:'Two for One',d:'Black Cat + Ladder steals 2 random items.'},
- nosy:{e:'👀',name:'Nosy Neighbour',d:'When you put a set item (clock, music box, crystal ball, cookbook page) on a table, draw the top card of the box.'},
- match:{e:'🏷️',name:'Sticker Match',d:'If both tables show the same sticker colour when you end your turn, take one of them.'}
+ rain:{name:'Rain Shower',d:'Soggy boxes: every Stopped Clock scores a flat 2.'},
+ termites:{name:'Termites',d:'Every Music Box scores only 1.'},
+ blackout:{name:'Power Outage',d:'Haunted Mirrors score nothing (all 4 still wins).'},
+ seance:{name:'Séance Next Door',d:'Own 3 Haunted Mirrors to win instantly.'},
+ early:{name:'Early Birds',d:'You need a haul of 10+ to end the sale.'},
+ nohaggle:{name:'No Haggling',d:'Nobody can yell “I’ll take it all!”. Only Final Offers end the sale.'},
+ estate:{name:'Estate Sale',d:'From the sale box, draw 3 and keep 1. The others go one on each table.'},
+ rewind:{name:'Be Kind, Rewind',d:'Cursed Tape pairs draw 2 cards instead of 1.'},
+ twofer:{name:'Two for One',d:'Black Cat + Ladder steals 2 random items.'},
+ nosy:{name:'Nosy Neighbour',d:'When you put a set item (clock, music box, crystal ball, cookbook page) on a table, draw the top card of the box.'},
+ match:{name:'Sticker Match',d:'If both tables show the same sticker colour when you end your turn, take one of them.'}
 };
 const ORDER=Object.keys(T),COL=['red','yellow','green','blue','pink','orange'],MAXS={acorn:6,mush:5,fly:3,lamp:2};
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -220,9 +222,10 @@ const playable=cs=>{
  if(cs.length===2)return pairOf(cs[0],cs[1]);
  if(cs.length===3){const r=cs.filter(c=>c.t!=='coupon');return r.length===2&&pairOf(r[0],r[1])?'trio':null}
  return null};
-const lbl=c=>`${T[c.t].e} ${T[c.t].name}`;
-const cardHTML=(c,x='')=>`<div class="card ${c.c} ${x}" data-id="${c.id}" tabindex="0" role="button" aria-label="${T[c.t].name}, ${c.c} sticker"><b>${T[c.t].e}</b><span>${T[c.t].name}</span><i>${T[c.t].tag}</i></div>`;
-const mini=c=>`<span class="mini ${c.c}" style="background:var(--c)">${T[c.t].e}</span>`;
+const lbl=c=>T[c.t].name;
+const art=t=>`<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#a-${t}"/></svg>`;
+const cardHTML=(c,x='')=>`<div class="card ${c.c} ${x}" data-id="${c.id}" tabindex="0" role="button" aria-label="${T[c.t].name}, ${c.c} sticker"><b>${art(c.t)}</b><span>${T[c.t].name}</span><i>${T[c.t].tag}</i></div>`;
+const mini=c=>`<span class="mini ${c.c}" title="${T[c.t].name}">${art(c.t)}</span>`;
 const sortHand=h=>h.sort((a,b)=>ORDER.indexOf(a.t)-ORDER.indexOf(b.t)||COL.indexOf(a.c)-COL.indexOf(b.c));
 const who=p=>p.ai?p.name:'You';
 function log(s){G.log.push(s);if(G.log.length>3000)G.log.shift()}
@@ -250,7 +253,7 @@ function newRound(){
  G.players.forEach(p=>{p.hand=[];p.played=[]});
  Object.assign(G,{cur:G.starter,dare:null,spook:null,extra:false,phase:'draw',sel:[],summary:null,pending:null,event:null});
  log(`— Sale ${G.round} — ${cur().ai?cur().name+' starts':'You start'}.`);
- if(G.opts.e){if(!G.evDeck.length)G.evDeck=shuffle(Object.keys(EV));G.event=G.evDeck.pop();log(`Neighbourhood event: ${EV[G.event].e} ${EV[G.event].name}. ${EV[G.event].d}`)}
+ if(G.opts.e){if(!G.evDeck.length)G.evDeck=shuffle(Object.keys(EV));G.event=G.evDeck.pop();log(`Neighbourhood event: ${EV[G.event].name}. ${EV[G.event].d}`)}
  startTurn()}
 function startTurn(){
  if(G.spook&&G.spook.by===G.cur){G.spook=null;log('The spooky feeling fades.')}
@@ -287,9 +290,9 @@ function keepCard(keep,toss=[],piles=[]){
  if(!gained(p))G.phase='act'}
 
 async function playPair(p,cards,choose){
- const kind=playable(cards),w=who(p),icons=cards.map(c=>T[c.t].e).join('');
+ const kind=playable(cards),w=who(p),icons=cards.map(c=>T[c.t].name).join(' + ');
  p.hand=p.hand.filter(c=>!cards.includes(c));p.played.push(cards);
- if(kind==='trio'){cards.find(c=>c.t==='coupon').on=true;log(`${w} played a Cursed Coupon trio ${icons}: worth 3, no power.`)}
+ if(kind==='trio'){cards.find(c=>c.t==='coupon').on=true;log(`${w} played a Soul Coupon trio (${icons}): worth 3, no power.`)}
  else if(kind==='owl'){G.extra=true;log(`${w} played ${icons}. The radio tuned itself back to ${p.ai?'their':'your'} station: extra turn.`)}
  else if(kind==='frog'){
   const k=ev('rewind')?2:1,got=[];for(let i=0;i<k&&G.deck.length;i++){const c=G.deck.pop();p.hand.push(c);got.push(c)}
@@ -339,9 +342,9 @@ function endRound(info){
 
 async function showEnd(){
  const s=G.summary;let body='';
- if(s)body=`<div class="receipt"><div class="rc">*** CURSED GARAGE SALE ***<br>SALE ${G.round} RECEIPT</div>${G.event?`<p>Event: ${EV[G.event].e} ${EV[G.event].name}</p>`:''}<p>${s.head}</p>${s.rows.map(r=>`<div class="rl"><b>${r.name.toUpperCase()}</b><b>${r.total} total</b></div><div class="rh">${r.hand.map(mini).join('')||'(empty-handed)'}</div><div class="rl"><span>Haul</span><span>${r.cards}</span></div><div class="rl"><span>Matching stickers</span><span>${r.color}</span></div><div class="rl"><span>Curse fee</span><span>$0.00</span></div><div class="rl tot"><span>THIS SALE</span><span>+${r.gain}</span></div>`).join('')}<div class="rc">First to ${G.target} wins.<br>NO REFUNDS · NO RETURNS · NO EXORCISMS</div></div>`;
+ if(s)body=`<div class="receipt"><div class="rc">*** CURSED GARAGE SALE ***<br>SALE ${G.round} RECEIPT</div>${G.event?`<p>Event: ${EV[G.event].name}</p>`:''}<p>${s.head}</p>${s.rows.map(r=>`<div class="rl"><b>${r.name.toUpperCase()}</b><b>${r.total} total</b></div><div class="rh">${r.hand.map(mini).join('')||'(empty-handed)'}</div><div class="rl"><span>Haul</span><span>${r.cards}</span></div><div class="rl"><span>Matching stickers</span><span>${r.color}</span></div><div class="rl"><span>Curse fee</span><span>$0.00</span></div><div class="rl tot"><span>THIS SALE</span><span>+${r.gain}</span></div>`).join('')}<div class="rc">First to ${G.target} wins.<br>NO REFUNDS · NO RETURNS · NO EXORCISMS</div></div>`;
  if(G.done){
-  await ask(G.done.startsWith('You')?'You bought the whole house':'The sale is over',body+`<p><b>${G.done}</b></p><p>🚗💨 The trunk is rattling.</p>`,[{html:'Play again',val:1}]);
+  await ask(G.done.startsWith('You')?'You bought the whole house':'The sale is over',body+`<p><b>${G.done}</b></p><p>The trunk is rattling.</p>`,[{html:'Play again',val:1}]);
   $('setup').hidden=false}
  else{await ask('Your receipt',body,[{html:'Next sale',val:1}]);newRound()}}
 
@@ -415,10 +418,10 @@ function render(){
  if(!G)return;
  const me=G.players[0],mine=cur()===me,sp=spooked();
  $('rnd').textContent=`Sale ${G.round} · first to ${G.target}`;
- $('ev').hidden=!G.event;if(G.event)$('ev').innerHTML=`${EV[G.event].e} <b>${EV[G.event].name}</b> · ${EV[G.event].d}`;
+ $('ev').hidden=!G.event;if(G.event)$('ev').innerHTML=`<b>${EV[G.event].name}</b> · ${EV[G.event].d}`;
  $('opps').innerHTML=G.players.slice(1).map((p,j)=>{const i=j+1,caller=G.dare&&G.dare.caller===i;
   return `<div class="opp ${G.cur===i&&G.phase!=='over'?'on':''}"><div class="top"><span>${p.name}</span><em>${p.total}</em></div>
-  ${G.spook&&G.spook.by===i?'<span class="badge">👻 Spooking</span>':''}
+  ${G.spook&&G.spook.by===i?'<span class="badge">Spooking</span>':''}
   ${caller?`<span class="badge">Final Offer · ${score(all(p))} pts</span><div class="minis">${p.hand.map(mini).join('')}</div>`:`<div class="backs">${p.hand.map(()=>'<span class="back"></span>').join('')}</div>`}
   <div class="minis">${p.played.flat().map(mini).join('')}</div></div>`}).join('');
  $('deckN').textContent=G.deck.length;
@@ -436,7 +439,7 @@ function render(){
   :sp&&G.phase==='draw'?'Spooked! You can only draw from the sale box this turn.'
   :sp?'Spooked! No pairs or ending the sale. Tap End turn.'
   :G.phase==='draw'?`${G.dare?'Final look! ':''}Browse: tap the sale box for ${ev('estate')?'three':'two'} items, or grab the top of a bargain table.`
-  :`Tap two items to play a pair${G.opts.x?' (add a 🎟️ for a trio)':''}${end?`, or end the sale`:''}${G.dare?'. Beat the final offer!':'.'}`;
+  :`Tap two items to play a pair${G.opts.x?' (add a Soul Coupon for a trio)':''}${end?`, or end the sale`:''}${G.dare?'. Beat the final offer!':'.'}`;
  $('played').innerHTML=me.played.map(g=>`<div class="grp">${g.map(c=>cardHTML(c)).join('')}</div>`).join('');
  const h=$('hand');h.innerHTML=me.hand.map(c=>cardHTML(c,G.sel.includes(c.id)?'sel':'')).join('');
  const cs=[...h.children],w=cs[0]?.offsetWidth||0,av=h.clientWidth;
@@ -467,9 +470,9 @@ async function tutorial(){
  store.set('cgs-tut',1)}
 function sheetHTML(){
  const ts=ORDER.filter(t=>!T[t].x||!G||G.opts.x),e=G&&G.event;
- return `<div class="rules">${e?`<p class="evp">${EV[e].e} <b>This sale: ${EV[e].name}.</b> ${EV[e].d}</p>`:''}
+ return `<div class="rules">${e?`<p class="evp"><b>This sale: ${EV[e].name}.</b> ${EV[e].d}</p>`:''}
  <h3>Each turn</h3><ol><li><b>Browse:</b> draw 2 from the box, keep 1, put 1 on a table, or take a table’s top item.</li><li><b>Pairs</b> (optional): play them for powers.</li><li><b>End the sale</b> (optional) with a haul of ${G?need():7}+.</li></ol>
- <h3>Items</h3><div class="ref">${ts.map(t=>`<span class="e">${T[t].e}</span><span><b>${T[t].name}</b> · ${T[t].q}</span>`).join('')}</div>
+ <h3>Items</h3><div class="ref">${ts.map(t=>`<span class="e">${art(t)}</span><span><b>${T[t].name}</b> · ${T[t].q}</span>`).join('')}</div>
  <h3>Scoring</h3><ul><li>Every pair: 1 pt, played or in hand.</li><li>Sticker bonus: items in your biggest colour group.</li><li><b>I’ll take it all!</b> Everyone scores their haul.</li><li><b>Final Offer:</b> win = haul + stickers (rivals: stickers only). Lose = stickers only (rivals: full haul). Ties go to the offer.</li></ul></div>`}
 function rulesHTML(){
  return `<div class="rules"><p>You and 1–3 rival collectors work a haunted garage sale. Everyone starts empty-handed.</p>
@@ -480,8 +483,8 @@ function rulesHTML(){
  <li><b>Final Offer:</b> your haul goes in the trunk, revealed and safe from theft; everyone else gets one last turn. If nobody beats your haul (ties go to you), you score haul + sticker bonus and they score only their sticker bonus. If someone beats you, you score only your sticker bonus and they score their hauls.</li>
  <li><b>Sticker bonus:</b> 1 pt per item of your most common sticker colour.</li><li>If the sale box empties first, the cops shut it down and nobody scores.</li></ul>
  <h3>Winning</h3><p>First to 40 / 35 / 30 points (2 / 3 / 4 players) after a sale wins. Owning all four Haunted Mirrors wins instantly.</p>
- <h3>Items</h3><div class="ref">${ORDER.map(t=>`<span class="e">${T[t].e}</span><span><b>${T[t].name}</b> ×${T[t].n}${T[t].x?' <i>(extra)</i>':''}${T[t].kind==='duo'?' · 1 pt per pair':''}. ${T[t].d}</span>`).join('')}</div>
- <h3>Neighbourhood events (optional)</h3><p>One is flipped at the start of each sale and lasts until it ends.</p><div class="ref">${Object.values(EV).map(v=>`<span class="e">${v.e}</span><span><b>${v.name}</b>. ${v.d}</span>`).join('')}</div></div>`}
+ <h3>Items</h3><div class="ref">${ORDER.map(t=>`<span class="e">${art(t)}</span><span><b>${T[t].name}</b> ×${T[t].n}${T[t].x?' <i>(extra)</i>':''}${T[t].kind==='duo'?' · 1 pt per pair':''}. ${T[t].d}</span>`).join('')}</div>
+ <h3>Neighbourhood events (optional)</h3><p>One is flipped at the start of each sale and lasts until it ends.</p><ul>${Object.values(EV).map(v=>`<li><b>${v.name}</b>. ${v.d}</li>`).join('')}</ul></div>`}
 async function showLog(){
  const txt=G&&G.log.length?G.log.join('\n'):'No moves yet.';let msg='',sel=false;
  for(;;){
@@ -507,7 +510,7 @@ $('bDare').onclick=()=>{if(myTurn()&&G.phase==='act')callDare()};
 $('bEnd').onclick=()=>{if(myTurn()&&G.phase==='act')endTurn()};
 $('bHelp').onclick=()=>{if(busy&&!$('modal').hidden)return;overlay(async()=>{const r=await ask('Help','<p>What do you need?</p>',[{html:'Cheat sheet',val:1},{html:'Tutorial',val:2},{html:'Full rules',val:3},{html:'Close',val:0,cls:'opt ghost2'}]);if(r===1)await sheet();if(r===2)await tutorial();if(r===3)await rules()})};
 $('bLog').onclick=()=>overlay(showLog);
-$('ev').onclick=()=>G&&G.event&&ask(`${EV[G.event].e} ${EV[G.event].name}`,`<p>${EV[G.event].d}</p><p class="meta">Neighbourhood event for this sale only.</p>`,[{html:'OK',val:1}]);
+$('ev').onclick=()=>G&&G.event&&ask(`${EV[G.event].name}`,`<p>${EV[G.event].d}</p><p class="meta">Neighbourhood event for this sale only.</p>`,[{html:'OK',val:1}]);
 $('bNew').onclick=()=>{if(!busy){$('modal').hidden=true;$('setup').hidden=false}};
 $('bTut').onclick=()=>overlay(tutorial);
 $('bSheet').onclick=()=>overlay(sheet);
