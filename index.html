@@ -67,6 +67,9 @@ header nav{display:flex;gap:6px}
 #hand .dev i{font-style:normal;font-size:9px;font-weight:900;color:#fff;line-height:1;margin-top:3px;text-align:center;max-width:46px;overflow:hidden;white-space:nowrap}#hand .dev.new{opacity:.6}#hand .dev{background:linear-gradient(#9b80ec,#5a3fb8)}
 #bgfx .tw{animation:tw 3s ease-in-out infinite alternate}@keyframes tw{from{opacity:1}to{opacity:.25}}#bgfx .shoot{animation:shoot 11s linear infinite;opacity:0}@keyframes shoot{0%,86%{opacity:0;transform:translate(0,0)}88%{opacity:1}96%{opacity:0;transform:translate(-260px,150px)}100%{opacity:0}}#bgfx .drift{animation:drift 60s ease-in-out infinite alternate}@keyframes drift{to{transform:translate(-14px,8px)}}@media(prefers-reduced-motion:reduce){#bgfx *{animation:none!important}}
 .rank{flex-wrap:wrap}.rank .pts{flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px 18px}.rank .pts span{font-size:12px;font-weight:800;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--mute)}.rank .pts em{font-style:normal;color:var(--sand)}
+.rankbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0}.rankbox b{font:400 18px 'Russo One',sans-serif;color:var(--sand)}.rankbox small{display:block;color:var(--mute);font-size:13px;font-weight:800}.xpbar{height:8px;background:#0006;border-radius:99px;margin-top:6px;overflow:hidden}.xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff4fc8,#ffd23f)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.stats span{background:var(--card);border-radius:10px;padding:6px 2px;font-size:11px;font-weight:800;color:var(--mute)}.stats b{display:block;font:400 20px 'Russo One',sans-serif;color:#fff}
+.achs{display:grid;gap:6px}.ach{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;opacity:.55}.ach svg{width:28px;height:28px;flex:none;fill:#55678a}.ach b{display:block;font-size:15px}.ach small{color:var(--mute);font-size:12px;font-weight:700}.ach.on{opacity:1;border-color:#ffd23f88}.ach.on svg{fill:#ffd23f;filter:drop-shadow(0 0 4px #ffd23f99)}.ach.new{animation:pop .6s}
 .resp .lead,.orow .lead{display:block;color:#ff6b6b;font-size:12px;font-weight:900;margin-left:18px}
 #hand .none{flex:1;display:grid;align-items:center;color:var(--mute);font-weight:800}
 #hand .tot{margin-left:auto}
@@ -567,7 +570,7 @@ function startTurn(){
  render();
  if(isBot(G.cur))setTimeout(botTurn,0);else passCheck();
 }
-function endTurn(){G.mode=null;G.cur=(G.cur+1)%G.n;G.turn++;startTurn()}
+function endTurn(){trackAch();G.mode=null;G.cur=(G.cur+1)%G.n;G.turn++;startTurn()}
 function passCheck(){
  if(humans()>1&&G.lastHuman!==G.cur){
   sheet(`<h2>Pass to ${esc(nm(G.cur))}</h2><p>Hand the device over. Your cards stay hidden until you tap.</p><button class="pri" data-a="ok">I'm ${esc(nm(G.cur))}, show my hand</button>`,()=>{G.lastHuman=G.cur;closeSheet();render()},true,true);
@@ -861,8 +864,8 @@ function userClose(){closeSheet();render();if(G&&G.quit)showStart()}
 let HINTS=(()=>{try{return localStorage.getItem('starcrest-hints')!=='off'}catch(e){return true}})();
 function openMenu(){
  const live=G&&!G.quit&&G.phase!=='over';
- sheet(`${X}<h2>Game</h2><div class="col"><button class="pbtn" data-a="new">New game</button><button class="pbtn" data-a="save" ${live?'':'disabled'}>Save game</button><button class="pbtn" data-a="load">Load a saved game (${getSaves().length})</button><button class="pbtn" data-a="quit" ${live?'':'disabled'}>Quit game</button><button class="pbtn" data-a="hints" aria-pressed="${HINTS}">Hints: ${HINTS?'On':'Off'}</button></div><p style="margin-top:8px">Hints show spot strength on build spots, flag the leader in trades, and outline your hand in red when a 7 would cost you cards.</p><p style="margin-top:12px">Your current game also saves itself as you play, on this device.</p>`,
- a=>{if(a==='hints'){HINTS=!HINTS;try{localStorage.setItem('starcrest-hints',HINTS?'on':'off')}catch(e){}render();openMenu();return}if(a==='new')openNew();if(a==='save'){saveGame();userClose()}if(a==='load')openLoad();if(a==='quit')confirmQuit()});
+ sheet(`${X}<h2>Game</h2><div class="col"><button class="pbtn" data-a="new">New game</button><button class="pbtn" data-a="save" ${live?'':'disabled'}>Save game</button><button class="pbtn" data-a="load">Load a saved game (${getSaves().length})</button><button class="pbtn" data-a="quit" ${live?'':'disabled'}>Quit game</button><button class="pbtn" data-a="ach">Achievements (${Object.keys(getA().un).length}/${ACH.length}) · ${rankOf(getA().xp).n}</button><button class="pbtn" data-a="hints" aria-pressed="${HINTS}">Hints: ${HINTS?'On':'Off'}</button></div><p style="margin-top:8px">Hints show spot strength on build spots, flag the leader in trades, and outline your hand in red when a 7 would cost you cards.</p><p style="margin-top:12px">Your current game also saves itself as you play, on this device.</p>`,
+ a=>{if(a==='ach'){openAch();return}if(a==='hints'){HINTS=!HINTS;try{localStorage.setItem('starcrest-hints',HINTS?'on':'off')}catch(e){}render();openMenu();return}if(a==='new')openNew();if(a==='save'){saveGame();userClose()}if(a==='load')openLoad();if(a==='quit')confirmQuit()});
 }
 function saveGame(){
  if(!G||G.quit||G.phase==='over')return false;
@@ -977,10 +980,63 @@ function ptsParts(j){const vs=G.verts.filter(b=>b&&b.o===j),o=vs.filter(b=>b.k==
  return [[o,'outpost',o],[c,'colony',c*2],[G.longest===j?1:0,'Longest lane',2],[G.army===j?1:0,'Biggest fleet',2],[r,'relic',r]].filter(x=>x[0]).map(([n,l,v])=>({n,l,v}))}
 const ptsLab=x=>x.l[0]===x.l[0].toUpperCase()?x.l:x.n+' '+(x.n>1?(x.l==='colony'?'colonies':x.l+'s'):x.l);
 const ptsText=j=>ptsParts(j).map(x=>`${ptsLab(x)} +${x.v}`).join(', ');
+
+const ACH=[
+ ['first','First Light','Finish your first game'],
+ ['win1','First Victory','Win a game'],
+ ['win3','Hat Trick','Win 3 games'],
+ ['win10','Star Commander','Win 10 games'],
+ ['streak2','On a Roll','Win 2 games in a row'],
+ ['streak3','Unstoppable','Win 3 games in a row'],
+ ['full','Full House','Beat 3 computer rivals at once'],
+ ['photo','Photo Finish','Win by exactly 1 point'],
+ ['comeback','Comeback Kid','Win after trailing by 3 or more points'],
+ ['speed','Hyperdrive','Win in 18 or fewer of your turns'],
+ ['col4','Colonizer','Have 4 colonies in one game'],
+ ['lane10','Long Haul','Hold Longest lane with 10+ lanes'],
+ ['fleet','Fleet Admiral','Win while holding Biggest fleet'],
+ ['relic2','Relic Hunter','Own 2 relics in one game'],
+ ['notech','Pure Builder','Win without buying a tech card'],
+ ['trade5','Trade Baron','Make 5 trades with players in one game'],
+ ['bank5','Bank Run','Make 5 bank trades in one game'],
+ ['raid5','Space Pirate','Move the raider 5 times in one game'],
+ ['embargo','Embargo!','Play an Embargo card'],
+ ['big','Deep Space','Win on a cluster of 25+ sectors'],
+ ['tour','Galaxy Tour','Win on 4 different board shapes']];
+const RANKS=[[0,'Cadet'],[200,'Pilot'],[500,'Navigator'],[1000,'Captain'],[2000,'Commodore'],[3500,'Admiral'],[6000,'Star Marshal']];
+const AK='starcrest-ach-v1';
+const getA=()=>{try{return Object.assign({un:{},games:0,wins:0,streak:0,best:0,xp:0,shapes:[]},JSON.parse(localStorage.getItem(AK))||{})}catch(e){return {un:{},games:0,wins:0,streak:0,best:0,xp:0,shapes:[]}}};
+const putA=a=>{try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}};
+const rankOf=xp=>{let k=0;RANKS.forEach((r,i)=>{if(xp>=r[0])k=i});return {k,n:RANKS[k][1],lo:RANKS[k][0],hi:RANKS[k+1]?RANKS[k+1][0]:null}};
+function achMe(){if(humans()===1)return G.players.findIndex(p=>!p.bot);return isBot(G.winner)?null:G.winner}
+function trackAch(){const me=achMe();if(me==null||G.phase==='setup')return;const top=Math.max(...G.players.map((_,j)=>j===me?0:vpPub(j)));G.maxDef=Math.max(G.maxDef||0,top-vpPub(me))}
+function checkAch(){
+ if(G.achDone||G.winner==null)return null;G.achDone=true;
+ const a=getA(),me=achMe(),won=me!=null&&G.winner===me,got=[];
+ a.games++;if(won){a.wins++;a.streak++;a.best=Math.max(a.best,a.streak);const sh=G.shape||'gen';if(!a.shapes.includes(sh))a.shapes.push(sh)}else if(me!=null)a.streak=0;
+ const L=me==null?[]:G.log.filter(l=>l.i===me).map(l=>l.m),cnt=(re)=>L.filter(m=>re.test(m)).reduce((x,m)=>x+(+((m.match(/\(×(\d+)\)/)||[])[1]||1)),0);
+ const p=me!=null?P(me):null,vs=me!=null?G.verts.filter(b=>b&&b.o===me):[],cols=vs.filter(b=>b.k===2).length,relics=p?p.dev.filter(d=>d.t==='vp').length:0;
+ const second=me!=null?Math.max(...G.players.map((_,j)=>j===me?0:vpAll(j))):0;
+ const T={first:true,win1:won,win3:a.wins>=3,win10:a.wins>=10,streak2:a.streak>=2,streak3:a.streak>=3,full:won&&G.n===4&&G.players.filter(q=>q.bot).length===3,
+  photo:won&&vpAll(me)-second===1,comeback:won&&(G.maxDef||0)>=3,speed:won&&Math.ceil(G.turn/G.n)<=18,col4:cols>=4,lane10:L.some(m=>{const x=/Longest lane goes to .*\((\d+)\)/.exec(m);return x&&+x[1]>=10}),
+  fleet:won&&G.army===me,relic2:relics>=2,notech:won&&cnt(/bought a tech card/)===0,trade5:cnt(/ traded with /)>=5,bank5:cnt(/to the bank/)>=5,raid5:cnt(/sent the raider/)>=5,embargo:cnt(/declared an embargo/)>0,
+  big:won&&H.length>=25,tour:a.shapes.length>=4};
+ ACH.forEach(([k])=>{if(T[k]&&!a.un[k]){a.un[k]=Date.now();got.push(k)}});
+ const before=a.xp,xp=me!=null?vpAll(me)*10+(won?50:0)+got.length*25:10;a.xp+=xp;putA(a);
+ return {got,xp,before,a};
+}
+function openAch(){
+ const a=getA(),r=rankOf(a.xp),n=Object.keys(a.un).length;
+ sheet(`${X}<h2>Achievements</h2><div class="rankbox"><b>${r.n}</b><small>${a.xp} XP${r.hi?` · ${r.hi-a.xp} to ${RANKS[r.k+1][1]}`:''}</small><div class="xpbar"><i style="width:${r.hi?Math.round((a.xp-r.lo)/(r.hi-r.lo)*100):100}%"></i></div></div>
+<div class="stats"><span><b>${a.games}</b>games</span><span><b>${a.wins}</b>wins</span><span><b>${a.streak}</b>streak</span><span><b>${a.best}</b>best streak</span></div>
+<h3>${n} of ${ACH.length} unlocked</h3><div class="achs">${ACH.map(([k,t,d])=>`<div class="ach${a.un[k]?' on':''}"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/></svg><div><b>${t}</b><small>${d}</small></div></div>`).join('')}</div>`,()=>{});
+}
 function showWin(){
+ const res=checkAch();
  const order=[...Array(G.n).keys()].sort((a,b)=>vpAll(b)-vpAll(a));
  sheet(`<h2>${G.winner===G.lastHuman&&!isBot(G.winner)?(nm(G.winner)==='You'?'You win!':esc(nm(G.winner))+' wins!'):esc(nm(G.winner))+' wins'}</h2><p>Final scores, relics revealed.</p>
 ${order.map(j=>`<div class="rank"><i class="dot" style="--c:${PCOL[P(j).col]}"></i>${esc(nm(j))}<b>${vpAll(j)}</b><div class="pts">${ptsParts(j).map(x=>`<span>${ptsLab(x)} <em>+${x.v}</em></span>`).join('')}</div></div>`).join('')}
+${res?(()=>{const r=rankOf(res.a.xp),r0=rankOf(res.before);return `<div class="rankbox"><b>+${res.xp} XP · ${r.n}${r.k>r0.k?' · Rank up!':''}</b><div class="xpbar"><i style="width:${r.hi?Math.round((res.a.xp-r.lo)/(r.hi-r.lo)*100):100}%"></i></div></div>${res.got.length?`<h3>New achievements</h3><div class="achs">${res.got.map(k=>{const[_,t,d]=ACH.find(x=>x[0]===k);return `<div class="ach on new"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/></svg><div><b>${t}</b><small>${d}</small></div></div>`}).join('')}</div>`:''}`})():''}
 <button class="pri" data-a="again">Play again</button><button class="sec" style="width:100%;margin-top:8px" data-a="copy">Copy game log</button><button class="sec" style="width:100%;margin-top:8px" data-a="setup">Change players or map</button>`,
  a=>{if(a==='again')newGame(G.opts);if(a==='setup')openNew();if(a==='copy')copyLog()},true);
 }
@@ -1090,7 +1146,7 @@ function statusText(){
 }
 
 /* ---------- boot ---------- */
-window.tidecrest={newGame,get state(){return G},geo:{H,V,E}};
+window.tidecrest={newGame,showWin:()=>showWin(),openAch:()=>openAch(),get state(){return G},geo:{H,V,E}};
 function boot(d){
  let s=d&&d.G;
  if(!s){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
