@@ -5,9 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Starcrest</title>
 <meta name="claude:search" content="Starcrest is a space-themed hex trading and building board game for 3 or 4 players, against computer opponents or pass-and-play on one phone. Roll dice to collect regolith, starwood, iridium, rations and biogel from planet sectors, trade at stations, and build hyperlanes, outposts and colonies until someone reaches 10 points. Neon 90s laser-tag styled board with a pirate saucer, in six shapes with tap-to-confirm placement, a step-by-step guidance banner, a pirate raider, tech cards and computer rivals with different play styles. A settlers-style strategy game in space.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Russo+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e2448">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Starcrest">
 <style>
 :root{color-scheme:dark;--deep:#0e2448;--sea:#173a6e;--panel:#10284f;--card:#183a6b;--line:#2f5a96;--sand:#ffd23f;--ink:#ffffff;--mute:#b3c6e4;--coral:#2f8cff;--coral2:#1d62c4}
 *{box-sizing:border-box;min-width:0}
@@ -1268,6 +1274,7 @@ function statusText(){
 }
 
 /* ---------- boot ---------- */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!/claude\.ai|claudeusercontent/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 window.tidecrest={newGame,render:()=>render(),showWin:()=>showWin(),openAch:()=>openAch(),get state(){return G},geo:{H,V,E}};
 function boot(d){
  let s=d&&d.G;
