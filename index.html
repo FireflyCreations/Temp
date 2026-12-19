@@ -1008,7 +1008,7 @@ const AK='starcrest-ach-v1';
 const getA=()=>{try{return Object.assign({un:{},games:0,wins:0,streak:0,best:0,xp:0,shapes:[]},JSON.parse(localStorage.getItem(AK))||{})}catch(e){return {un:{},games:0,wins:0,streak:0,best:0,xp:0,shapes:[]}}};
 const putA=a=>{try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}};
 const rankOf=xp=>{let k=0;RANKS.forEach((r,i)=>{if(xp>=r[0])k=i});return {k,n:RANKS[k][1],lo:RANKS[k][0],hi:RANKS[k+1]?RANKS[k+1][0]:null}};
-function achMe(){if(humans()===1)return G.players.findIndex(p=>!p.bot);return isBot(G.winner)?null:G.winner}
+function achMe(){if(humans()===1)return G.players.findIndex(p=>!p.bot);return G.winner==null||isBot(G.winner)?null:G.winner}
 function trackAch(){const me=achMe();if(me==null||G.phase==='setup')return;const top=Math.max(...G.players.map((_,j)=>j===me?0:vpPub(j)));G.maxDef=Math.max(G.maxDef||0,top-vpPub(me))}
 function checkAch(){
  if(G.achDone||G.winner==null)return null;G.achDone=true;
