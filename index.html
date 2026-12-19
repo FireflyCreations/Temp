@@ -486,28 +486,29 @@ function newGame(o){
 }
 
 function rimGame(o){
- const rows=o.n===3?[5,6,7,8,7,6,5]:[6,7,8,9,8,7,6];buildGeo('rim',rows);
- const N=H.length,nIs=o.n===3?3:4;let cl;
+ const wild=o.rimMap==='random',RR=[[5,6,7,8,7,6,5],[6,7,8,9,8,7,6],[5,6,7,8,9,8,7,6,5],[7,8,9,10,9,8,7],[4,5,6,7,8,7,6,5,4],[6,7,8,9,10,9,8,7,6]];
+ const rows=wild?RR[Math.floor(Math.random()*RR.length)]:(o.n===3?RR[0]:RR[1]);buildGeo('rim',rows);
+ const N=H.length,nIs=wild?3+Math.floor(Math.random()*Math.min(4,Math.max(1,Math.floor(N/14)))):(o.n===3?3:4),hs=wild?15+Math.floor(Math.random()*6):17;let cl;
  for(let tr=0;tr<500;tr++){
   cl=Array(N).fill(-1);
   const xs=H.map(h=>h.x),x0=Math.min(...xs),x1=Math.max(...xs),tx=x0+(x1-x0)*(.27+Math.random()*.06),ty=(Math.random()-.5)*S;
   const seed=maxBy([...Array(N).keys()],k=>-Math.hypot(H[k].x-tx,H[k].y-ty));
   const grow=(sd,n,id,ok)=>{const got=[sd];cl[sd]=id;while(got.length<n){const fr=[...new Set(got.flatMap(k=>HN[k]))].filter(k=>cl[k]===-1&&ok(k));if(!fr.length)break;const c=maxBy(fr,k=>-(Math.hypot(H[k].x-H[sd].x,H[k].y-H[sd].y)+Math.random()*50));cl[c]=id;got.push(c)}return got};
-  grow(seed,17,0,()=>true);
+  grow(seed,hs,0,()=>true);
   let ok=true;
   for(let id=1;id<=nIs&&ok;id++){
    const lone=k=>cl[k]===-1&&HN[k].every(j=>cl[j]===-1);
    const cand=[...Array(N).keys()].filter(lone);if(!cand.length){ok=false;break}
-   const sd=cand[Math.floor(Math.random()*cand.length)],sz=2+Math.floor(Math.random()*3);
+   const sd=cand[Math.floor(Math.random()*cand.length)],sz=wild?2+Math.floor(Math.random()*4):2+Math.floor(Math.random()*3);
    const g=grow(sd,sz,id,k=>HN[k].every(j=>cl[j]===-1||cl[j]===id));if(g.length<2)ok=false;
   }
   const land=cl.filter(c=>c>0).length;
-  if(ok&&land>=10&&land<=15)break;
+  if(ok&&(wild?land>=nIs*2.5&&cl.filter(c=>c===0).length===hs:land>=10&&land<=15))break;
  }
  const home=[...Array(N).keys()].filter(k=>cl[k]===0),isl=[...Array(N).keys()].filter(k=>cl[k]>0);
  const cyc=['timber','stone','wheat','wool','clay'],terr=Array(N).fill('void');
- const hr=shuffle(['dunes',...[...Array(16)].map((_,k)=>cyc[k%5])]);home.forEach((k,n)=>terr[k]=hr[n]);
- const off=Math.floor(Math.random()*5),ir=shuffle(['neb','neb',...[...Array(isl.length-2)].map((_,k)=>cyc[(k+off)%5])]);isl.forEach((k,n)=>terr[k]=ir[n]);
+ const hr=shuffle(['dunes',...[...Array(home.length-1)].map((_,k)=>cyc[k%5])]);home.forEach((k,n)=>terr[k]=hr[n]);
+ const off=Math.floor(Math.random()*5),nn=Math.min(isl.length,wild?Math.max(1,Math.round(isl.length/6)):2),ir=shuffle([...Array(nn).fill('neb'),...[...Array(isl.length-nn)].map((_,k)=>cyc[(k+off)%5])]);isl.forEach((k,n)=>terr[k]=ir[n]);
  let tiles;
  for(let t=0;t<3000;t++){
   const L=terr.filter(x=>x!=='void'&&x!=='dunes').length,nums=[...Array(Math.ceil(L/18))].flatMap(()=>shuffle([2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12])).slice(0,L);let k=0;
@@ -531,7 +532,7 @@ function rimGame(o){
   cur:0,phase:'setup',setupOrder:[...order,...order.slice().reverse()],setupIdx:0,setupLast:null,dice:null,rolled:false,devPlayed:false,
   turn:1,longest:null,army:null,log:[],mode:null,freeRoads:0,winner:null,lastHuman:Math.max(0,players.findIndex(p=>!p.bot)),botOffered:false,hl:0};
  lastHand=null;closeSheet();
- log(`Outer Rim: a home cluster and ${nIs} outer clusters across open space. First to 12 points wins.`);
+ log(`${wild?'Uncharted Rim':'Outer Rim'}: a home cluster of ${home.length} sectors and ${new Set(isl.map(k=>cl[k])).size} outer clusters across open space. First to 12 points wins.`);
  setupStep();
 }
 
@@ -1167,10 +1168,10 @@ function openNew(){
 <h3>Players</h3><div class="row">${[3,4].map(n=>`<button class="sec${o.n===n?' sel':''}" data-a="n" data-r="${n}">${n} players</button>`).join('')}</div>
 <h3>Seats</h3><p>Tap a seat to cycle: a person (pass-and-play) or a computer with a play style.</p><div class="col">${[...Array(o.n).keys()].map(i=>`<button class="pbtn" data-a="seat" data-r="${i}" style="--c:${PCOL[i]}"><i></i>${PNAME[i]}: ${o.humans[i]?'Person':'Computer, '+(STY[(o.styles||[])[i]]?STY[o.styles[i]].n+' ('+STY[o.styles[i]].d+')':'surprise style')}</button>`).join('')}</div>
 <h3>Board</h3><div class="row">${['random',...Object.keys(SHAPES)].map(k=>`<button class="sec${o.map!=='starter'&&(o.shape||'random')===k?' sel':''}" data-a="shape" data-r="${k}">${k==='random'?'Uncharted (random size and shape)':SHAPES[k].n+' · '+SHAPES[k].rows.reduce((a,b)=>a+b)}</button>`).join('')}<button class="sec${o.map==='starter'?' sel':''}" data-a="map" data-r="starter">Starter (classic, same each time)</button></div>
-<h3>Expansion</h3><div class="row"><button class="sec${!o.rim?' sel':''}" data-a="rim" data-r="0">None</button><button class="sec${o.rim?' sel':''}" data-a="rim" data-r="1">Outer Rim · haulers, nebulae, 12 points</button></div>${o.rim?'<p>Outer Rim uses its own map: a home cluster plus small clusters across open space. Board choice above is ignored.</p>':''}
+<h3>Expansion</h3><div class="row"><button class="sec${!o.rim?' sel':''}" data-a="rim" data-r="0">None</button><button class="sec${o.rim?' sel':''}" data-a="rim" data-r="1">Outer Rim · haulers, nebulae, 12 points</button></div>${o.rim?`<h3>Rim map</h3><div class="row"><button class="sec${o.rimMap!=='random'?' sel':''}" data-a="rimMap" data-r="std">Standard Rim · ${o.n===3?3:4} outer clusters</button><button class="sec${o.rimMap==='random'?' sel':''}" data-a="rimMap" data-r="random">Uncharted Rim (random size, cluster count and layout)</button></div><p>Outer Rim uses its own maps, so the board choice above is ignored.</p>`:''}
 <h3>Computer speed</h3><div class="row"><button class="sec${!o.fast?' sel':''}" data-a="fast" data-r="0">Relaxed</button><button class="sec${o.fast?' sel':''}" data-a="fast" data-r="1">Quick</button></div>
 <button class="pri" data-a="go">Start game</button>`,
- (a,r)=>{if(a==='n')o.n=+r;if(a==='seat'){const q=['human','random','builder','tycoon','raider','trader'],k=+r;o.styles=o.styles||[];const c=o.humans[k]?'human':(STY[o.styles[k]]?o.styles[k]:'random'),nx=q[(q.indexOf(c)+1)%q.length];o.humans[k]=nx==='human';o.styles[k]=nx==='human'?'random':nx}if(a==='map')o.map=r;if(a==='shape'){o.shape=r;o.map='random'}if(a==='fast')o.fast=r==='1';if(a==='rim')o.rim=r==='1';if(a==='go'){newGame(o);return}draw()});
+ (a,r)=>{if(a==='n')o.n=+r;if(a==='seat'){const q=['human','random','builder','tycoon','raider','trader'],k=+r;o.styles=o.styles||[];const c=o.humans[k]?'human':(STY[o.styles[k]]?o.styles[k]:'random'),nx=q[(q.indexOf(c)+1)%q.length];o.humans[k]=nx==='human';o.styles[k]=nx==='human'?'random':nx}if(a==='map')o.map=r;if(a==='shape'){o.shape=r;o.map='random'}if(a==='fast')o.fast=r==='1';if(a==='rim')o.rim=r==='1';if(a==='rimMap')o.rimMap=r;if(a==='go'){newGame(o);return}draw()});
  draw();
 }
 let tt=0;
