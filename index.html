@@ -463,7 +463,7 @@ function newGame(o){
  const deck=shuffle([...Array(14).fill('knight'),...Array(5).fill('vp'),'road','road','mono','mono','plenty','plenty']);
  const nh=o.humans.slice(0,o.n).filter(Boolean).length;
  const players=[...Array(o.n)].map((_,i)=>({name:o.humans[i]?(nh>1?PNAME[i]:'You'):PNAME[i],col:i,bot:!o.humans[i],style:(STY[(o.styles||[])[i]]?o.styles[i]:st[i%st.length]),hand:Object.fromEntries(R.map(r=>[r,0])),dev:[],knights:0,pieces:{road:15,village:5,town:4},rl:0}));
- const order=[...Array(o.n).keys()];
+ const first=Math.floor(Math.random()*o.n),order=[...Array(o.n).keys()].map(k=>(k+first)%o.n);
  G={v:1,id:Math.random().toString(36).slice(2),opts:o,n:o.n,tiles,ports,robber:tiles.findIndex(t=>t.t==='dunes'),players,
   verts:V.map(()=>({o:null,k:0})),edges:E.map(()=>null),bank:Object.fromEntries(R.map(r=>[r,N>22?24:19])),shape,rows,deck,
   cur:0,phase:'setup',setupOrder:[...order,...order.slice().reverse()],setupIdx:0,setupLast:null,dice:null,rolled:false,devPlayed:false,
@@ -553,7 +553,7 @@ function doPlenty(i,rs){rs.forEach(r=>{if(G.bank[r]>0)give(i,r,1)});log(`${nm(i)
 /* ---------- flow ---------- */
 function setupStep(){
  pick=null;
- if(G.setupIdx>=G.setupOrder.length){G.cur=0;G.turn=1;log('Setup done. Let the trading begin!');startTurn();return}
+ if(G.setupIdx>=G.setupOrder.length){G.cur=G.setupOrder[0];G.turn=1;log(`Setup done. ${nm(G.cur)} ${nm(G.cur)==='You'?'go':'goes'} first. Let the trading begin!`);startTurn();return}
  G.cur=G.setupOrder[G.setupIdx];G.mode='setupVillage';G.setupLast=null;render();
  if(isBot(G.cur))setTimeout(botSetup,0);else passCheck();
 }
