@@ -14,14 +14,14 @@ Art direction (from your reference images):
 - **Recurring props:** black cat with gold eyes, candles, crystal ball, scattered tarot cards, pentacles, grimoires.
 - **Avoid:** angels, halos, saints and any biblical imagery. Spiritual imagery stays within witchcraft, Wicca, tarot, astrology and folk magic. Original illustrations only: no famous witch films or shows, and no named artists.
 
-## Cards (54 base)
+## Cards (58 base)
 
 | Role | Card | Count | Rule |
 |---|---|---|---|
-| Spell pair | Summoning Circle | 8 | Pair: take any card from an ash pile |
-| Spell pair | Hourglass Hex | 7 | Pair: take another turn |
+| Spell pair | Summoning Circle | 9 | Pair: take any card from an ash pile |
+| Spell pair | Hourglass Hex | 8 | Pair: take another turn |
 | Spell pair | Tarot Card | 7 | Pair: draw the top card of the pantry |
-| Spell pair | Silver Needle + Poppet | 4 + 4 | Together: steal a random card from a rival |
+| Spell pair | Silver Needle + Poppet | 5 + 5 | Together: steal a random card from a rival |
 | Ingredient | Nightshade | 6 | 0/2/4/6/8/10 |
 | Ingredient | Raven Feather | 5 | 0/3/6/9/12 |
 | Ingredient | Moonstone | 3 | 1/3/5 |
@@ -46,7 +46,7 @@ Aura colours: violet, gold, emerald, midnight, crimson, silver.
 - If the pantry runs out first, the brew spoils and nobody scores.
 
 ## Extra ingredients (optional)
-Witch's Knot ×3 (trio worth 3), Evil Eye ×2 (with a Silver Needle, rivals can only draw from the pantry), Crystal Ball (with a Summoning Circle, scry the top 5), Black Candle (+1 per Summoning Circle), Mandrake (wild ingredient).
+Witch's Knot ×3 (trio worth 3), Evil Eye ×2 (with a Silver Needle, rivals may only take the top pantry card), Crystal Ball (with a Summoning Circle, scry the top 5), Black Candle (+1 per Summoning Circle), Mandrake (wild ingredient; fills a set, not boosts).
 
 ## Omens (optional, one per round)
 Nightshade Bloom, Molting Season, Eclipse, Blood Moon, Friday the 13th, Mercury Retrograde, Full Moon, Second Sight, Witch Hunt, New Moon, Conjunction.
