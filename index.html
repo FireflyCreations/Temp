@@ -257,6 +257,16 @@ header nav{display:flex;gap:6px}
   <li><b>Longest lane</b>: 5+ connected lanes, passes to anyone who beats it. A rival's outpost can cut your lane.</li>
   <li><b>Biggest fleet</b>: 3+ escorts played, passes to anyone who plays more.</li>
  </ul>
+ <h3>Outer Rim expansion (optional)</h3>
+ <ul>
+  <li>Choose it under <b>New game → Expansion</b>. The map is a home cluster plus several small outer clusters separated by open space. <b>First to 12 points wins.</b></li>
+  <li><b>Hauler</b> (1 starwood, 1 iridium): built on an edge that borders open space. Haulers chain from your buildings or other haulers; lanes and haulers only join through your own building. Both count toward Longest lane. 15 each.</li>
+  <li>Outposts can be built at the end of your haulers, so they carry you to new clusters. Setup happens on the home cluster only.</li>
+  <li><b>Frontier beacon:</b> your first outpost on each outer cluster is worth +1 point.</li>
+  <li><b>Nebula</b> sectors pay whatever resource you hold the least of.</li>
+  <li>The raider may also be sent into open space: no haulers can be built on its edges, and you steal from a player with a hauler there.</li>
+  <li>Lane crew can lay haulers too.</li>
+ </ul>
  <h3>Setup</h3>
  <p>Each player places an outpost and a lane, then a second pair in reverse order. Your second outpost pays out one card from each sector it touches.</p>
  <h3>Strategy</h3>
@@ -275,7 +285,7 @@ const R=['clay','timber','stone','wheat','wool'];
 const RN={clay:'Regolith',timber:'Starwood',stone:'Iridium',wheat:'Rations',wool:'Biogel'};
 const RC={clay:'#ff5a1f',timber:'#1fd65a',stone:'#25c4f0',wheat:'#ffc61a',wool:'#ff4fc8'};
 const RIM={clay:'#ffffff33',timber:'#ffffff33',stone:'#ffffff33',wheat:'#ffffff33',wool:'#ffffff33',dunes:'#9b7bff'};
-const COST={road:{clay:1,timber:1},village:{clay:1,timber:1,wheat:1,wool:1},town:{stone:3,wheat:2},charter:{stone:1,wheat:1,wool:1}};
+const COST={road:{clay:1,timber:1},village:{clay:1,timber:1,wheat:1,wool:1},town:{stone:3,wheat:2},charter:{stone:1,wheat:1,wool:1},ship:{timber:1,stone:1}};
 const PCOL=['#e53935','#1e6fe0','#f5f5f5','#8e44ad'];
 const shade=(h,f)=>'#'+[1,3,5].map(i=>{let v=parseInt(h.slice(i,i+2),16);v=f<0?v*(1+f):v+(255-v)*f;return Math.round(v).toString(16).padStart(2,'0')}).join('');
 const PNAME=['Red','Blue','White','Purple'];
@@ -395,9 +405,10 @@ function buildGeo(shape,rw){
   stone:rock(-28,-28,1.6,'#8a7fd6')+rock(4,-38,1.2,'#a79cf0')+rock(28,-22,1.4,'#7a70c4')+rock(-34,22,1.1,'#9b90e6')+rock(32,26,1.3,'#8a7fd6')+`<path d="M-50 0 Q0 -14 50 0" stroke="#b9b2ff55" stroke-width="2" fill="none"/>`,
   wheat:`<ellipse cx="0" cy="-30" rx="32" ry="7" fill="none" stroke="#f2c552" stroke-width="3" opacity=".8"/>`+planet(0,-30,16,'#c99a2e','#7a5a12',`<path d="M-15 -34h30M-15 -26h30" stroke="#f7dd8a" stroke-width="2"/>`)+`<path d="M-32 -30 A32 7 0 0 0 32 -30" stroke="#f2c552" stroke-width="3" fill="none"/><path d="M-40 30 a8 8 0 0 1 16 0z M24 30 a8 8 0 0 1 16 0z" fill="#9fe7ff88" stroke="#f2c552" stroke-width="1.5"/>`,
   wool:planet(-2,-30,19,'#2b8fd6','#155a92',`<path d="M-14 -36 q6 -6 12 0 t10 2 M-12 -24 q8 4 16 -2" stroke="#ff8ac4" stroke-width="3" fill="none" stroke-linecap="round"/>`)+`<circle cx="-34" cy="26" r="5" fill="#ff8ac4aa"/><circle cx="-27" cy="31" r="3" fill="#ff8ac4aa"/><circle cx="32" cy="22" r="4" fill="#ff8ac4aa"/>`,
+  neb:`<circle cx="-14" cy="-8" r="30" fill="#ff7ae6" opacity=".35"/><circle cx="14" cy="4" r="28" fill="#5ee8ff" opacity=".32"/><circle cx="0" cy="-2" r="18" fill="#fff" opacity=".18"/><path d="M0 -40 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z" fill="#fff"/><path d="M-30 18 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z M32 -22 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" fill="#fff" opacity=".85"/>`,
   dunes:`<circle cx="0" cy="0" r="46" fill="url(#bh)"/><ellipse cx="0" cy="0" rx="44" ry="11" fill="none" stroke="#ff1fd1" stroke-width="3" opacity=".9" transform="rotate(-18)"/><circle cx="0" cy="0" r="20" fill="#000"/><path d="M-44 -1 A44 11 0 0 1 44 1" stroke="#00f0ff" stroke-width="2" fill="none" transform="rotate(-18)"/>`
  };
- const grad={clay:['#ff7a3a','#e8420c'],timber:['#3dff7a','#12b544'],stone:['#6ee9ff','#1fa8e0'],wheat:['#ffe53d','#ffb300'],wool:['#ff75dc','#e826a8'],dunes:['#0a0020','#000']};
+ const grad={clay:['#ff7a3a','#e8420c'],timber:['#3dff7a','#12b544'],stone:['#6ee9ff','#1fa8e0'],wheat:['#ffe53d','#ffb300'],wool:['#ff75dc','#e826a8'],dunes:['#0a0020','#000'],neb:['#d9a8ff','#6a1fb8']};
  $('bdefs').innerHTML=`<radialGradient id="glass" cx=".38" cy=".32" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".25" stop-color="#fff" stop-opacity=".45"/><stop offset=".75" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/></radialGradient><radialGradient id="glassg" cx=".38" cy=".32" r=".7"><stop offset="0" stop-color="#f4ffd0" stop-opacity=".9"/><stop offset=".3" stop-color="#d8f070" stop-opacity=".35"/><stop offset=".8" stop-color="#b8d840" stop-opacity=".2"/><stop offset="1" stop-color="#e8ff90" stop-opacity=".6"/></radialGradient>`+PCOL.map((c,i)=>`<linearGradient id="pc${i}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(c,.35)}"/><stop offset=".5" stop-color="${shade(c,.1)}"/><stop offset=".5" stop-color="${shade(c,-.22)}"/><stop offset="1" stop-color="${shade(c,-.3)}"/></linearGradient>`).join('')+Object.entries(grad).map(([k,[a,b]])=>`<radialGradient id="g-${k}" cx=".5" cy=".45" r=".65"><stop offset="0" stop-color="${k==='dunes'?a:shade(a,.18)}"/><stop offset="1" stop-color="${b}"/></radialGradient>`).join('')
   +Object.entries(art).map(([k,v])=>`<symbol id="a-${k}" viewBox="-60 -60 120 120">${v}</symbol>`).join('')+Object.entries(art2).map(([k,v])=>`<symbol id="b-${k}" viewBox="-60 -60 120 120">${v}</symbol>`).join('')
   +`<radialGradient id="bh"><stop offset=".4" stop-color="#ff7a3d55"/><stop offset="1" stop-color="#ff7a3d00"/></radialGradient><symbol id="squall" viewBox="0 0 80 80"><path d="M28 40 L52 40 L66 78 L14 78Z" fill="#39ff14" opacity=".28"/><path d="M28 40 L14 78 M52 40 L66 78" stroke="#39ff14" stroke-width="2" opacity=".8"/><ellipse cx="40" cy="36" rx="36" ry="12" fill="#39ff14" opacity=".18"/><path d="M26 28 A14 14 0 0 1 54 28Z" fill="#00f0ff" stroke="#fff" stroke-width="2.5"/><path d="M31 24 A8 8 0 0 1 40 18" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="40" cy="33" rx="32" ry="9" fill="#ff1fd1" stroke="#fff" stroke-width="2.8"/><ellipse cx="40" cy="31" rx="20" ry="4" fill="#ff8af0"/>${[14,27,40,53,66].map(x=>`<circle cx="${x}" cy="35" r="2.8" fill="#ffe600" stroke="#02060d"/>`).join('')}<path d="M36 12 L40 4 L44 12" stroke="#fff" stroke-width="2.5" fill="none" stroke-linejoin="round"/><circle cx="40" cy="4" r="2.5" fill="#ff2d55"/></symbol>`;
@@ -443,6 +454,7 @@ function pay(i,c){for(const[r,k]of Object.entries(COST[c]))give(i,r,-k)}
 const afford=(p,c)=>Object.entries(COST[c]).every(([r,k])=>p.hand[r]>=k);
 const missing=(hand,g)=>g?Object.entries(COST[g]).reduce((a,[r,k])=>a+Math.max(0,k-hand[r]),0):0;
 function newGame(o){
+ if(o.rim){o.map='random';return rimGame(o)}
  const shape=o.map==='starter'?'classic':(SHAPES[o.shape]?o.shape:'gen'),rows=shape==='gen'?genRows(Math.random):SHAPES[shape].rows;buildGeo(shape,rows);
  const rnd=o.map==='starter'?mulberry(20261217):Math.random,N=H.length,holes=N>=28?2:1;
  const cyc=['timber','wheat','wool','clay','stone'];
@@ -473,29 +485,92 @@ function newGame(o){
  setupStep();
 }
 
+function rimGame(o){
+ const rows=o.n===3?[5,6,7,8,7,6,5]:[6,7,8,9,8,7,6];buildGeo('rim',rows);
+ const N=H.length,nIs=o.n===3?3:4;let cl;
+ for(let tr=0;tr<500;tr++){
+  cl=Array(N).fill(-1);
+  const xs=H.map(h=>h.x),x0=Math.min(...xs),x1=Math.max(...xs),tx=x0+(x1-x0)*(.27+Math.random()*.06),ty=(Math.random()-.5)*S;
+  const seed=maxBy([...Array(N).keys()],k=>-Math.hypot(H[k].x-tx,H[k].y-ty));
+  const grow=(sd,n,id,ok)=>{const got=[sd];cl[sd]=id;while(got.length<n){const fr=[...new Set(got.flatMap(k=>HN[k]))].filter(k=>cl[k]===-1&&ok(k));if(!fr.length)break;const c=maxBy(fr,k=>-(Math.hypot(H[k].x-H[sd].x,H[k].y-H[sd].y)+Math.random()*50));cl[c]=id;got.push(c)}return got};
+  grow(seed,17,0,()=>true);
+  let ok=true;
+  for(let id=1;id<=nIs&&ok;id++){
+   const lone=k=>cl[k]===-1&&HN[k].every(j=>cl[j]===-1);
+   const cand=[...Array(N).keys()].filter(lone);if(!cand.length){ok=false;break}
+   const sd=cand[Math.floor(Math.random()*cand.length)],sz=2+Math.floor(Math.random()*3);
+   const g=grow(sd,sz,id,k=>HN[k].every(j=>cl[j]===-1||cl[j]===id));if(g.length<2)ok=false;
+  }
+  const land=cl.filter(c=>c>0).length;
+  if(ok&&land>=10&&land<=15)break;
+ }
+ const home=[...Array(N).keys()].filter(k=>cl[k]===0),isl=[...Array(N).keys()].filter(k=>cl[k]>0);
+ const cyc=['timber','stone','wheat','wool','clay'],terr=Array(N).fill('void');
+ const hr=shuffle(['dunes',...[...Array(16)].map((_,k)=>cyc[k%5])]);home.forEach((k,n)=>terr[k]=hr[n]);
+ const off=Math.floor(Math.random()*5),ir=shuffle(['neb','neb',...[...Array(isl.length-2)].map((_,k)=>cyc[(k+off)%5])]);isl.forEach((k,n)=>terr[k]=ir[n]);
+ let tiles;
+ for(let t=0;t<3000;t++){
+  const L=terr.filter(x=>x!=='void'&&x!=='dunes').length,nums=[...Array(Math.ceil(L/18))].flatMap(()=>shuffle([2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12])).slice(0,L);let k=0;
+  tiles=terr.map((x,h)=>({t:x,n:x==='void'||x==='dunes'?0:nums[k++],c:cl[h]}));
+  const red=n=>n===6||n===8;
+  const fair=R.every(r=>{const ts=tiles.filter(t=>t.t===r&&t.c===0);return !ts.length||ts.reduce((a,t)=>a+pips(t.n),0)>=ts.length*2.8&&ts.some(t=>pips(t.n)>=4)});
+  if(fair&&tiles.every((t,i)=>!(t.t==='neb'&&red(t.n))&&(!red(t.n)||HN[i].every(j=>!red(tiles[j].n)))))break;
+ }
+ const hc={x:home.reduce((a,k)=>a+H[k].x,0)/home.length,y:home.reduce((a,k)=>a+H[k].y,0)/home.length};
+ const coast=E.map((_,e)=>e).filter(e=>E[e].h.some(h=>cl[h]===0)&&(E[e].h.length<2||E[e].h.some(h=>cl[h]===-1))).sort((a,b)=>{const A=emid(a),B=emid(b);return Math.atan2(A.y-hc.y,A.x-hc.x)-Math.atan2(B.y-hc.y,B.x-hc.x)});
+ const C=coast.length,np=Math.max(4,Math.round(C/3.4)),spec=Math.min(5,Math.round(np*5/9)),po=Math.floor(Math.random()*3);
+ const pt=shuffle([...shuffle(R.slice()).slice(0,spec),...Array(np-spec).fill('any')]);
+ const ports=[];pt.forEach((t,k)=>{let e=coast[(Math.floor(k*C/np)+po)%C];if(ports.some(q=>[E[q.e].a,E[q.e].b].some(v=>v===E[e].a||v===E[e].b)))e=coast[(Math.floor(k*C/np)+po+1)%C];if(!ports.some(q=>[E[q.e].a,E[q.e].b].some(v=>v===E[e].a||v===E[e].b)))ports.push({e,t})});
+ const st=shuffle(Object.keys(STY).filter(k=>k!=='balanced'));
+ const deck=shuffle([...Array(14).fill('knight'),...Array(5).fill('vp'),'road','road','mono','mono','plenty','plenty']);
+ const nh=o.humans.slice(0,o.n).filter(Boolean).length;
+ const players=[...Array(o.n)].map((_,i)=>({name:o.humans[i]?(nh>1?PNAME[i]:'You'):PNAME[i],col:i,bot:!o.humans[i],style:(STY[(o.styles||[])[i]]?o.styles[i]:st[i%st.length]),hand:Object.fromEntries(R.map(r=>[r,0])),dev:[],knights:0,pieces:{road:15,village:5,town:4,ship:15},rl:0,fr:[]}));
+ const first=Math.floor(Math.random()*o.n),order=[...Array(o.n).keys()].map(k=>(k+first)%o.n);
+ G={v:1,id:Math.random().toString(36).slice(2),opts:o,n:o.n,rim:true,goal:12,tiles,ports,robber:tiles.findIndex(t=>t.t==='dunes'),players,
+  verts:V.map(()=>({o:null,k:0})),edges:E.map(()=>null),ships:E.map(()=>null),bank:Object.fromEntries(R.map(r=>[r,24])),shape:'rim',rows,deck,
+  cur:0,phase:'setup',setupOrder:[...order,...order.slice().reverse()],setupIdx:0,setupLast:null,dice:null,rolled:false,devPlayed:false,
+  turn:1,longest:null,army:null,log:[],mode:null,freeRoads:0,winner:null,lastHuman:Math.max(0,players.findIndex(p=>!p.bot)),botOffered:false,hl:0};
+ lastHand=null;closeSheet();
+ log(`Outer Rim: a home cluster and ${nIs} outer clusters across open space. First to 12 points wins.`);
+ setupStep();
+}
+
 /* ---------- rules ---------- */
 const portAt=v=>{const p=G.ports.find(p=>E[p.e].a===v||E[p.e].b===v);return p?p.t:null};
 function rate(i,r){let b=4;G.ports.forEach(p=>{const e=E[p.e];if(G.verts[e.a].o===i||G.verts[e.b].o===i){if(p.t==='any')b=Math.min(b,3);else if(p.t===r)b=2}});return b}
-const free=v=>G.verts[v].o==null&&V[v].n.every(x=>G.verts[x].o==null);
-const canVillage=(i,v)=>free(v)&&V[v].e.some(e=>G.edges[e]===i);
+const isVoid=h=>G.tiles[h].t==='void';
+const landV=v=>V[v].h.some(h=>!isVoid(h));
+const laneE=e=>E[e].h.some(h=>!isVoid(h));
+const shipE=e=>!!G.rim&&(E[e].h.length<2||E[e].h.some(isVoid));
+const free=v=>landV(v)&&G.verts[v].o==null&&V[v].n.every(x=>G.verts[x].o==null);
+const setupSpots=()=>V.map((_,v)=>v).filter(v=>free(v)&&(!G.rim||V[v].h.some(h=>G.tiles[h].c===0)));
+const canVillage=(i,v)=>free(v)&&V[v].e.some(e=>G.edges[e]===i||(G.ships&&G.ships[e]===i));
+function canShip(i,e){
+ if(!G.rim||!shipE(e)||G.edges[e]!=null||G.ships[e]!=null||!P(i).pieces.ship)return false;
+ if(isVoid(G.robber)&&E[e].h.includes(G.robber))return false;
+ return [E[e].a,E[e].b].some(x=>{const o=G.verts[x].o;if(o===i)return true;if(o!=null)return false;return V[x].e.some(f=>f!==e&&G.ships[f]===i)});
+}
+const shipsFor=i=>G.rim?E.map((_,e)=>e).filter(e=>canShip(i,e)):[];
+function placeShip(i,e){G.ships[e]=i;P(i).pieces.ship--}
+const tileName=t=>t.t==='dunes'?'the black hole':t.t==='void'?'open space':t.t==='neb'?t.n+' nebula':t.n+' '+RN[t.t].toLowerCase();
 function canRoad(i,e){
- if(G.edges[e]!=null)return false;
+ if(G.edges[e]!=null||!laneE(e)||(G.ships&&G.ships[e]!=null))return false;
  return [E[e].a,E[e].b].some(x=>{const o=G.verts[x].o;if(o===i)return true;if(o!=null)return false;return V[x].e.some(f=>f!==e&&G.edges[f]===i)});
 }
 const roadsFor=i=>E.map((_,e)=>e).filter(e=>canRoad(i,e));
 const spots=i=>V.map((_,v)=>v).filter(v=>canVillage(i,v));
 const myVillages=i=>V.map((_,v)=>v).filter(v=>G.verts[v].o===i&&G.verts[v].k===1);
-function vpPub(i){let s=0;G.verts.forEach(b=>{if(b.o===i)s+=b.k});if(G.longest===i)s+=2;if(G.army===i)s+=2;return s}
+function vpPub(i){let s=(P(i).fr||[]).length;G.verts.forEach(b=>{if(b.o===i)s+=b.k});if(G.longest===i)s+=2;if(G.army===i)s+=2;return s}
 const vpAll=i=>vpPub(i)+P(i).dev.filter(d=>d.t==='vp').length;
 function roadLen(i){
- let best=0;const used=new Set();
- const dfs=v=>{
+ let best=0;const used=new Set(),SH=G.ships||[],own=e=>G.edges[e]===i?1:SH[e]===i?2:0;
+ const dfs=(v,lt)=>{
   if(used.size&&G.verts[v].o!=null&&G.verts[v].o!==i)return 0;
   let m=0;
-  for(const e of V[v].e){if(G.edges[e]!==i||used.has(e))continue;used.add(e);m=Math.max(m,1+dfs(E[e].a===v?E[e].b:E[e].a));used.delete(e)}
+  for(const e of V[v].e){const t=own(e);if(!t||used.has(e))continue;if(lt&&t!==lt&&G.verts[v].o!==i)continue;used.add(e);m=Math.max(m,1+dfs(E[e].a===v?E[e].b:E[e].a,t));used.delete(e)}
   return m;
  };
- V.forEach((vv,v)=>{if(vv.e.some(e=>G.edges[e]===i))best=Math.max(best,dfs(v))});
+ V.forEach((vv,v)=>{if(vv.e.some(e=>own(e)))best=Math.max(best,dfs(v,0))});
  return best;
 }
 function updateAwards(){
@@ -511,25 +586,26 @@ function updateAwards(){
 function checkWin(){
  if(G.winner!=null)return true;
  const i=G.cur;
- if(G.phase!=='setup'&&vpAll(i)>=10){G.winner=i;G.phase='over';G.mode=null;log(`Victory: ${nm(i)} with ${vpAll(i)} points`,i);render();showWin();return true}
+ if(G.phase!=='setup'&&vpAll(i)>=(G.goal||10)){G.winner=i;G.phase='over';G.mode=null;log(`Victory: ${nm(i)} with ${vpAll(i)} points`,i);render();showWin();return true}
  return false;
 }
 function produce(sum){
- const fl=[],okR=new Set();
+ const fl=[],okR=new Set(),nebs=[];
  const claims=Object.fromEntries(R.map(r=>[r,{}]));
  H.forEach((h,hi)=>{const t=G.tiles[hi];if(t.n!==sum)return;if(hi===G.robber){log(`The raider blocks ${RN[t.t].toLowerCase()} on ${sum}`);return}
-  h.v.forEach(v=>{const b=G.verts[v];if(b.o!=null){claims[t.t][b.o]=(claims[t.t][b.o]||0)+b.k;fl.push([hi,b.o,t.t,b.k])}})});
+  h.v.forEach(v=>{const b=G.verts[v];if(b.o==null)return;if(t.t==='neb'){nebs.push([b.o,b.k]);return}claims[t.t][b.o]=(claims[t.t][b.o]||0)+b.k;fl.push([hi,b.o,t.t,b.k])})});
  const got={};
  R.forEach(r=>{const c=claims[r],ks=Object.keys(c),tot=ks.reduce((a,k)=>a+c[k],0);if(!tot)return;
   if(tot<=G.bank[r])ks.forEach(k=>{give(+k,r,c[k]);okR.add(r);(got[k]=got[k]||[]).push(`+${c[k]} ${RN[r]}`)});
   else if(ks.length===1&&G.bank[r]>0){const k=ks[0],n=G.bank[r];give(+k,r,n);okR.add(r);(got[k]=got[k]||[]).push(`+${n} ${RN[r]}`)}
   else log(`The bank is short of ${RN[r].toLowerCase()}: nobody collects it`)});
+ nebs.forEach(([o,k])=>{for(let n=0;n<k;n++){const rs=R.filter(r=>G.bank[r]>0);if(!rs.length)break;const r=maxBy(rs,r=>-P(o).hand[r]+Math.random()*.1);give(o,r,1);(got[o]=got[o]||[]).push(`+1 ${RN[r]} (nebula)`)}});
  fx.push(()=>fl.filter(f=>okR.has(f[2])).forEach((f,n)=>{for(let k=0;k<f[3];k++)fly(hexXY(f[0]),tgtEl(f[1]),f[2],n*110+k*80)}));
  const parts=Object.keys(got).map(k=>`${nm(+k)} ${got[k].join(' ')}`);
  log(parts.length?parts.join(' · '):'Nobody collects anything',-1);
  const me=String(viewer());if(got[me])toast(got[me].join('  '));
 }
-const victims=(i,h)=>[...new Set(H[h].v.map(v=>G.verts[v].o).filter(o=>o!=null&&o!==i&&hsize(P(o))>0))];
+const victims=(i,h)=>[...new Set((G.tiles[h].t==='void'?H[h].e.map(e=>G.ships[e]):H[h].v.map(v=>G.verts[v].o)).filter(o=>o!=null&&o!==i&&hsize(P(o))>0))];
 function steal(i,j){
  const pool=R.flatMap(r=>Array(P(j).hand[r]).fill(r));if(!pool.length)return;
  const r=pool[Math.floor(Math.random()*pool.length)];xfer(j,i,r,1);
@@ -537,8 +613,9 @@ function steal(i,j){
  log(`${nm(i)} took a card from ${nm(j)}`,i);
  if(i===viewer())toast(`You took 1 ${RN[r]}`);else if(j===viewer())toast(`${nm(i)} took your ${RN[r]}`);
 }
-function moveRobber(i,h){G.robber=h;const t=G.tiles[h];log(`${nm(i)} sent the raider to ${t.t==='dunes'?'the black hole':t.n+' '+RN[t.t].toLowerCase()}`,i)}
-function placeVillage(i,v){G.verts[v]={o:i,k:1};P(i).pieces.village--}
+function moveRobber(i,h){G.robber=h;const t=G.tiles[h];log(`${nm(i)} sent the raider to ${tileName(t)}`,i)}
+function placeVillage(i,v){G.verts[v]={o:i,k:1};const p=P(i);p.pieces.village--;
+ if(G.rim&&G.phase!=='setup'){p.fr=p.fr||[];[...new Set(V[v].h.map(h=>G.tiles[h].c).filter(c=>c>0))].forEach(c=>{if(p.fr.includes(c))return;p.fr.push(c);log(`${nm(i)} lit a frontier beacon on a new cluster (+1)`,i);if(i===viewer())toast('Frontier beacon: +1 point')})}}
 function placeTown(i,v){G.verts[v].k=2;P(i).pieces.town--;P(i).pieces.village++}
 function placeRoad(i,e){G.edges[e]=i;P(i).pieces.road--}
 function buyCharter(i){
@@ -559,7 +636,7 @@ function setupStep(){
 }
 function setupVillage(i,v){
  placeVillage(i,v);G.setupLast=v;G.mode='setupRoad';
- if(G.setupIdx>=G.n){const got=[];V[v].h.forEach(h=>{const t=G.tiles[h].t;if(t!=='dunes'){give(i,t,1);got.push(RN[t])}});log(`${nm(i)} settled and collected ${got.join(', ')||'nothing'}`,i)}
+ if(G.setupIdx>=G.n){const got=[];V[v].h.forEach(h=>{const t=G.tiles[h].t;if(R.includes(t)){give(i,t,1);got.push(RN[t])}});log(`${nm(i)} settled and collected ${got.join(', ')||'nothing'}`,i)}
  else log(`${nm(i)} placed an outpost`,i);
 }
 function setupRoad(i,e){placeRoad(i,e);G.mode=null;G.setupIdx++;setupStep()}
@@ -617,8 +694,9 @@ const sty=i=>STY[P(i).style]||STY.balanced;
 function vScore(i,v){
  const have=new Set();G.verts.forEach((b,x)=>{if(b.o===i)V[x].h.forEach(h=>have.add(G.tiles[h].t))});
  let s=0;
- V[v].h.forEach(h=>{const t=G.tiles[h];if(t.t==='dunes')return;let pp=pips(t.n);if(h===G.robber)pp*=.6;s+=pp*(sty(i).w[t.t]||1);if(!have.has(t.t)){s+=1.2;have.add(t.t)}});
+ V[v].h.forEach(h=>{const t=G.tiles[h];if(t.t==='dunes'||t.t==='void')return;let pp=pips(t.n);if(h===G.robber)pp*=.6;s+=pp*(sty(i).w[t.t]||1)*(G.rim&&(t.t==='timber'||t.t==='stone')?1.1:1);if(!have.has(t.t)){s+=1.2;have.add(t.t)}});
  const pt=portAt(v);if(pt)s+=pt==='any'?1:(have.has(pt)?1.5:.4);
+ if(G.rim&&G.phase==='setup'&&(V[v].h.length<3||V[v].h.some(isVoid)))s+=1.5;
  return s;
 }
 const prodScore=v=>V[v].h.reduce((a,h)=>a+pips(G.tiles[h].n),0);
@@ -631,7 +709,21 @@ function bestRoad(i){
   ends.forEach(x=>{if(free(x))s=Math.max(s,vScore(i,x));V[x].n.forEach(y=>{if(free(y))s=Math.max(s,vScore(i,y)*.6)})});
   s+=Math.random()*.3;if(s>bs){bs=s;best=e}
  });
- return bs>.5?best:null;
+ bRS=bs;return bs>.5?best:null;
+}
+let bRS=0,bSS=0;
+function bestShip(i){
+ if(!G.rim||!P(i).pieces.ship)return null;let best=null,bs=0;const fr=P(i).fr||[];
+ shipsFor(i).forEach(e=>{
+  const seen=new Map([[E[e].a,0],[E[e].b,0]]),q=[E[e].a,E[e].b];let sc=0;
+  while(q.length){const x=q.shift(),d=seen.get(x);
+   if(free(x)){const nc=V[x].h.some(h=>G.tiles[h].c>0&&!fr.includes(G.tiles[h].c));sc=Math.max(sc,(vScore(i,x)+(nc?4:0))*Math.pow(.78,d))}
+   if(d>=6)continue;
+   for(const f of V[x].e){if(f===e||!shipE(f)||G.ships[f]!=null||G.edges[f]!=null)continue;const y=E[f].a===x?E[f].b:E[f].a;if(!seen.has(y)&&(G.verts[y].o==null||G.verts[y].o===i)){seen.set(y,d+1);q.push(y)}}
+  }
+  sc+=Math.random()*.2;if(sc>bs){bs=sc;best=e}
+ });
+ bSS=bs;return bs>1?best:null;
 }
 function chooseGoal(i){
  const p=P(i),o=[];
@@ -640,8 +732,9 @@ function chooseGoal(i){
  else if(p.pieces.road>0&&p.pieces.village>0&&bestRoad(i)!=null)o.push('road');
  if(G.deck.length)o.push('charter');
  if(!o.length)return null;
+ if(G.rim&&p.pieces.ship>0&&p.pieces.village>0&&!o.includes('village')&&bestShip(i)!=null&&(!o.includes('road')||bSS>=bRS)){const k=o.indexOf('road');if(k>=0)o.splice(k,1);o.push('ship')}
  const bias={...sty(i).bias};if(bias.town>0&&(p.pieces.village<=1||!o.includes('village')))bias.town=-.3;
- return maxBy(o,g=>-(missing(p.hand,g)+bias[g]));
+ return maxBy(o,g=>-(missing(p.hand,g)+(bias[g]||0)));
 }
 function hurtless(p,goal,c){if(!goal)return true;const h={...p.hand};for(const[r,k]of Object.entries(COST[c]))h[r]-=k;return missing(h,goal)===missing(p.hand,goal)}
 function botAccept(j,get,payOut,from){
@@ -666,6 +759,7 @@ async function botRobber(i){
  let bh=null,best=-1e9;
  H.forEach((h,hi)=>{
   if(hi===G.robber)return;const t=G.tiles[hi];let s=t.t==='dunes'?-5:0;
+  if(t.t==='void'){s=-3;h.e.forEach(e=>{const o=G.ships[e];if(o==null)return;s+=o===i?-6:2+vpPub(o)*.3});s+=Math.random();if(s>best){best=s;bh=hi}return}
   h.v.forEach(v=>{const b=G.verts[v];if(b.o==null)return;if(b.o===i)s-=8*b.k;else s+=pips(t.n)*b.k*(1+vpPub(b.o)**2/(sty(i).knights?8:16))+(hsize(P(b.o))?1:0)});
   s+=Math.random();if(s>best){best=s;bh=hi}
  });
@@ -705,6 +799,7 @@ async function botAct(i){
  if(afford(p,'town')&&p.pieces.town>0){const vs=myVillages(i);if(vs.length){const v=maxBy(vs,prodScore);pay(i,'town');placeTown(i,v);log(`${nm(i)} founded a colony`,i);return true}}
  const sp=spots(i);
  if(sp.length&&afford(p,'village')&&p.pieces.village>0){const v=maxBy(sp,v=>vScore(i,v));pay(i,'village');placeVillage(i,v);log(`${nm(i)} built an outpost`,i);return true}
+ if(G.rim&&afford(p,'ship')&&p.pieces.ship>0&&(goal==='ship'||(!sp.length&&hurtless(p,goal,'ship')))){const e=bestShip(i);if(e!=null){pay(i,'ship');placeShip(i,e);log(`${nm(i)} launched a hauler`,i);return true}}
  if(afford(p,'road')&&p.pieces.road>0&&(goal==='road'||(hurtless(p,goal,'road')&&(sp.length<sty(i).roads||p.rl>=4)))){
   const e=bestRoad(i);if(e!=null){pay(i,'road');placeRoad(i,e);log(`${nm(i)} opened a lane`,i);return true}
  }
@@ -748,9 +843,9 @@ async function botSetup(){
   const i=G.cur;if(G.phase!=='setup'||!isBot(i))return;
   await sleep(D());if(G.id!==gid)return;
   let v=G.setupLast;
-  if(G.mode==='setupVillage'){v=maxBy(V.map((_,x)=>x).filter(free),x=>vScore(i,x)+Math.random()*.5);setupVillage(i,v);render();await sleep(D());if(G.id!==gid)return}
+  if(G.mode==='setupVillage'){v=maxBy(setupSpots(),x=>vScore(i,x)+Math.random()*.5);setupVillage(i,v);render();await sleep(D());if(G.id!==gid)return}
   const far=e=>{const x=E[e].a===v?E[e].b:E[e].a;return Math.max(0,...V[x].n.filter(y=>y!==v&&free(y)).map(y=>vScore(i,y)))+Math.random()*.2};
-  setupRoad(i,maxBy(V[v].e.filter(e=>G.edges[e]==null),far));
+  setupRoad(i,maxBy(V[v].e.filter(e=>G.edges[e]==null&&laneE(e)),far));
  }finally{if(busyId===gid)busyId=null}
 }
 async function botTurn(){
@@ -782,9 +877,11 @@ function targets(){
  const t={v:[],e:[],h:[]};if(!myTurn())return t;const i=G.cur;
  const all=a=>a.map((_,k)=>k);
  switch(G.mode){
-  case 'setupVillage':t.v=all(V).filter(free);break;
-  case 'setupRoad':t.e=V[G.setupLast].e.filter(e=>G.edges[e]==null);break;
-  case 'road':case 'freeRoad':t.e=roadsFor(i);break;
+  case 'setupVillage':t.v=setupSpots();break;
+  case 'setupRoad':t.e=V[G.setupLast].e.filter(e=>G.edges[e]==null&&laneE(e));break;
+  case 'road':t.e=roadsFor(i);break;
+  case 'freeRoad':t.e=[...(P(i).pieces.road>0?roadsFor(i):[]),...shipsFor(i)];break;
+  case 'ship':t.e=shipsFor(i);break;
   case 'village':t.v=spots(i);break;
   case 'town':t.v=myVillages(i);break;
   case 'robber':t.h=all(H).filter(h=>h!==G.robber);break;
@@ -799,14 +896,15 @@ async function onTarget(k,x){
  if(k!=='h'&&!(pick&&pick.k===k&&pick.i===x)){pick={k,i:x};render();return}
  pick=null;
  if(k==='v'){
-  if(G.mode==='setupVillage'&&free(x)){setupVillage(i,x);render();return}
+  if(G.mode==='setupVillage'&&setupSpots().includes(x)){setupVillage(i,x);render();return}
   if(G.mode==='village'&&canVillage(i,x)&&afford(p,'village')){pay(i,'village');placeVillage(i,x);log(`${nm(i)} built an outpost`,i);G.mode=null}
   else if(G.mode==='town'&&G.verts[x].o===i&&G.verts[x].k===1&&afford(p,'town')){pay(i,'town');placeTown(i,x);log(`${nm(i)} founded a colony`,i);G.mode=null}
   else return;
  }else if(k==='e'){
   if(G.mode==='setupRoad'){setupRoad(i,x);return}
   if(G.mode==='road'&&canRoad(i,x)&&afford(p,'road')){pay(i,'road');placeRoad(i,x);log(`${nm(i)} opened a lane`,i);G.mode=null}
-  else if(G.mode==='freeRoad'&&canRoad(i,x)){placeRoad(i,x);G.freeRoads--;log(`${nm(i)} opened a free lane`,i);if(G.freeRoads<=0||!p.pieces.road||!roadsFor(i).length)G.mode=null}
+  else if(G.mode==='ship'&&canShip(i,x)&&afford(p,'ship')){pay(i,'ship');placeShip(i,x);log(`${nm(i)} launched a hauler`,i);G.mode=null}
+  else if(G.mode==='freeRoad'&&((p.pieces.road>0&&canRoad(i,x))||canShip(i,x))){if(p.pieces.road>0&&canRoad(i,x)){placeRoad(i,x);log(`${nm(i)} opened a free lane`,i)}else{placeShip(i,x);log(`${nm(i)} launched a free hauler`,i)}G.freeRoads--;if(G.freeRoads<=0||!targets().e.length)G.mode=null}
   else return;
  }else if(k==='h'){
   if(G.mode!=='robber'||x===G.robber)return;
@@ -845,7 +943,7 @@ $('a-build').onclick=()=>{if(!myTurn()||G.phase!=='main')return;if(G.mode&&G.mod
 $('b-log').onclick=()=>sheet(`${X}<h2>Log</h2>${G.log.slice().reverse().map(l=>`<div class="logl">${l.i>=0?`<i class="dot" style="display:inline-block;margin-right:6px;--c:${PCOL[P(l.i).col]}"></i>`:''}${esc(l.m)}</div>`).join('')}`,()=>{});
 function openBuild(){
  const i=G.cur,p=P(i);
- const opts=[['road','Lane','Joins your network. 5+ in a row earns Longest lane.',p.pieces.road>0&&roadsFor(i).length],['village','Outpost','1 point. Collects from every sector it touches.',p.pieces.village>0&&spots(i).length],['town','Colony','Upgrade an outpost: 2 points, double harvest.',p.pieces.town>0&&myVillages(i).length],['charter','Tech card','A hidden card: escort, progress or relic.',G.deck.length>0]];
+ const opts=[['road','Lane','Joins your network. 5+ in a row earns Longest lane.',p.pieces.road>0&&roadsFor(i).length],['village','Outpost','1 point. Collects from every sector it touches.',p.pieces.village>0&&spots(i).length],['town','Colony','Upgrade an outpost: 2 points, double harvest.',p.pieces.town>0&&myVillages(i).length],['charter','Tech card','A hidden card: escort, progress or relic.',G.deck.length>0],...(G.rim?[['ship','Hauler','Crosses open space to outer clusters. Counts toward Longest lane.',p.pieces.ship>0&&shipsFor(i).length]]:[])];
  const cost=k=>Object.entries(COST[k]).flatMap(([r,n])=>[...Array(n)].map((_,x)=>`<svg class="${p.hand[r]>x?'':'no'}"><use href="#i-${r}"/></svg>`)).join('');
  sheet(`${X}<h2>Build</h2><p>Outlined grey icons are cards you still need.</p>${opts.map(([k,n,d,ok])=>{const a=afford(p,k),can=ok&&a;return `<button class="bopt" data-a="b" data-r="${k}" ${can?'':'disabled'}><b>${n}</b><span class="cost">${cost(k)}</span><small>${can?d:!a?'Missing '+missing(p.hand,k)+' card'+(missing(p.hand,k)>1?'s':'')+'. '+d:(k==='charter'?'The tech deck is empty.':'No legal spot or pieces left.')}</small></button>`}).join('')}`,
  (a,k)=>{closeSheet();if(k==='charter'){if(afford(p,'charter')&&G.deck.length){buyCharter(i);render();checkWin()}}else buildMode(k)});
@@ -898,7 +996,7 @@ function showStart(){
 $('status').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='s-ok'){if(pick)onTarget(pick.k,pick.i);return}pick=null;if(G.mode==='freeRoad'){G.freeRoads=0}G.mode=null;render()});
 
 /* ---------- sheets ---------- */
-function sheet(html,h,lock,cover){$('sheet').innerHTML=html;const bg=$('sheet-bg');bg.hidden=false;bg.dataset.lock=lock?'1':'';bg.classList.toggle('cover',!!cover);sheetH=h;const f=$('sheet').querySelector('button:not(:disabled)');if(f)f.focus({preventScroll:true})}
+function sheet(html,h,lock,cover){document.querySelectorAll('.fly').forEach(d=>d.remove());$('sheet').innerHTML=html;const bg=$('sheet-bg');bg.hidden=false;bg.dataset.lock=lock?'1':'';bg.classList.toggle('cover',!!cover);sheetH=h;const f=$('sheet').querySelector('button:not(:disabled)');if(f)f.focus({preventScroll:true})}
 function closeSheet(){$('sheet-bg').hidden=true;$('sheet-bg').classList.remove('top');sheetH=null;$('sheet').innerHTML=''}
 $('sheet').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.dataset.a==='close'){userClose();return}if(sheetH)sheetH(b.dataset.a,b.dataset.r,b)});
 $('sheet-bg').addEventListener('click',e=>{if(e.target===$('sheet-bg')&&!$('sheet-bg').dataset.lock)userClose()});
@@ -979,11 +1077,11 @@ function openCards(){
  const types=['knight','road','mono','plenty','vp'].filter(t=>p.dev.some(d=>d.t===t));
  const draw=()=>sheet(`${X}<h2>Your tech</h2><p>${G.deck.length} left in the deck. ${G.devPlayed?'You have already played one this turn.':'One per turn; not on the turn you buy it.'}</p>
 ${types.length?types.map(t=>{const all=p.dev.filter(d=>d.t===t).length,ready=p.dev.filter(d=>d.t===t&&d.turn<G.turn).length;
- return `<div class="dc"><b>${DEVN[t]} ×${all}</b><p>${DEVD[t]}</p>${t==='vp'?'':`<button class="sec" data-a="play" data-r="${t}" ${canPlay&&ready&&(t!=='road'||(p.pieces.road&&roadsFor(i).length))?'':'disabled'}>Play</button>`}</div>`}).join(''):'<p>No tech yet. Buy a card for 1 iridium, 1 rations and 1 biogel.</p>'}`,
+ return `<div class="dc"><b>${DEVN[t]} ×${all}</b><p>${DEVD[t]}</p>${t==='vp'?'':`<button class="sec" data-a="play" data-r="${t}" ${canPlay&&ready&&(t!=='road'||(p.pieces.road&&roadsFor(i).length)||shipsFor(i).length)?'':'disabled'}>Play</button>`}</div>`}).join(''):'<p>No tech yet. Buy a card for 1 iridium, 1 rations and 1 biogel.</p>'}`,
  (a,t)=>{
   if(a!=='play')return;
   if(t==='knight'){takeDev(i,'knight');p.knights++;log(`${nm(i)} launched an Escort`,i);updateAwards();closeSheet();G.phase='robber';G.mode='robber';render();checkWin();return}
-  if(t==='road'){takeDev(i,'road');G.freeRoads=Math.min(2,p.pieces.road);G.mode='freeRoad';log(`${nm(i)} called a Lane crew`,i);closeSheet();render();return}
+  if(t==='road'){takeDev(i,'road');G.freeRoads=Math.min(2,p.pieces.road+(G.rim?p.pieces.ship:0));G.mode='freeRoad';log(`${nm(i)} called a Lane crew`,i);closeSheet();render();return}
   if(t==='mono'){sheet(`<h2>Embargo</h2><p>Every opponent hands you all their cards of one resource.</p><div class="row5">${R.map(r=>`<button class="sec" data-a="m" data-r="${r}"><svg><use href="#i-${r}"/></svg>${RN[r]}</button>`).join('')}</div>`,(a,r)=>{takeDev(i,'mono');doMono(i,r);closeSheet();render()},true);return}
   if(t==='plenty'){const pk=Object.fromEntries(R.map(r=>[r,0]));const d2=()=>{const s=R.reduce((a,r)=>a+pk[r],0);
    sheet(`<h2>Salvage</h2><p>Choose 2 resources from the bank.</p>${R.map(r=>stepper(r,RN[r],pk[r],Math.min(G.bank[r],s<2?pk[r]+1:pk[r]),'m','p')).join('')}<button class="pri" data-a="ok" ${s===2?'':'disabled'}>Take them</button>`,
@@ -992,7 +1090,7 @@ ${types.length?types.map(t=>{const all=p.dev.filter(d=>d.t===t).length,ready=p.d
  draw();
 }
 function ptsParts(j){const vs=G.verts.filter(b=>b&&b.o===j),o=vs.filter(b=>b.k===1).length,c=vs.filter(b=>b.k===2).length,r=P(j).dev.filter(d=>d.t==='vp').length;
- return [[o,'outpost',o],[c,'colony',c*2],[G.longest===j?1:0,'Longest lane',2],[G.army===j?1:0,'Biggest fleet',2],[r,'relic',r]].filter(x=>x[0]).map(([n,l,v])=>({n,l,v}))}
+ return [[o,'outpost',o],[c,'colony',c*2],[G.longest===j?1:0,'Longest lane',2],[G.army===j?1:0,'Biggest fleet',2],[r,'relic',r],[(P(j).fr||[]).length,'beacon',(P(j).fr||[]).length]].filter(x=>x[0]).map(([n,l,v])=>({n,l,v}))}
 const ptsLab=x=>x.l[0]===x.l[0].toUpperCase()?x.l:x.n+' '+(x.n>1?(x.l==='colony'?'colonies':x.l+'s'):x.l);
 const ptsText=j=>ptsParts(j).map(x=>`${ptsLab(x)} +${x.v}`).join(', ');
 
@@ -1017,7 +1115,8 @@ const ACH=[
  ['raid5','Space Pirate','Move the raider 5 times in one game'],
  ['embargo','Embargo!','Play an Embargo card'],
  ['big','Deep Space','Win on a cluster of 25+ sectors'],
- ['tour','Galaxy Tour','Win on 4 different board shapes']];
+ ['tour','Galaxy Tour','Win on 4 different board shapes'],
+ ['rim','Rim Runner','Win an Outer Rim game']];
 const RANKS=[[0,'Cadet'],[200,'Pilot'],[500,'Navigator'],[1000,'Captain'],[2000,'Commodore'],[3500,'Admiral'],[6000,'Star Marshal']];
 const AK='starcrest-ach-v1';
 const getA=()=>{try{return Object.assign({un:{},games:0,wins:0,streak:0,best:0,xp:0,shapes:[]},JSON.parse(localStorage.getItem(AK))||{})}catch(e){return {un:{},games:0,wins:0,streak:0,best:0,xp:0,shapes:[]}}};
@@ -1026,7 +1125,7 @@ const rankOf=xp=>{let k=0;RANKS.forEach((r,i)=>{if(xp>=r[0])k=i});return {k,n:RA
 function achMe(){if(humans()===1)return G.players.findIndex(p=>!p.bot);return G.winner==null||isBot(G.winner)?null:G.winner}
 function trackAch(){const me=achMe();if(me==null||G.phase==='setup')return;const top=Math.max(...G.players.map((_,j)=>j===me?0:vpPub(j)));G.maxDef=Math.max(G.maxDef||0,top-vpPub(me))}
 function checkAch(){
- if(G.achDone||G.winner==null)return null;G.achDone=true;
+ if(G.achDone||G.winner==null||!humans())return null;G.achDone=true;
  const a=getA(),me=achMe(),won=me!=null&&G.winner===me,got=[];
  a.games++;if(won){a.wins++;a.streak++;a.best=Math.max(a.best,a.streak);const sh=G.shape||'gen';if(!a.shapes.includes(sh))a.shapes.push(sh)}else if(me!=null)a.streak=0;
  const L=me==null?[]:G.log.filter(l=>l.i===me).map(l=>l.m),cnt=(re)=>L.filter(m=>re.test(m)).reduce((x,m)=>x+(+((m.match(/\(×(\d+)\)/)||[])[1]||1)),0);
@@ -1035,7 +1134,7 @@ function checkAch(){
  const T={first:true,win1:won,win3:a.wins>=3,win10:a.wins>=10,streak2:a.streak>=2,streak3:a.streak>=3,full:won&&G.n===4&&G.players.filter(q=>q.bot).length===3,
   photo:won&&vpAll(me)-second===1,comeback:won&&(G.maxDef||0)>=3,speed:won&&Math.ceil(G.turn/G.n)<=18,col4:cols>=4,lane10:L.some(m=>{const x=/Longest lane goes to .*\((\d+)\)/.exec(m);return x&&+x[1]>=10}),
   fleet:won&&G.army===me,relic2:relics>=2,notech:won&&cnt(/bought a tech card/)===0,trade5:cnt(/ traded with /)>=5,bank5:cnt(/to the bank/)>=5,raid5:cnt(/sent the raider/)>=5,embargo:cnt(/declared an embargo/)>0,
-  big:won&&H.length>=25,tour:a.shapes.length>=4};
+  big:won&&!G.rim&&H.length>=25,rim:won&&!!G.rim,tour:a.shapes.length>=4};
  ACH.forEach(([k])=>{if(T[k]&&!a.un[k]){a.un[k]=Date.now();got.push(k)}});
  const before=a.xp,xp=me!=null?vpAll(me)*10+(won?50:0)+got.length*25:10;a.xp+=xp;putA(a);
  return {got,xp,before,a};
@@ -1068,24 +1167,28 @@ function openNew(){
 <h3>Players</h3><div class="row">${[3,4].map(n=>`<button class="sec${o.n===n?' sel':''}" data-a="n" data-r="${n}">${n} players</button>`).join('')}</div>
 <h3>Seats</h3><p>Tap a seat to cycle: a person (pass-and-play) or a computer with a play style.</p><div class="col">${[...Array(o.n).keys()].map(i=>`<button class="pbtn" data-a="seat" data-r="${i}" style="--c:${PCOL[i]}"><i></i>${PNAME[i]}: ${o.humans[i]?'Person':'Computer, '+(STY[(o.styles||[])[i]]?STY[o.styles[i]].n+' ('+STY[o.styles[i]].d+')':'surprise style')}</button>`).join('')}</div>
 <h3>Board</h3><div class="row">${['random',...Object.keys(SHAPES)].map(k=>`<button class="sec${o.map!=='starter'&&(o.shape||'random')===k?' sel':''}" data-a="shape" data-r="${k}">${k==='random'?'Uncharted (random size and shape)':SHAPES[k].n+' · '+SHAPES[k].rows.reduce((a,b)=>a+b)}</button>`).join('')}<button class="sec${o.map==='starter'?' sel':''}" data-a="map" data-r="starter">Starter (classic, same each time)</button></div>
+<h3>Expansion</h3><div class="row"><button class="sec${!o.rim?' sel':''}" data-a="rim" data-r="0">None</button><button class="sec${o.rim?' sel':''}" data-a="rim" data-r="1">Outer Rim · haulers, nebulae, 12 points</button></div>${o.rim?'<p>Outer Rim uses its own map: a home cluster plus small clusters across open space. Board choice above is ignored.</p>':''}
 <h3>Computer speed</h3><div class="row"><button class="sec${!o.fast?' sel':''}" data-a="fast" data-r="0">Relaxed</button><button class="sec${o.fast?' sel':''}" data-a="fast" data-r="1">Quick</button></div>
 <button class="pri" data-a="go">Start game</button>`,
- (a,r)=>{if(a==='n')o.n=+r;if(a==='seat'){const q=['human','random','builder','tycoon','raider','trader'],k=+r;o.styles=o.styles||[];const c=o.humans[k]?'human':(STY[o.styles[k]]?o.styles[k]:'random'),nx=q[(q.indexOf(c)+1)%q.length];o.humans[k]=nx==='human';o.styles[k]=nx==='human'?'random':nx}if(a==='map')o.map=r;if(a==='shape'){o.shape=r;o.map='random'}if(a==='fast')o.fast=r==='1';if(a==='go'){newGame(o);return}draw()});
+ (a,r)=>{if(a==='n')o.n=+r;if(a==='seat'){const q=['human','random','builder','tycoon','raider','trader'],k=+r;o.styles=o.styles||[];const c=o.humans[k]?'human':(STY[o.styles[k]]?o.styles[k]:'random'),nx=q[(q.indexOf(c)+1)%q.length];o.humans[k]=nx==='human';o.styles[k]=nx==='human'?'random':nx}if(a==='map')o.map=r;if(a==='shape'){o.shape=r;o.map='random'}if(a==='fast')o.fast=r==='1';if(a==='rim')o.rim=r==='1';if(a==='go'){newGame(o);return}draw()});
  draw();
 }
 let tt=0;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
 
 /* ---------- render ---------- */
+let seaFor=null;
 function renderBoard(){
  const tg=targets(),T=G.tiles;let s='';
+ if(G.rim&&seaFor!==G.id){seaFor=G.id;const L=H.filter((_,k)=>!isVoid(k));$('sea').innerHTML=$('sea').innerHTML.replace(/<polygon class="(shallow|halo|shore)"[^>]*>(<\/polygon>)?/g,'')+L.map(h=>`<polygon class="halo" points="${hexPts(h.x,h.y,S*1.14)}"/>`).join('')+L.map(h=>`<polygon class="shore" points="${hexPts(h.x,h.y,S*1.14)}"/>`).join('');const xs=L.map(h=>h.x),ys=L.map(h=>h.y),pd=S+52,x0=Math.min(...xs)-pd,y0=Math.min(...ys)-pd;VB0={x:x0,y:y0,w:Math.max(...xs)+pd-x0,h:Math.max(...ys)+pd-y0};VB={...VB0};setVB()}
  G.ports.forEach(pt=>{
   const e=E[pt.e],m=emid(pt.e),c=H[e.h[0]],dx=m.x-c.x,dy=m.y-c.y,l=Math.hypot(dx,dy),px=m.x+dx/l*34,py=m.y+dy/l*34;
   s+=`<g class="port"><line x1="${V[e.a].x}" y1="${V[e.a].y}" x2="${px}" y2="${py}"/><line x1="${V[e.b].x}" y1="${V[e.b].y}" x2="${px}" y2="${py}"/><circle cx="${px}" cy="${py}" r="19"/>${pt.t==='any'?`<text x="${px}" y="${py+4}" style="font-size:13px">3:1</text>`:`<use href="#i-${pt.t}" x="${px-10}" y="${py-15}" width="20" height="20"/><text x="${px}" y="${py+14}">2:1</text>`}</g>`;
  });
  H.forEach((h,i)=>{
   const t=T[i],hi=t.n===6||t.n===8;
-  s+=`<g class="tile${G.hl&&t.n===G.hl?' hot':''}" transform="translate(${h.x} ${h.y}) scale(.95) translate(${-h.x} ${-h.y})"><polygon points="${hexPts(h.x,h.y,S*.97)}" fill="url(#g-${t.t})" stroke="${RC[t.t]?shade(RC[t.t],-.3):'#000'}" stroke-width="5"/><polygon points="${hexPts(h.x,h.y,S*.86)}" fill="none" stroke="${RC[t.t]?shade(RC[t.t],.4):'#9b7bff'}" stroke-width="2.5" opacity=".9"/>${t.t==='dunes'?`<use href="#a-dunes" x="${h.x-S}" y="${h.y-S}" width="${2*S}" height="${2*S}"/>`:`<use href="#b-${t.t}" x="${h.x-S}" y="${h.y-S}" width="${2*S}" height="${2*S}"/><circle cx="${h.x}" cy="${h.y-31}" r="15" fill="${shade(RC[t.t],.55)}" stroke="${shade(RC[t.t],-.25)}" stroke-width="1.5"/><use href="#i-${t.t}" x="${h.x-11}" y="${h.y-42}" width="22" height="22"/>`}`;
+  if(t.t==='void'){s+=`<polygon points="${hexPts(h.x,h.y,S*.9)}" fill="#ffffff05" stroke="#9fd8ff22" stroke-width="1.5" stroke-dasharray="3 7" pointer-events="none"/>`;return}
+  s+=`<g class="tile${G.hl&&t.n===G.hl?' hot':''}" transform="translate(${h.x} ${h.y}) scale(.95) translate(${-h.x} ${-h.y})"><polygon points="${hexPts(h.x,h.y,S*.97)}" fill="url(#g-${t.t})" stroke="${RC[t.t]?shade(RC[t.t],-.3):t.t==='neb'?'#4a1384':'#000'}" stroke-width="5"/><polygon points="${hexPts(h.x,h.y,S*.86)}" fill="none" stroke="${RC[t.t]?shade(RC[t.t],.4):'#9b7bff'}" stroke-width="2.5" opacity=".9"/>${t.t==='dunes'||t.t==='neb'?`<use href="#a-${t.t}" x="${h.x-S}" y="${h.y-S}" width="${2*S}" height="${2*S}"/>`:`<use href="#b-${t.t}" x="${h.x-S}" y="${h.y-S}" width="${2*S}" height="${2*S}"/><circle cx="${h.x}" cy="${h.y-31}" r="15" fill="${shade(RC[t.t],.55)}" stroke="${shade(RC[t.t],-.25)}" stroke-width="1.5"/><use href="#i-${t.t}" x="${h.x-11}" y="${h.y-42}" width="22" height="22"/>`}`;
   if(t.n){const p=pips(t.n);s+=`<rect class="tok" x="${h.x-22}" y="${h.y-14}" width="44" height="44" rx="8"/><text class="num${hi?' hi':''}" x="${h.x}" y="${h.y+16}">${t.n}</text>${[...Array(p)].map((_,k)=>`<circle class="pip${hi?' hi':''}" cx="${h.x+(k-(p-1)/2)*5.2}" cy="${h.y+24}" r="2"/>`).join('')}`}
   s+='</g>';
  });
@@ -1093,6 +1196,8 @@ function renderBoard(){
  tg.h.forEach(h=>{s+=`<circle class="ring" cx="${H[h].x}" cy="${H[h].y}" r="30" fill="#39ff1426" stroke="#39ff14" stroke-width="3.5" opacity=".95" pointer-events="none"/><polygon class="tgth" data-k="h" data-i="${h}" points="${hexPts(H[h].x,H[h].y,S*.9)}"/>`});
  G.edges.forEach((o,e)=>{if(o==null)return;const a=V[E[e].a],b=V[E[e].b],k=.17,x1=a.x+(b.x-a.x)*k,y1=a.y+(b.y-a.y)*k,x2=b.x+(a.x-b.x)*k,y2=b.y+(a.y-b.y)*k;
   s+=`<g class="${np&&prevB.e[e]!==o?'pop':''}"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${PCOL[P(o).col]==='#f5f5f5'?'#3a4356':shade(PCOL[P(o).col],-.55)}" stroke-width="16" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${shade(PCOL[P(o).col],-.15)}" stroke-width="10" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${shade(PCOL[P(o).col],.3)}" stroke-width="4" stroke-linecap="round" transform="translate(-1.2 -1.6)"/></g>`});
+ (G.ships||[]).forEach((o,e)=>{if(o==null)return;const a=V[E[e].a],b=V[E[e].b],c=PCOL[P(o).col],dk=c==='#f5f5f5'?'#3a4356':shade(c,-.55),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
+  s+=`<g class="${np&&prevB.s&&prevB.s[e]!==o?'pop':''}"><line x1="${a.x+(b.x-a.x)*.12}" y1="${a.y+(b.y-a.y)*.12}" x2="${b.x+(a.x-b.x)*.12}" y2="${b.y+(a.y-b.y)*.12}" stroke="${shade(c,-.1)}" stroke-width="5" stroke-dasharray="1 9" stroke-linecap="round"/><g transform="translate(${mx} ${my}) rotate(${ang})"><path d="M-18,-8 L12,-8 L21,0 L12,8 L-18,8 L-13,0Z" fill="url(#pc${P(o).col})" stroke="${dk}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="5" cy="0" r="3" fill="#13203a" opacity=".7"/></g></g>`});
  tg.e.forEach(e=>{const a=V[E[e].a],b=V[E[e].b],k=.2,x1=a.x+(b.x-a.x)*k,y1=a.y+(b.y-a.y)*k,x2=b.x+(a.x-b.x)*k,y2=b.y+(a.y-b.y)*k;
   const mx=(x1+x2)/2,my=(y1+y2)/2;s+=`<g class="tgtg"><line class="tgte" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle class="tgtb" cx="${mx}" cy="${my}" r="17"/><ellipse class="tgts" cx="${mx-5}" cy="${my-7}" rx="5.5" ry="3.2" transform="rotate(-25 ${mx-5} ${my-7})"/></g><line class="hit" data-k="e" data-i="${e}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="26"/>`});
  G.verts.forEach((b,v)=>{if(b.o==null)return;const{x,y}=V[v],c=PCOL[P(b.o).col];
@@ -1102,7 +1207,7 @@ function renderBoard(){
  tg.v.forEach(v=>{const{x,y}=V[v];s+=`<g class="tgtv" pointer-events="none"><circle class="tgtr" cx="${x}" cy="${y}" r="12"/><circle class="tgt" cx="${x}" cy="${y}" r="19"/><ellipse class="tgts" cx="${x-6}" cy="${y-8}" rx="6" ry="3.5" transform="rotate(-25 ${x-6} ${y-8})"/>${HINTS&&(()=>{const pv=V[v].h.reduce((a,h)=>a+pips(G.tiles[h].n),0);return `<text class="spv${pv>=10?' hi':pv<=5?' lo':''}" x="${x}" y="${y+5}">${pv}</text>`})()||''}</g><circle class="hit" data-k="v" data-i="${v}" cx="${x}" cy="${y}" r="22"/>`});
  $('layer').innerHTML=s+rs;
  if(np&&lastRob!=null&&lastRob!==G.robber&&!calm()){const a=H[lastRob];$('raider').animate([{transform:`translate(${a.x-r.x}px,${a.y-r.y}px)`},{transform:'none'}],{duration:650,easing:'cubic-bezier(.4,0,.2,1)'})}
- lastRob=G.robber;prevB={id:G.id,e:G.edges.slice(),v:G.verts.map(b=>b.o==null?null:b.o*3+b.k)};
+ lastRob=G.robber;prevB={id:G.id,e:G.edges.slice(),s:(G.ships||[]).slice(),v:G.verts.map(b=>b.o==null?null:b.o*3+b.k)};
 }
 const FACES={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function render(){
@@ -1110,7 +1215,7 @@ function render(){
  const vw=viewer();
  renderBoard();
  $('players').style.setProperty('--n',G.n);
- $('players').innerHTML=G.players.map((p,i)=>`<div class="pl${i===G.cur?' on':''}" style="--c:${PCOL[p.col]}">${i===G.cur&&G.winner==null?`<div class="turn">${isBot(i)?'Playing':'Your turn'}</div>`:''}<div class="pn" title="${p.bot?sty(i).n+': '+(sty(i).d||''):''}"><i></i>${esc(p.name)}</div><div class="pv">${i===vw?vpAll(i):vpPub(i)}</div><div class="ps"><span title="Cards"><svg><use href="#u-card"/></svg>${hsize(p)}</span><span title="Tech cards"><svg><use href="#u-tech"/></svg>${p.dev.length}</span><span title="Longest lane"><svg><use href="#u-lane"/></svg>${p.rl}</span></div><div class="pb">${G.longest===i?'<span>Lane +2</span>':''}${G.army===i?'<span>Fleet +2</span>':''}</div></div>`).join('');
+ $('players').innerHTML=G.players.map((p,i)=>`<div class="pl${i===G.cur?' on':''}" style="--c:${PCOL[p.col]}">${i===G.cur&&G.winner==null?`<div class="turn">${isBot(i)?'Playing':'Your turn'}</div>`:''}<div class="pn" title="${p.bot?sty(i).n+': '+(sty(i).d||''):''}"><i></i>${esc(p.name)}</div><div class="pv">${i===vw?vpAll(i):vpPub(i)}</div><div class="ps"><span title="Cards"><svg><use href="#u-card"/></svg>${hsize(p)}</span><span title="Tech cards"><svg><use href="#u-tech"/></svg>${p.dev.length}</span><span title="Longest lane"><svg><use href="#u-lane"/></svg>${p.rl}</span></div><div class="pb">${G.longest===i?'<span>Lane +2</span>':''}${G.army===i?'<span>Fleet +2</span>':''}${(p.fr||[]).length?`<span>Beacon +${p.fr.length}</span>`:''}</div></div>`).join('');
  const d=G.dice;
  $('dice').innerHTML=d?d.map((n,k)=>`<div class="die${k?' red':''}${G.diceAnim?' roll':''}" aria-label="Die ${n}">${[...Array(9)].map((_,j)=>`<i class="${FACES[n].includes(j)?'on':''}"></i>`).join('')}</div>`).join(''):'';
  G.diceAnim=false;
@@ -1118,7 +1223,7 @@ function render(){
  $('status').style.setProperty('--c',PCOL[cp.col]);
  if(pick&&!(me&&G.mode))pick=null;
  $('status').hidden=!(me&&(G.mode||pick));
- $('status').innerHTML=`<div><b>${esc(txt[0])}</b><small>${esc(pick?'Tap Confirm, or tap another glowing spot.':txt[1])}</small></div>${me&&['road','village','town'].includes(G.mode)?'<button>Cancel</button>':''}${me&&G.mode==='freeRoad'?'<button>Skip</button>':''}${pick?'<button class="ok" id="s-ok">Confirm</button>':''}`;
+ $('status').innerHTML=`<div><b>${esc(txt[0])}</b><small>${esc(pick?'Tap Confirm, or tap another glowing spot.':txt[1])}</small></div>${me&&['road','village','town','ship'].includes(G.mode)?'<button>Cancel</button>':''}${me&&G.mode==='freeRoad'?'<button>Skip</button>':''}${pick?'<button class="ok" id="s-ok">Confirm</button>':''}`;
  const BI='<svg viewBox="0 0 24 24" style="width:24px;height:24px"><path d="M3 9 L12 4 L21 9Z" fill="#1d4a8a"/><path d="M5 10h2v7H5zM11 10h2v7h-2zM17 10h2v7h-2z" fill="#1d4a8a"/><rect x="3" y="18" width="18" height="2.5" fill="#1d4a8a"/></svg>';
  $('bank').setAttribute('aria-expanded',bankOpen);
  $('bank').innerHTML=!bankOpen?BI:R.map(r=>`<span title="${RN[r]}"><svg><use href="#i-${r}"/></svg>${G.bank[r]}</span>`).join('')+`<span title="Tech cards"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2" fill="#8ff3ff" stroke="#0a1030" stroke-width="1.5"/><path d="M9 12l2 2 4-5" stroke="#0a1030" stroke-width="2" fill="none"/></svg>${G.deck.length}</span>`;
@@ -1129,7 +1234,7 @@ function render(){
  const main=me&&G.phase==='main'&&!G.mode;
  const can=c=>main&&afford(cp,c);
  $('a-build').disabled=!(me&&G.phase==='main'&&G.mode!=='freeRoad');
- $('a-build').innerHTML=me&&['road','village','town'].includes(G.mode)?'<svg><use href="#u-x"/></svg>':'<svg><use href="#u-build"/></svg>';$('a-build').setAttribute('aria-label',me&&G.mode?'Cancel':'Build');
+ $('a-build').innerHTML=me&&['road','village','town','ship'].includes(G.mode)?'<svg><use href="#u-x"/></svg>':'<svg><use href="#u-build"/></svg>';$('a-build').setAttribute('aria-label',me&&G.mode?'Cancel':'Build');
  $('a-build').classList.toggle('act',me&&!!G.mode&&G.mode!=='robber');
  $('a-trade').disabled=!main;
  $('a-cards').disabled=!vp.dev.length;
@@ -1145,7 +1250,7 @@ function statusText(){
  const i=G.cur,n=nm(i),p=P(i);
  if(G.phase==='over')return [n==='You'?'You win!':`${n} wins`,'Start a new game for a fresh cluster.'];
  if(!myTurn())return G.phase==='discard'?['Waiting for discards…','A 7 was rolled.']:[`${n} is ${G.phase==='setup'?'choosing a spot':'taking their turn'}…`,`${sty(i).n}${sty(i).d?': '+sty(i).d:''}.`];
- const who=n==='You'?'':n+': ',buy=['road','village','town','charter'].filter(c=>afford(p,c)).map(c=>({road:'Lane',village:'Outpost',town:'Colony',charter:'Tech'})[c]);
+ const who=n==='You'?'':n+': ',buy=['road','village','town','charter',...(G.rim?['ship']:[])].filter(c=>afford(p,c)).map(c=>({road:'Lane',village:'Outpost',town:'Colony',charter:'Tech',ship:'Hauler'})[c]);
  switch(G.mode){
   case 'setupVillage':return [who+`Place your ${G.setupIdx<G.n?'first':'second'} outpost`,G.setupIdx<G.n?(HINTS?'The number on each bubble is how often it pays. Green (10+) is great. Mix resources.':'Junctions touching 6s and 8s pay out most. Aim for a mix of resources.'):(HINTS?'Pick a spot touching 3 sectors with a big number: it pays a card from each, right away.':'This one pays a card from every sector it touches, right away.')];
   case 'setupRoad':return [who+'Add a lane touching it','Point it toward a station or a good open junction.'];
@@ -1153,6 +1258,7 @@ function statusText(){
   case 'freeRoad':return [`Lane crew: ${G.freeRoads} free lane${G.freeRoads>1?'s':''}`,'Tap a glowing edge, then Confirm.'];
   case 'village':return ['Build an outpost','Tap a glowing junction, then Confirm.'];
   case 'town':return ['Found a colony','Tap one of your outposts, then Confirm.'];
+  case 'ship':return ['Launch a hauler','Tap a glowing edge along open space, then Confirm.'];
   case 'robber':return ['Move the raider','Tap a sector touching a rival. It stops producing until the raider leaves.'];
  }
  if(G.phase==='roll')return [who+'Roll the dice',hsize(p)>7?'You hold more than 7 cards: a 7 would cost you half.':'Or launch an Escort first to chase off the raider.'];
