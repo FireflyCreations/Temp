@@ -14,9 +14,9 @@ canvas{display:block}
 </style></head><body>
 <div id="xp"></div><div id="hud"><span id="hp"></span><span id="tm"></span><span id="kl"></span></div>
 <canvas id="c"></canvas>
-<div class="ov" id="menu" style="display:flex"><h1>HEXFALL</h1><p>Drag anywhere to move. You attack on your own.<br>Survive 5:00 and kill the Lich to win.</p><p id="best"></p><button class="card" onclick="start()"><b>Play</b></button></div>
+<div class="ov" id="menu" style="display:flex"><h1>HEXFALL</h1><p>It plays itself. Just watch, or drag to steer.<br>Upgrades auto-pick in 3s unless you choose.<br>Survive 5:00 and kill the Lich to win.</p><p id="best"></p><button class="card" onclick="start()"><b>Play</b></button></div>
 <div class="ov" id="lvl"><h1>Level up</h1><div id="picks"></div></div>
-<div class="ov" id="end"><h1 id="et"></h1><p id="es"></p><button class="card" onclick="start()"><b>Again</b></button></div>
+<div class="ov" id="end"><h1 id="et"></h1><p id="es"></p><button class="card" onclick="start()"><b>Again</b></button><p id="ar"></p></div>
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d');let W,H;const D=devicePixelRatio||1;
 function rs(){W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(D,0,0,D,0,0)}rs();onresize=rs;
@@ -43,16 +43,20 @@ function spawn(){const a=Math.random()*7,r=Math.max(W,H)*.65,m=t/60;
  const type=Math.random()<Math.min(.3,m*.06)?1:0; // 1 = brute
  E.push({x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,hp:(type?60:12)*(1+m*.5),r:type?16:10,s:type?45:70+m*6,c:type?'#7cb342':'#9575cd',dmg:type?15:8})}
 function hit(e,d){e.hp-=d;FX.push({x:e.x,y:e.y,t:.15,c:'#fff',r:e.r});if(e.hp<=0&&!e.dead){e.dead=1;kills++;G.push({x:e.x,y:e.y,v:e.boss?50:e.r>12?3:1});if(P.vamp&&kills%10==0)P.hp=Math.min(P.max,P.hp+1);if(e.boss)win()}}
-function levelUp(){paused=true;lvl++;xp-=need;need=Math.floor(need*1.35+3);const pool=[...UP].sort(()=>Math.random()-.5).slice(0,3);
+function levelUp(){paused=true;lvl++;xp-=need;need=Math.floor(need*1.25+2);const pool=[...UP].sort(()=>Math.random()-.5).slice(0,3);
  $('picks').innerHTML='';pool.forEach(u=>{const b=document.createElement('button');b.className='card';b.innerHTML=`<b>${u.n}</b>${u.d}`;b.onclick=()=>{u.f();$('lvl').style.display='none';paused=false;last=performance.now();requestAnimationFrame(loop)};$('picks').appendChild(b);$('picks').appendChild(document.createElement('br'))});
- $('lvl').style.display='flex'}
+ $('lvl').style.display='flex';const bs=$('picks').querySelectorAll('button'),pk=bs[Math.floor(Math.random()*3)];let n=3;pk.style.borderColor='#fff59d';const ti=setInterval(()=>{if(!paused||$('lvl').style.display=='none')return clearInterval(ti);if(--n<=0){clearInterval(ti);pk.click()}},1000)}
 function over(won){run=false;const best=+localStorage.hexbest||0,sc=Math.floor(t);if(sc>best)localStorage.hexbest=sc;
- $('et').textContent=won?'VICTORY':'You fell';$('es').textContent=`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')} survived · ${kills} kills · level ${lvl}`+(won?' · '+(localStorage.hexwins=(+localStorage.hexwins||0)+1)+' total wins':'');$('end').style.display='flex'}
+ $('et').textContent=won?'VICTORY':'You fell';$('es').textContent=`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')} survived · ${kills} kills · level ${lvl}`+(won?' · '+(localStorage.hexwins=(+localStorage.hexwins||0)+1)+' total wins':'');$('end').style.display='flex';let n=8;const ti=setInterval(()=>{if(run)return clearInterval(ti);$('ar').textContent='next run in '+n;if(--n<0){clearInterval(ti);start()}},1000)}
 function win(){setTimeout(()=>over(true),600)}
 function loop(now){if(!run||paused)return;const dt=Math.min((now-last)/1e3,.05);last=now;t+=dt;
  // move
  let mx=(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0),my=(keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0);
- if(touch){mx=touch.x-touch.sx;my=touch.y-touch.sy}const ml=Math.hypot(mx,my);if(ml>4){P.x+=mx/ml*P.spd*dt;P.y+=my/ml*P.spd*dt}
+ if(touch){mx=touch.x-touch.sx;my=touch.y-touch.sy}else if(!mx&&!my){// autopilot: flee foes, drift to gems, slow circle
+ for(const e of E){const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1;if(d<260){const w=(e.boss?4:1)*(260-d)/d/d;mx+=dx*w*40;my+=dy*w*40}}
+ let ng=null,nd=1e9;for(const g of G){const d=Math.hypot(g.x-P.x,g.y-P.y);if(d<nd){nd=d;ng=g}}
+ if(ng&&nd<300){mx+=(ng.x-P.x)/nd*2.5;my+=(ng.y-P.y)/nd*2.5}mx+=Math.cos(t*.4)*.3;my+=Math.sin(t*.4)*.3;
+ const l=Math.hypot(mx,my);if(l>0){mx=mx/l*10;my=my/l*10}}const ml=Math.hypot(mx,my);if(ml>4){P.x+=mx/ml*P.spd*dt;P.y+=my/ml*P.spd*dt}
  // spawn
  const rateS=1.2+t/20;if(Math.random()<rateS*dt&&!boss)spawn();if(t>20&&Math.random()<rateS*dt*.5&&!boss)spawn();
  if(t>=300&&!boss){boss={x:P.x+300,y:P.y,hp:2500+lvl*150,r:34,s:55,c:'#e53935',dmg:25,boss:1};E.push(boss);FX.push({x:P.x,y:P.y,t:1,c:'#e53935',r:200})}
