@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Hexfall</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0a14;font-family:system-ui,sans-serif;color:#eee;touch-action:none;user-select:none}
+canvas{display:block}
+#hud{position:fixed;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;font-weight:600;pointer-events:none;text-shadow:0 0 6px #000}
+#xp{position:fixed;top:0;left:0;height:4px;background:#b388ff;width:0}
+.ov{position:fixed;inset:0;background:#0d0a14dd;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
+.ov h1{margin:0;font-size:34px;color:#b388ff}.ov p{margin:0;opacity:.8}
+.card{width:min(320px,85vw);padding:14px;border-radius:14px;background:#221a33;border:2px solid #b388ff66;color:#eee;font-size:15px}
+.card b{display:block;font-size:17px;color:#e2d4ff}
+</style></head><body>
+<div id="xp"></div><div id="hud"><span id="hp"></span><span id="tm"></span><span id="kl"></span></div>
+<canvas id="c"></canvas>
+<div class="ov" id="menu" style="display:flex"><h1>HEXFALL</h1><p>Drag anywhere to move. You attack on your own.<br>Survive 5:00 and kill the Lich to win.</p><p id="best"></p><button class="card" onclick="start()"><b>Play</b></button></div>
+<div class="ov" id="lvl"><h1>Level up</h1><div id="picks"></div></div>
+<div class="ov" id="end"><h1 id="et"></h1><p id="es"></p><button class="card" onclick="start()"><b>Again</b></button></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');let W,H;const D=devicePixelRatio||1;
+function rs(){W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(D,0,0,D,0,0)}rs();onresize=rs;
+const $=id=>document.getElementById(id);
+let P,E,B,G,FX,t,kills,lvl,xp,need,paused,run,boss,touch=null,last;
+const UP=[
+ {n:'Magic Bolt+',d:'+1 bolt per volley',f:()=>P.bolts++},
+ {n:'Quick Hands',d:'Attack 20% faster',f:()=>P.cd*=.8},
+ {n:'Sharper Hex',d:'+30% damage',f:()=>P.dmg*=1.3},
+ {n:'Orbiting Skulls',d:'+1 skull circles you',f:()=>P.orbs++},
+ {n:'Fire Nova',d:'Pulse that burns nearby foes',f:()=>P.nova++},
+ {n:'Swift Boots',d:'+15% move speed',f:()=>P.spd*=1.15},
+ {n:'Vampiric',d:'Heal 1 per 10 kills, +20 max HP',f:()=>{P.vamp=1;P.max+=20;P.hp+=20}},
+ {n:'Magnet',d:'Pick up gems from further',f:()=>P.mag*=1.5},
+ {n:'Piercing',d:'Bolts pass through +1 foe',f:()=>P.pierce++}];
+function start(){P={x:0,y:0,hp:100,max:100,spd:150,cd:.7,cl:0,dmg:10,bolts:1,orbs:0,nova:0,nt:0,mag:90,vamp:0,pierce:0,inv:0};
+ E=[];B=[];G=[];FX=[];t=0;kills=0;lvl=1;xp=0;need=3;boss=null;paused=false;run=true;
+ for(const o of['menu','end','lvl'])$(o).style.display='none';last=performance.now();requestAnimationFrame(loop)}
+addEventListener('pointerdown',e=>touch={sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY});
+addEventListener('pointermove',e=>{if(touch){touch.x=e.clientX;touch.y=e.clientY}});
+addEventListener('pointerup',()=>touch=null);
+const keys={};onkeydown=e=>keys[e.key]=1;onkeyup=e=>keys[e.key]=0;
+function spawn(){const a=Math.random()*7,r=Math.max(W,H)*.65,m=t/60;
+ const type=Math.random()<Math.min(.3,m*.06)?1:0; // 1 = brute
+ E.push({x:P.x+Math.cos(a)*r,y:P.y+Math.sin(a)*r,hp:(type?60:12)*(1+m*.5),r:type?16:10,s:type?45:70+m*6,c:type?'#7cb342':'#9575cd',dmg:type?15:8})}
+function hit(e,d){e.hp-=d;FX.push({x:e.x,y:e.y,t:.15,c:'#fff',r:e.r});if(e.hp<=0&&!e.dead){e.dead=1;kills++;G.push({x:e.x,y:e.y,v:e.boss?50:e.r>12?3:1});if(P.vamp&&kills%10==0)P.hp=Math.min(P.max,P.hp+1);if(e.boss)win()}}
+function levelUp(){paused=true;lvl++;xp-=need;need=Math.floor(need*1.35+3);const pool=[...UP].sort(()=>Math.random()-.5).slice(0,3);
+ $('picks').innerHTML='';pool.forEach(u=>{const b=document.createElement('button');b.className='card';b.innerHTML=`<b>${u.n}</b>${u.d}`;b.onclick=()=>{u.f();$('lvl').style.display='none';paused=false;last=performance.now();requestAnimationFrame(loop)};$('picks').appendChild(b);$('picks').appendChild(document.createElement('br'))});
+ $('lvl').style.display='flex'}
+function over(won){run=false;const best=+localStorage.hexbest||0,sc=Math.floor(t);if(sc>best)localStorage.hexbest=sc;
+ $('et').textContent=won?'VICTORY':'You fell';$('es').textContent=`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')} survived · ${kills} kills · level ${lvl}`+(won?' · '+(localStorage.hexwins=(+localStorage.hexwins||0)+1)+' total wins':'');$('end').style.display='flex'}
+function win(){setTimeout(()=>over(true),600)}
+function loop(now){if(!run||paused)return;const dt=Math.min((now-last)/1e3,.05);last=now;t+=dt;
+ // move
+ let mx=(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0),my=(keys.s||keys.ArrowDown?1:0)-(keys.w||keys.ArrowUp?1:0);
+ if(touch){mx=touch.x-touch.sx;my=touch.y-touch.sy}const ml=Math.hypot(mx,my);if(ml>4){P.x+=mx/ml*P.spd*dt;P.y+=my/ml*P.spd*dt}
+ // spawn
+ const rateS=1.2+t/20;if(Math.random()<rateS*dt&&!boss)spawn();if(t>20&&Math.random()<rateS*dt*.5&&!boss)spawn();
+ if(t>=300&&!boss){boss={x:P.x+300,y:P.y,hp:2500+lvl*150,r:34,s:55,c:'#e53935',dmg:25,boss:1};E.push(boss);FX.push({x:P.x,y:P.y,t:1,c:'#e53935',r:200})}
+ // attack: bolts at nearest
+ P.cl-=dt;if(P.cl<=0&&E.length){P.cl=P.cd;const s=[...E].sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));
+  for(let i=0;i<P.bolts;i++){const tg=s[i%s.length],a=Math.atan2(tg.y-P.y,tg.x-P.x)+(i>=s.length?(i*.2):0);B.push({x:P.x,y:P.y,vx:Math.cos(a)*420,vy:Math.sin(a)*420,l:1.2,p:P.pierce,hit:new Set})}}
+ for(let i=B.length-1;i>=0;i--){const b=B[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt;for(const e of E)if(!b.hit.has(e)&&Math.hypot(e.x-b.x,e.y-b.y)<e.r+4){hit(e,P.dmg);b.hit.add(e);b.p--;if(b.p<0){b.l=0;break}}if(b.l<=0)B.splice(i,1)}
+ // orbs
+ for(let i=0;i<P.orbs;i++){const a=t*3+i*Math.PI*2/P.orbs,ox=P.x+Math.cos(a)*70,oy=P.y+Math.sin(a)*70;for(const e of E)if(Math.hypot(e.x-ox,e.y-oy)<e.r+8)hit(e,P.dmg*2*dt*3)}
+ // nova
+ if(P.nova){P.nt-=dt;if(P.nt<=0){P.nt=3/P.nova+.5;const R=90+P.nova*15;FX.push({x:P.x,y:P.y,t:.4,c:'#ff7043',r:R,ring:1});for(const e of E)if(Math.hypot(e.x-P.x,e.y-P.y)<R)hit(e,P.dmg*2.5)}}
+ // enemies
+ P.inv-=dt;for(const e of E){const a=Math.atan2(P.y-e.y,P.x-e.x);e.x+=Math.cos(a)*e.s*dt;e.y+=Math.sin(a)*e.s*dt;
+  if(Math.hypot(e.x-P.x,e.y-P.y)<e.r+12&&P.inv<=0){P.hp-=e.dmg;P.inv=.5;FX.push({x:P.x,y:P.y,t:.2,c:'#f44',r:20});if(P.hp<=0)return over(false)}}
+ E=E.filter(e=>!e.dead&&Math.hypot(e.x-P.x,e.y-P.y)<Math.max(W,H)*1.2||e.boss&&!e.dead);
+ // gems
+ for(let i=G.length-1;i>=0;i--){const g=G[i],d=Math.hypot(g.x-P.x,g.y-P.y);if(d<P.mag){g.x+=(P.x-g.x)*dt*8;g.y+=(P.y-g.y)*dt*8}if(d<16){xp+=g.v;G.splice(i,1)}}
+ if(xp>=need){draw();return levelUp()}
+ draw();requestAnimationFrame(loop)}
+function draw(){x.fillStyle='#0d0a14';x.fillRect(0,0,W,H);const ox=W/2-P.x,oy=H/2-P.y;
+ x.strokeStyle='#1c1528';x.lineWidth=1;for(let gx=(ox%60);gx<W;gx+=60){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,H);x.stroke()}for(let gy=(oy%60);gy<H;gy+=60){x.beginPath();x.moveTo(0,gy);x.lineTo(W,gy);x.stroke()}
+ const dot=(px,py,r,col)=>{x.fillStyle=col;x.beginPath();x.arc(px+ox,py+oy,r,0,7);x.fill()};
+ for(const g of G)dot(g.x,g.y,g.v>2?6:4,'#4dd0e1');
+ for(const e of E){dot(e.x,e.y,e.r,e.c);if(e.boss){x.fillStyle='#000';x.fillRect(W/2-120,40,240,10);x.fillStyle='#e53935';x.fillRect(W/2-120,40,240*Math.max(0,e.hp)/(2500+lvl*150),10)}}
+ for(const b of B)dot(b.x,b.y,4,'#e2d4ff');
+ for(let i=0;i<P.orbs;i++){const a=t*3+i*Math.PI*2/P.orbs;dot(P.x+Math.cos(a)*70,P.y+Math.sin(a)*70,8,'#fff59d')}
+ dot(P.x,P.y,12,P.inv>0&&Math.floor(t*20)%2?'#fff':'#b388ff');
+ for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t-=1/60;x.globalAlpha=Math.max(0,f.t*3);x.strokeStyle=f.c;x.lineWidth=3;x.beginPath();x.arc(f.x+ox,f.y+oy,f.r*(f.ring?1:1.3),0,7);f.ring||f.r>100?x.stroke():(x.fillStyle=f.c,x.fill());if(f.t<=0)FX.splice(i,1)}x.globalAlpha=1;
+ $('hp').textContent='♥ '+Math.max(0,Math.ceil(P.hp))+'/'+P.max;const rem=Math.max(0,300-t);$('tm').textContent=boss?'KILL THE LICH':Math.floor(rem/60)+':'+String(Math.floor(rem%60)).padStart(2,'0');$('kl').textContent='☠ '+kills+' · Lv'+lvl;$('xp').style.width=(xp/need*100)+'%'}
+$('best').textContent=localStorage.hexwins?'Wins: '+localStorage.hexwins:'';
+</script></body></html>
