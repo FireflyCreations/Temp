@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Bloom</title>
+<style>
+html,body{margin:0;height:100%;background:linear-gradient(#fdf1e2,#f6dcc4);font-family:system-ui,sans-serif;color:#5a4636;user-select:none;touch-action:none;overflow:hidden}
+#app{max-width:440px;margin:0 auto;padding:10px;display:flex;flex-direction:column;gap:10px;height:100%;box-sizing:border-box}
+#top{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+#goal{font-size:13px;text-align:center;background:#fff8ee;border-radius:12px;padding:6px}
+#orders{display:flex;gap:8px}
+.o{flex:1;background:#fff8ee;border-radius:12px;padding:6px;text-align:center;font-size:13px;border:2px solid transparent}
+.o.ready{border-color:#8bc34a;background:#effbe2}.o span{font-size:28px;display:block}
+#board{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;flex:1;align-content:start}
+.c{aspect-ratio:1;background:#ecd3b8;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:min(8vw,34px);position:relative}
+.c.gen{background:#c9e4b4;box-shadow:inset 0 0 0 3px #8bc34a}
+.c.hl{background:#ffe7a3}
+.c small{position:absolute;bottom:1px;right:4px;font-size:10px;opacity:.6}
+#drag{position:fixed;pointer-events:none;font-size:40px;transform:translate(-50%,-60%);display:none}
+#msg{position:fixed;top:45%;left:0;right:0;text-align:center;font-size:22px;font-weight:700;opacity:0;transition:opacity .6s;pointer-events:none;color:#7a5a3a;text-shadow:0 2px 0 #fff}
+#bar{display:flex;gap:8px}button{flex:1;border:0;border-radius:12px;padding:10px;background:#a5d58a;color:#2f4a22;font-weight:700;font-size:14px}
+button:disabled{opacity:.4}
+</style></head><body>
+<div id="app">
+ <div id="top"><span>🌼 Bloom</span><span id="coins"></span><span id="en"></span></div>
+ <div id="goal"></div>
+ <div id="orders"></div>
+ <div id="board"></div>
+ <div id="bar"><button id="b1">🌱 2nd Seed Pouch · 60</button><button id="b2">🗑 Sell</button></div>
+</div>
+<div id="drag"></div><div id="msg"></div>
+<script>
+const CH=[['🌰','🌱','🌿','🪴','🌷','🌹','💐','🌳','🌸','✨🌳'],['🫘','🥕','🥬','🍅','🎃','🧺','🥧','🍰','🎂','👑']];
+const NAMES=[['Seed','Sprout','Herb','Pot Plant','Tulip','Rose','Bouquet','Tree','Blossom Tree','Moon Tree'],['Bean','Carrot','Lettuce','Tomato','Pumpkin','Harvest Basket','Pie','Cake','Feast Cake','Golden Crown']];
+const N=36,$=id=>document.getElementById(id);
+let S=JSON.parse(localStorage.bloom||'null');
+if(!S){S={b:Array(N).fill(null),coins:0,en:30,t:Date.now(),orders:[],won:0,best:[1,1]};S.b[14]={gen:0};}
+function save(){localStorage.bloom=JSON.stringify(S)}
+// energy regen: 1 per 20s, max 30
+S.et=S.et||Date.now();function regen(){if(S.en>=30){S.et=Date.now();return}const add=Math.floor((Date.now()-S.et)/20000);if(add>0){S.en=Math.min(30,S.en+add);S.et+=add*20000}}regen();
+function msg(t){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(m._t);m._t=setTimeout(()=>m.style.opacity=0,1500)}
+function newOrder(){const ch=S.b.some(c=>c&&c.gen===1)&&Math.random()<.5?1:0;const max=Math.min(S.best[ch]+1,8);const lv=Math.max(1,Math.floor(Math.random()*max));return{ch,lv,pay:Math.round(5*Math.pow(2.1,lv))}}
+while(S.orders.length<3)S.orders.push(newOrder());
+function render(){$('coins').textContent='🪙 '+S.coins;$('en').textContent='⚡ '+S.en+'/30';
+ $('goal').innerHTML=S.won?'🌙 You bloomed the Moon Tree! Keep gardening — try the Golden Crown 👑':'Goal: merge all the way up to the <b>Moon Tree ✨🌳</b> · best so far: '+CH[0][S.best[0]];
+ $('orders').innerHTML='';S.orders.forEach((o,i)=>{const d=document.createElement('div');const has=S.b.findIndex(c=>c&&!('gen'in c)&&c.ch==o.ch&&c.lv==o.lv);d.className='o'+(has>=0?' ready':'');d.innerHTML=`<span>${CH[o.ch][o.lv]}</span>${NAMES[o.ch][o.lv]}<br>🪙${o.pay}`;d.onclick=()=>{if(has<0)return msg('Need a '+NAMES[o.ch][o.lv]);S.b[has]=null;S.coins+=o.pay;S.orders[i]=newOrder();msg('+'+o.pay+' 🪙 thank you!');render()};$('orders').appendChild(d)});
+ const bd=$('board');bd.innerHTML='';S.b.forEach((c,i)=>{const e=document.createElement('div');e.className='c'+(c&&'gen'in c?' gen':'')+(i===sel?' hl':'');e.dataset.i=i;
+  if(c)e.innerHTML='gen'in c?(c.gen?'🧺':'🎒')+'<small>tap</small>':CH[c.ch][c.lv]+'<small>'+(c.lv+1)+'</small>';bd.appendChild(e)});
+ $('b1').disabled=S.coins<60||S.b.some(c=>c&&c.gen===1);if(S.b.some(c=>c&&c.gen===1))$('b1').textContent='🧺 Veggie Basket owned';
+ $('b2').textContent=sel>=0&&S.b[sel]&&!('gen'in S.b[sel])?'🗑 Sell for 🪙'+(S.b[sel].lv+1):'🗑 Sell (select item)';save()}
+function spawn(gi){if(S.en<=0)return msg('Resting… energy refills over time ⚡');const free=[];S.b.forEach((c,i)=>{if(!c)free.push(i)});if(!free.length)return msg('Board full — merge or sell');
+ const near=free.sort((a,b)=>dist(a,gi)-dist(b,gi))[0];S.en--;S.b[near]={ch:S.b[gi].gen,lv:Math.random()<.15?1:0};render()}
+const dist=(a,b)=>Math.abs(a%6-b%6)+Math.abs((a/6|0)-(b/6|0));
+let sel=-1,drag=null;
+$('board').addEventListener('pointerdown',e=>{const el=e.target.closest('.c');if(!el)return;const i=+el.dataset.i,c=S.b[i];if(!c)return;
+ if('gen'in c){drag={i,gen:1,x:e.clientX,y:e.clientY};return}drag={i,x:e.clientX,y:e.clientY,moved:0};});
+addEventListener('pointermove',e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8)drag.moved=1;if(drag.moved){const d=$('drag');const c=S.b[drag.i];d.textContent='gen'in c?(c.gen?'🧺':'🎒'):CH[c.ch][c.lv];d.style.display='block';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px'}});
+addEventListener('pointerup',e=>{if(!drag)return;$('drag').style.display='none';const from=drag.i;const was=drag;drag=null;
+ if(!was.moved){if(was.gen)return spawn(from);sel=sel===from?-1:from;return render()}
+ const el=document.elementFromPoint(e.clientX,e.clientY);const to=el&&el.closest('.c')?+el.closest('.c').dataset.i:-1;if(to<0||to===from)return;
+ const a=S.b[from],b=S.b[to];
+ if(b&&!('gen'in a)&&!('gen'in b)&&a.ch==b.ch&&a.lv==b.lv&&a.lv<9){S.b[from]=null;S.b[to]={ch:a.ch,lv:a.lv+1};const nl=a.lv+1;
+  if(nl>S.best[a.ch]){S.best[a.ch]=nl;msg('New: '+NAMES[a.ch][nl]+' '+CH[a.ch][nl])}
+  if(a.ch==0&&nl==9&&!S.won){S.won=1;S.coins+=500;setTimeout(()=>msg('🌙 The Moon Tree blooms! You win! +500🪙'),300)}
+  if(Math.random()<.08){S.en=Math.min(30,S.en+2);setTimeout(()=>msg('+2 ⚡ lucky merge'),200)}}
+ else{S.b[to]=a;S.b[from]=b}sel=-1;render()});
+$('b1').onclick=()=>{const f=S.b.indexOf(null);if(f<0||S.coins<60)return;S.coins-=60;S.b[f]={gen:1};msg('Veggie Basket! New orders unlocked');render()};
+$('b2').onclick=()=>{const c=S.b[sel];if(sel<0||!c||'gen'in c)return;S.coins+=c.lv+1;S.b[sel]=null;sel=-1;render()};
+setInterval(()=>{regen();render()},5000);render();
+</script></body></html>
