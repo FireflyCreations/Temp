@@ -1,20 +1,24 @@
 import { createServer } from 'node:http';
 import { readFile, writeFile, rename, mkdir } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
+import { spawn } from 'node:child_process';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import { dirname, extname, join, normalize } from 'node:path';
+import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Home, HomeError } from './public/engine.js';
 import { demoHome } from './public/demo.js';
 import { HomeAssistant } from './lib/homeassistant.js';
 import { Govee } from './lib/govee.js';
+import { Wifi, pairHue } from './lib/wifi.js';
+import { discover } from './lib/discover.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 const LOOPBACK = ['127.0.0.1', 'localhost', '::1'];
 const same = (a, b) => timingSafeEqual(createHash('sha256').update(a).digest(), createHash('sha256').update(b).digest());
 
-const DRIVERS = { govee: Govee, homeassistant: HomeAssistant };
+const FILES = new Set(readdirSync(join(ROOT, 'public')).filter((f) => TYPES[extname(f)]));
+const DRIVERS = { wifi: Wifi, govee: Govee, homeassistant: HomeAssistant };
 
 // What each service needs before it can be tried.
 function checkConnection(kind, x) {
@@ -31,15 +35,19 @@ function checkConnection(kind, x) {
 
 // `connections` come from the environment and win over ones added on the page.
 // `options` reaches the drivers, so tests can point them at stand-in servers.
-export async function createHearth({ dataDir = join(ROOT, 'data'), password = '', connections: fixed = {}, options = {}, tickMs = 2000, log = console.log } = {}) {
+export async function createHearth({ dataDir = join(ROOT, 'data'), password = '', connections: fixed = {}, options = {}, search = discover, tickMs = 2000, log = console.log } = {}) {
   // A damaged file stops the start rather than being silently replaced.
   const read = async (f) => (existsSync(join(dataDir, f)) ? JSON.parse(await readFile(join(dataDir, f), 'utf8')) : null);
   const write = async (f, data) => {
     await mkdir(dataDir, { recursive: true });
     await writeFile(join(dataDir, f + '.tmp'), JSON.stringify(data), { mode: 0o600 });
-    await rename(join(dataDir, f + '.tmp'), join(dataDir, f));
+    // A virus checker can hold a new file for a moment on Windows.
+    for (let i = 0; ; i++) try { return await rename(join(dataDir, f + '.tmp'), join(dataDir, f)); } catch (e) { if (i >= 5) throw e; await new Promise((r) => setTimeout(r, 100 * (i + 1))); }
   };
   let added = (await read('connections.json')) ?? {};
+  let found = [], searching = null;
+  const wifiSearch = () => (searching ??= search().finally(() => { searching = null; }));
+  const extras = { wifi: { find: wifiSearch, moved: async (devices) => { added = { ...added, wifi: { devices } }; await write('connections.json', added).catch((e) => log(e.message)); } } };
   let home, file, writing = Promise.resolve(), timer = null;
   const save = () => { const h = home, f = file; return (writing = writing.then(() => write(f, h)).catch((e) => log(`Could not save: ${e.message}`))); };
 
@@ -58,7 +66,7 @@ export async function createHearth({ dataDir = join(ROOT, 'data'), password = ''
   const open = async () => {
     const all = { ...added, ...fixed }, kinds = Object.keys(all);
     if (home) { clearTimeout(timer?.t); timer = null; for (const d of Object.values(home.drivers ?? {})) d.stop(); await save(); }
-    const drivers = kinds.length ? Object.fromEntries(kinds.map((k) => [k, new DRIVERS[k]({ ...all[k], ...options[k], log })])) : null;
+    const drivers = kinds.length ? Object.fromEntries(kinds.map((k) => [k, new DRIVERS[k]({ ...all[k], ...extras[k], ...options[k], log })])) : null;
     file = drivers ? 'home.json' : 'sample.json';
     home = new Home({ saved: await read(file), seed: drivers ? null : demoHome, drivers });
     home.onPatch(onPatch);
@@ -123,6 +131,32 @@ export async function createHearth({ dataDir = join(ROOT, 'data'), password = ''
           const { op, args } = (await body(req)) ?? {};
           return json(res, 200, await home.dispatch(op, args));
         }
+        // The page names devices only by id: addresses always come from our own search.
+        if (path === '/api/scan' && req.method === 'POST') {
+          await body(req);
+          const have = added.wifi?.devices ?? [];
+          found = await wifiSearch();
+          return json(res, 200, { found: found.map(({ id, kind, name, what, can, pair }) => ({ id, kind, name: have.find((d) => d.id === id)?.name ?? name, what, can, pair: !!pair && !have.some((d) => d.id === id), added: have.some((d) => d.id === id) })) });
+        }
+        if (path === '/api/wifi' && req.method === 'POST') {
+          const { ids, pair } = (await body(req)) ?? {}, have = added.wifi?.devices ?? [];
+          let devices;
+          if (pair) {
+            const f = found.find((x) => x.id === pair && x.pair);
+            if (!f) throw new HomeError('Search again first');
+            devices = [...have.filter((d) => d.id !== f.id), { id: f.id, kind: f.kind, name: f.name, host: f.host, port: f.port, user: await pairHue(f) }];
+          } else {
+            if (!Array.isArray(ids)) throw new HomeError('Choose at least one device');
+            // Anything added before that did not answer this time is kept.
+            const old = have.filter((d) => ids.includes(d.id) || !found.some((f) => f.id === d.id));
+            devices = [...old, ...found.filter((f) => ids.includes(f.id) && f.can && !f.pair && !old.some((d) => d.id === f.id)).map(({ id, kind, name, host, port }) => ({ id, kind, name, host, port }))];
+          }
+          const { wifi, ...rest } = added;
+          added = devices.length ? { ...rest, wifi: { devices } } : rest;
+          await write('connections.json', added);
+          await open();
+          return json(res, 200, { count: devices.length });
+        }
         if (path === '/api/connect' && req.method === 'POST') {
           const { kind, ...x } = (await body(req)) ?? {};
           if (Object.hasOwn(fixed, kind)) throw new HomeError(`${DRIVERS[kind].title} is set in the .env file. Change it there.`);
@@ -143,11 +177,11 @@ export async function createHearth({ dataDir = join(ROOT, 'data'), password = ''
         return json(res, 404, { error: 'Not found' });
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'Not allowed' });
-      const rel = path === '/' ? 'index.html' : normalize(path).replace(/^[/\\]+/, ''), full = join(ROOT, 'public', rel);
-      if (!full.startsWith(join(ROOT, 'public') + '/') || !TYPES[extname(full)] || !existsSync(full)) return json(res, 404, { error: 'Not found' });
-      let data = await readFile(full);
+      const rel = path === '/' ? 'index.html' : path.slice(1);
+      if (!FILES.has(rel)) return json(res, 404, { error: 'Not found' });
+      let data = await readFile(join(ROOT, 'public', rel));
       if (rel === 'index.html') data = data.toString().replace('name="hearth-mode" content="browser"', 'name="hearth-mode" content="server"');
-      res.writeHead(200, { 'content-type': TYPES[extname(full)], 'cache-control': 'no-cache' });
+      res.writeHead(200, { 'content-type': TYPES[extname(rel)], 'cache-control': 'no-cache' });
       res.end(data);
     } catch (e) {
       if (res.headersSent) return res.end();
@@ -168,7 +202,8 @@ export async function createHearth({ dataDir = join(ROOT, 'data'), password = ''
   return { server, get home() { return home; }, close };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// Windows may spell the same drive as C: or c:.
+if (process.argv[1] && resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) {
   const envFile = join(ROOT, '.env');
   if (existsSync(envFile)) process.loadEnvFile(envFile);
   const { GOVEE_API_KEY, GOVEE_UNIT, HA_URL, HA_TOKEN, HEARTH_PASSWORD = '', HOST = '127.0.0.1', PORT = '8420', DATA_DIR } = process.env;
@@ -179,6 +214,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ...(HA_URL ? { homeassistant: checkConnection('homeassistant', { url: HA_URL, token: HA_TOKEN }) } : {}),
   };
   const app = await createHearth({ password: HEARTH_PASSWORD, connections, ...(DATA_DIR ? { dataDir: DATA_DIR } : {}) });
-  app.server.listen(Number(PORT), HOST, () => console.log(`Hearth is at http://${LOOPBACK.includes(HOST) ? 'localhost' : HOST}:${PORT} (${app.home.drivers ? Object.keys(app.home.drivers).join(', ') : 'sample house'})`));
+  const show = () => { if (process.env.HEARTH_OPEN === '1' && process.platform === 'win32') spawn('cmd', ['/c', 'start', '', `http://localhost:${PORT}`], { stdio: 'ignore' }); };
+  app.server.on('error', async (e) => {
+    if (e.code !== 'EADDRINUSE') throw e;
+    console.error(`Hearth seems to be running already, at http://localhost:${PORT}`);
+    show();
+    process.exit(3);
+  });
+  app.server.listen(Number(PORT), HOST, () => { show(); console.log(`Hearth is at http://${LOOPBACK.includes(HOST) ? 'localhost' : HOST}:${PORT} (${app.home.drivers ? Object.keys(app.home.drivers).join(', ') : 'sample house'})`); });
   for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => app.close().then(() => process.exit(0)));
 }

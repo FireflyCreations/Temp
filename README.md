@@ -12,9 +12,11 @@ subscription, no account and no packages to install.
 
 ## Start it
 
-You need [Node.js 22 or newer](https://nodejs.org) (free).
+**Windows:** double-click `Start Hearth.cmd`. It offers to install Node.js (free) if you
+don't have it, and to start by itself when you sign in. If Windows shows "Windows protected
+your PC", choose More info, then Run anyway. If the firewall asks, allow private networks.
 
-    npm start
+**Mac or Linux:** install [Node.js 22 or newer](https://nodejs.org) (free) and run `npm start`.
 
 Open http://localhost:8420. You get a sample house until you connect something.
 Routines run only while the program is running, so use a computer that stays on.
@@ -25,6 +27,7 @@ Open **Devices > Connections**. The sample house gives way to your own devices.
 
 | You have | Do this | Cost |
 |---|---|---|
+| Google and Nest speakers, Chromecast, Roku, Sonos, Philips Hue, many TP-Link Kasa devices, Shelly, WLED | Choose **Search my Wi-Fi**. For Hue, press the button on the bridge when asked. | Free |
 | Govee | In the Govee Home app: Settings > Apply for API Key. Paste the key. | Free |
 | Most other brands | Install [Home Assistant](https://www.home-assistant.io/installation/), add your devices there, then paste its address and a long-lived access token. | Free software |
 | Alexa, Google Home, Apple Home | These don't let other dashboards control their devices. Add the devices to Home Assistant by brand, or share them by Matter. | Free software |
@@ -33,6 +36,10 @@ Open **Devices > Connections**. The sample house gives way to your own devices.
 Govee allows about 10,000 requests a day and announces nothing, so changes made
 elsewhere can take from 30 seconds to a few minutes to show. Home Assistant
 changes show at once. Groups made in the Govee app are left out: use scenes here.
+
+The Wi-Fi search only sees the network this computer is on, not a guest network. Newer
+Kasa and all Tapo devices use a locked protocol and won't show up. Speakers can be paused,
+skipped and turned up or down, but music has to be started from its own app.
 
 ## Use it from your phone
 
@@ -43,8 +50,8 @@ keep it on your own network and don't forward the port to the internet.
 ## Good to know
 
 - The alarm warns on the dashboard only. It is not a monitored security or fire system.
-- Choices, keys and the PIN are stored unencrypted in `data/`, readable only by your user
-  account. Git ignores that folder.
+- Choices, keys and the PIN are stored unencrypted in `data/`, so anyone who can
+  open your user account's files can read them. Git ignores that folder.
 - Energy history starts when you connect, and needs devices that report power.
 
 ## Working on it

@@ -1,0 +1,2 @@
+# Windows needs its own line endings here, even in a GitHub zip.
+*.cmd -text

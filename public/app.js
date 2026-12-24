@@ -400,11 +400,21 @@ function settingsForm() {
 function connectionsForm() {
   const st = (k) => { const x = S.sources[k]; return !x ? '' : `<p class="small">${x.on ? 'Connected, ' + many(devs().filter((d) => d.source === k).length, 'device') : esc(x.problem || 'Connecting…')}</p>`; };
   const end = (k) => (S.fixed?.includes(k) ? '<p class="small soft">Set in the .env file.</p>' : `<div class="row"><button class="btn go">${S.sources[k] ? 'Replace' : 'Connect'}</button>${S.sources[k] ? `<button type="button" class="btn bad" data-act="disconnect" data-id="${k}">Disconnect</button>` : ''}</div>`);
-  const body = !S.canConnect ? '<p>This page is a preview with sample devices, so it can’t reach your home. Run the dashboard on a computer at home, then open Connections there.</p>' : `
+  const wifi = `<fieldset><legend>Devices on my Wi-Fi</legend>${st('wifi')}<p class="small soft">Free, and needs no accounts. Looks for Google and Nest speakers, Chromecast, Roku, Sonos, Hue, Kasa, Shelly and WLED. If Windows asks, allow access on private networks.</p><button type="button" class="btn go" data-act="scan">Search my Wi-Fi</button>${S.sources.wifi ? '<button type="button" class="btn bad" data-act="disconnect" data-id="wifi">Disconnect all</button>' : ''}</fieldset>`;
+  const body = !S.canConnect ? '<p>This page is a preview with sample devices, so it can’t reach your home. Run the dashboard on a computer at home, then open Connections there.</p>' : `${wifi}
     <form data-form="govee"><fieldset><legend>Govee</legend>${st('govee')}<p class="small soft">Free. In the Govee Home app, open Settings, then Apply for API Key.</p><label>API key<input id="c-govee" type="password" autocomplete="off" required></label><label>Temperature unit in the Govee app<select id="c-unit">${opts([['F', 'Fahrenheit'], ['C', 'Celsius']], 'F')}</select></label><p class="err" role="alert"></p>${end('govee')}</fieldset></form>
     <form data-form="homeassistant"><fieldset><legend>Home Assistant</legend>${st('homeassistant')}<p class="small soft">Free software for most other brands. Create a token on your Home Assistant profile page, under Security, Long-lived access tokens.</p><label>Address<input id="c-haurl" type="url" placeholder="http://homeassistant.local:8123" required></label><label>Token<input id="c-hatok" type="password" autocomplete="off" required></label><p class="err" role="alert"></p>${end('homeassistant')}</fieldset></form>`;
   dialog(`<div style="display:grid;gap:16px"><h2>Connections</h2>${body}
     <p class="small soft">SmartThings has charged for outside access since December 2026, so it isn’t offered here. Alexa, Google Home and Apple Home don’t open their devices to dashboards like this one. Add those devices to Home Assistant by brand, or share them by Matter.</p><button class="btn" data-act="close">Close</button></div>`);
+}
+
+function foundForm(list) {
+  const can = list.filter((x) => x.can), rest = list.filter((x) => !x.can);
+  dialog(`<form data-form="found"><h2>${can.length ? `Found ${many(can.length, 'device')} to connect` : 'Nothing to connect yet'}</h2>
+    ${can.length ? '' : '<p>Check that this computer is on the same Wi-Fi as your devices, not a guest network, and that Windows Firewall allows Node.js on private networks. Then search again.</p>'}
+    ${can.map((x) => (x.pair ? `<div class="row"><div>${esc(x.name)} <span class="soft small">Press the round button on it, then tap Pair</span></div><button type="button" class="btn" data-act="pair" data-id="${esc(x.id)}">Pair</button></div>` : `<label class="ck"><input type="checkbox" name="found" value="${esc(x.id)}" checked>${esc(x.name)} <span class="soft small">${esc(x.what)}</span></label>`)).join('')}
+    ${rest.length ? `<details><summary>Also on your Wi-Fi, but can’t be controlled from here (${rest.length})</summary>${rest.map((x) => `<p class="small">${esc(x.name)} <span class="soft">${esc(x.what)}</span></p>`).join('')}</details>` : ''}
+    <p class="err" role="alert"></p><div class="row">${can.some((x) => !x.pair) ? '<button class="btn go" style="flex:1">Connect these</button>' : ''}<button type="button" class="btn" data-act="scan">Search again</button><button type="button" class="btn" data-act="close">Close</button></div></form>`);
 }
 
 function deviceForm(d) {
@@ -515,6 +525,11 @@ const ACTS = {
   rdel: (e) => sure(e, 'Tap to delete') && formSend('routine.delete', { id: e.dataset.id }, 'Routine deleted'), sdel: (e) => sure(e, 'Tap to delete') && formSend('scene.delete', { id: e.dataset.id }, 'Scene deleted'),
   ddel: (e) => sure(e, 'Tap to remove') && formSend('device.delete', { id: e.dataset.id }, 'Device removed'), reset: (e) => sure(e, 'Tap to reset everything') && formSend('reset', {}, 'Sample house reset'),
   disconnect: (e) => sure(e, 'Tap to disconnect') && post('api/connect', { kind: e.dataset.id, remove: true }).then(() => { close(); toast('Disconnected'); }, (x) => toast(x.message)),
+  async scan() {
+    dialog('<h2>Searching your Wi-Fi…</h2><p class="soft" style="margin-top:8px">This takes about five seconds.</p>');
+    try { foundForm((await post('api/scan', {})).found); } catch (e) { close(); toast(e.message); }
+  },
+  async pair(e) { try { await post('api/wifi', { pair: e.dataset.id }); close(); toast('Hue bridge connected'); location.hash = 'home'; } catch (x) { $('#dlg .err').textContent = x.message; } },
   signout: () => post('api/logout', {}).then(() => { events.close(); S = null; login(); }),
   camera: (e) => { const d = S.devices[e.dataset.id]; dialog(`<div style="display:grid;gap:14px"><h2>${esc(d.name)}</h2><img alt="Latest picture from ${esc(d.name)}" style="width:100%;border-radius:10px" src="api/camera/${encodeURIComponent(d.id)}?t=${Date.now()}"><div class="row"><button class="btn go" data-act="camera" data-id="${esc(d.id)}">Refresh</button><button class="btn" data-act="close">Close</button></div></div>`); },
 };
@@ -534,6 +549,7 @@ const FORMS = {
   scene: (f) => formSend('scene.capture', { id: draft.id, name: $('#n-name').value, icon: draft.icon, devices: [...f.querySelectorAll('[name=dev]:checked')].map((x) => x.value) }, 'Scene saved', f),
   routine(f) { readRoutine(); formSend('routine.save', { routine: draft }, 'Routine saved', f); },
   pin: (f) => setAlarm(f.dataset.id, $('#pin').value),
+  async found(f) { try { await post('api/wifi', { ids: [...f.querySelectorAll('[name=found]:checked')].map((x) => x.value) }); close(); toast('Connecting to your devices'); location.hash = 'home'; } catch (e) { $('.err', f).textContent = e.message; } },
   govee: (f) => joinUp(f, { kind: 'govee', key: $('#c-govee').value, unit: $('#c-unit').value }),
   homeassistant: (f) => joinUp(f, { kind: 'homeassistant', url: $('#c-haurl').value, token: $('#c-hatok').value }),
 };

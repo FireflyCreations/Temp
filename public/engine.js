@@ -647,7 +647,7 @@ function capture(d) {
     case 'climate': return s.target == null ? { mode: s.mode } : { mode: s.mode, target: s.target };
     case 'lock': return s.locked ? { locked: true } : null; // a scene never unlocks
     case 'cover': return { position: s.position };
-    case 'media': return { playing: !!s.playing, volume: s.volume ?? 30 };
+    case 'media': return { playing: !!s.playing, ...(s.volume == null ? {} : { volume: s.volume }) };
     default: return null;
   }
 }
