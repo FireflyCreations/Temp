@@ -1,0 +1,13 @@
+{
+  "name": "hearth",
+  "version": "1.0.0",
+  "description": "Home automation dashboard: simulated house out of the box, Home Assistant when you have one",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js"
+  }
+}
