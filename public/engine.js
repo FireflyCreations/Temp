@@ -101,7 +101,7 @@ export class Home {
 
   load(s) {
     const lon = -new Date(new Date(this.now()).getFullYear(), 0, 1).getTimezoneOffset() / 4;
-    this.settings = { name: 'My home', lat: 40, lon, located: false, price: 0.17, currency: '$', units: 'auto', meter: '', solar: '', ...s.settings };
+    this.settings = { name: 'Buttercup', lat: 40, lon, located: false, price: 0.17, currency: '$', units: 'auto', meter: '', solar: '', ...s.settings };
     this.pin = s.pin ?? '';
     this.rooms = s.rooms ?? [];
     this.devices = new Map((s.devices ?? []).map((d) => [d.id, d]));

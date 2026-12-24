@@ -35,7 +35,7 @@ function checkConnection(kind, x) {
 
 // `connections` come from the environment and win over ones added on the page.
 // `options` reaches the drivers, so tests can point them at stand-in servers.
-export async function createHearth({ dataDir = join(ROOT, 'data'), password = '', connections: fixed = {}, options = {}, search = discover, tickMs = 2000, log = console.log } = {}) {
+export async function createButtercup({ dataDir = join(ROOT, 'data'), password = '', connections: fixed = {}, options = {}, search = discover, tickMs = 2000, log = console.log } = {}) {
   // A damaged file stops the start rather than being silently replaced.
   const read = async (f) => (existsSync(join(dataDir, f)) ? JSON.parse(await readFile(join(dataDir, f), 'utf8')) : null);
   const write = async (f, data) => {
@@ -79,7 +79,7 @@ export async function createHearth({ dataDir = join(ROOT, 'data'), password = ''
 
   const sessions = new Map();
   let wrong = { count: 0, until: 0 };
-  const cookie = (req) => /(?:^|;\s*)hearth=([\w-]+)/.exec(req.headers.cookie ?? '')?.[1];
+  const cookie = (req) => /(?:^|;\s*)buttercup=([\w-]+)/.exec(req.headers.cookie ?? '')?.[1];
   const signedIn = (req) => !password || (sessions.get(cookie(req)) ?? 0) > Date.now();
 
   const json = (res, code, body) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
@@ -99,7 +99,7 @@ export async function createHearth({ dataDir = join(ROOT, 'data'), password = ''
       const host = req.headers.host ?? '', path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
       // With no password only this computer may ask, and only by its own name:
       // otherwise any web page could reach in by pointing its domain here.
-      if (!password && !LOOPBACK.includes(host.replace(/:\d+$/, '').replace(/^\[|\]$/g, ''))) return json(res, 403, { error: 'Set HEARTH_PASSWORD to open Hearth from other devices' });
+      if (!password && !LOOPBACK.includes(host.replace(/:\d+$/, '').replace(/^\[|\]$/g, ''))) return json(res, 403, { error: 'Set BUTTERCUP_PASSWORD to open Buttercup from other devices' });
       if (req.method === 'POST' && req.headers.origin && new URL(req.headers.origin).host !== host) return json(res, 403, { error: 'Request came from another site' });
 
       if (path === '/api/login' && req.method === 'POST') {
@@ -113,7 +113,7 @@ export async function createHearth({ dataDir = join(ROOT, 'data'), password = ''
         const id = randomBytes(24).toString('base64url');
         sessions.set(id, Date.now() + 30 * 864e5);
         const secure = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
-        res.setHeader('set-cookie', `hearth=${id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000${secure}`);
+        res.setHeader('set-cookie', `buttercup=${id}; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000${secure}`);
         return json(res, 200, {});
       }
       if (path.startsWith('/api/')) {
@@ -180,7 +180,7 @@ export async function createHearth({ dataDir = join(ROOT, 'data'), password = ''
       const rel = path === '/' ? 'index.html' : path.slice(1);
       if (!FILES.has(rel)) return json(res, 404, { error: 'Not found' });
       let data = await readFile(join(ROOT, 'public', rel));
-      if (rel === 'index.html') data = data.toString().replace('name="hearth-mode" content="browser"', 'name="hearth-mode" content="server"');
+      if (rel === 'index.html') data = data.toString().replace('name="buttercup-mode" content="browser"', 'name="buttercup-mode" content="server"');
       res.writeHead(200, { 'content-type': TYPES[extname(rel)], 'cache-control': 'no-cache' });
       res.end(data);
     } catch (e) {
@@ -206,21 +206,21 @@ export async function createHearth({ dataDir = join(ROOT, 'data'), password = ''
 if (process.argv[1] && resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) {
   const envFile = join(ROOT, '.env');
   if (existsSync(envFile)) process.loadEnvFile(envFile);
-  const { GOVEE_API_KEY, GOVEE_UNIT, HA_URL, HA_TOKEN, HEARTH_PASSWORD = '', HOST = '127.0.0.1', PORT = '8420', DATA_DIR } = process.env;
+  const { GOVEE_API_KEY, GOVEE_UNIT, HA_URL, HA_TOKEN, BUTTERCUP_PASSWORD = '', HOST = '127.0.0.1', PORT = '8420', DATA_DIR } = process.env;
   if (!!HA_URL !== !!HA_TOKEN) { console.error('Set both HA_URL and HA_TOKEN, or neither.'); process.exit(1); }
-  if (!LOOPBACK.includes(HOST) && !HEARTH_PASSWORD) { console.error(`HOST=${HOST} lets other devices in. Set HEARTH_PASSWORD as well: this page can unlock doors.`); process.exit(1); }
+  if (!LOOPBACK.includes(HOST) && !BUTTERCUP_PASSWORD) { console.error(`HOST=${HOST} lets other devices in. Set BUTTERCUP_PASSWORD as well: this page can unlock doors.`); process.exit(1); }
   const connections = {
     ...(GOVEE_API_KEY ? { govee: checkConnection('govee', { key: GOVEE_API_KEY, unit: GOVEE_UNIT }) } : {}),
     ...(HA_URL ? { homeassistant: checkConnection('homeassistant', { url: HA_URL, token: HA_TOKEN }) } : {}),
   };
-  const app = await createHearth({ password: HEARTH_PASSWORD, connections, ...(DATA_DIR ? { dataDir: DATA_DIR } : {}) });
-  const show = () => { if (process.env.HEARTH_OPEN === '1' && process.platform === 'win32') spawn('cmd', ['/c', 'start', '', `http://localhost:${PORT}`], { stdio: 'ignore' }); };
+  const app = await createButtercup({ password: BUTTERCUP_PASSWORD, connections, ...(DATA_DIR ? { dataDir: DATA_DIR } : {}) });
+  const show = () => { if (process.env.BUTTERCUP_OPEN === '1' && process.platform === 'win32') spawn('cmd', ['/c', 'start', '', `http://localhost:${PORT}`], { stdio: 'ignore' }); };
   app.server.on('error', async (e) => {
     if (e.code !== 'EADDRINUSE') throw e;
-    console.error(`Hearth seems to be running already, at http://localhost:${PORT}`);
+    console.error(`Buttercup seems to be running already, at http://localhost:${PORT}`);
     show();
     process.exit(3);
   });
-  app.server.listen(Number(PORT), HOST, () => { show(); console.log(`Hearth is at http://${LOOPBACK.includes(HOST) ? 'localhost' : HOST}:${PORT} (${app.home.drivers ? Object.keys(app.home.drivers).join(', ') : 'sample house'})`); });
+  app.server.listen(Number(PORT), HOST, () => { show(); console.log(`Buttercup is at http://${LOOPBACK.includes(HOST) ? 'localhost' : HOST}:${PORT} (${app.home.drivers ? Object.keys(app.home.drivers).join(', ') : 'sample house'})`); });
   for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => app.close().then(() => process.exit(0)));
 }

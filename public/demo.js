@@ -111,5 +111,5 @@ export function demoHome(now) {
     hours.push({ t, use, solar, grid: Math.max(0, use - solar), rooms: parts,
       temps: { 't-down': Math.round((night ? 18.2 : 20.4 + wobble(n) * 0.8) * 10) / 10, 't-up': Math.round((night ? 18.4 : 18.9 + wobble(n + 7) * 0.7) * 10) / 10 }, out: simWeather(t).temp });
   }
-  return { settings: { name: 'Sample house', solar: 'solar' }, rooms, devices, scenes, routines, hours, weather: simWeather(now) };
+  return { settings: { name: 'Buttercup', solar: 'solar' }, rooms, devices, scenes, routines, hours, weather: simWeather(now) };
 }

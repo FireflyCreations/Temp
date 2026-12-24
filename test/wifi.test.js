@@ -10,11 +10,11 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createHearth } from '../server.js';
+import { createButtercup } from '../server.js';
 import { discover, mdnsParse } from '../lib/discover.js';
 import { castPack, castUnpack, scramble, unscramble } from '../lib/wifi.js';
 
-const dir = mkdtempSync(join(tmpdir(), 'hearth-wifi-'));
+const dir = mkdtempSync(join(tmpdir(), 'buttercup-wifi-'));
 let cert = null;
 try { execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', join(dir, 'k'), '-out', join(dir, 'c'), '-days', '2', '-subj', '/CN=x'], { stdio: 'ignore' }); cert = { key: readFileSync(join(dir, 'k')), cert: readFileSync(join(dir, 'c')) }; } catch { /* no openssl here */ }
 const skip = cert ? false : 'needs openssl';
@@ -55,7 +55,7 @@ test('find, connect and control everything', { skip }, async (t) => {
     let buf = Buffer.alloc(0); s.on('error', () => {});
     s.on('data', (d) => { buf = Buffer.concat([buf, d]); while (buf.length > 4 && buf.length >= 4 + buf.readUInt32BE(0)) {
       const m = castUnpack(buf.subarray(4, 4 + buf.readUInt32BE(0))); buf = buf.subarray(4 + buf.readUInt32BE(0));
-      const { type, requestId } = m.data, say = (x) => s.write(castPack('hearth', m.ns, { ...x, requestId }));
+      const { type, requestId } = m.data, say = (x) => s.write(castPack('buttercup', m.ns, { ...x, requestId }));
       if (type === 'SET_VOLUME') { cast.level = m.data.volume.level; cast.got.push(type); }
       if (type === 'PAUSE') { cast.player = 'PAUSED'; cast.got.push(type); }
       if (!requestId) continue;
@@ -74,7 +74,7 @@ test('find, connect and control everything', { skip }, async (t) => {
   const kasaUdp = await udp(() => [scramble(JSON.stringify(info()))]);
   const search = async () => (await discover({ wait: 300, addresses: ['127.0.0.1'], mdns, ssdp, kasa: kasaUdp })).map((x) => (x.kind === 'kasa' ? { ...x, port: port.kasa } : x));
 
-  const a = await createHearth({ dataDir: join(dir, 'data'), log: () => {}, search, options: { wifi: { every: 100 } } }), base = `http://127.0.0.1:${await listen(a.server)}`;
+  const a = await createButtercup({ dataDir: join(dir, 'data'), log: () => {}, search, options: { wifi: { every: 100 } } }), base = `http://127.0.0.1:${await listen(a.server)}`;
   t.after(async () => { await a.close(); for (const s of Object.values(servers)) { s.close(); s.closeAllConnections?.(); } stops.forEach((f) => f()); });
   const post = async (p, b) => { const r = await fetch(base + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); return [r.status, await r.json()]; };
 

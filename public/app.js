@@ -3,7 +3,7 @@ import { demoHome } from './demo.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const served = $('meta[name=hearth-mode]').content === 'server';
+const served = $('meta[name=buttercup-mode]').content === 'server';
 const HOUR = 3_600_000;
 
 // ---- icons

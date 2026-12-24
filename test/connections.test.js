@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createHearth } from '../server.js';
+import { createButtercup } from '../server.js';
 import { Home } from '../public/engine.js';
 
 const listen = (s) => new Promise((r) => s.listen(0, '127.0.0.1', () => r(`http://127.0.0.1:${s.address().port}`)));
@@ -77,8 +77,8 @@ function fakeHA() {
 }
 
 async function app(t, opts = {}) {
-  const dataDir = opts.dataDir ?? await mkdtemp(join(tmpdir(), 'hearth-'));
-  const a = await createHearth({ dataDir, log: quiet, ...opts });
+  const dataDir = opts.dataDir ?? await mkdtemp(join(tmpdir(), 'buttercup-'));
+  const a = await createButtercup({ dataDir, log: quiet, ...opts });
   const url = await listen(a.server);
   t.after(async () => { await a.close(); await rm(dataDir, { recursive: true, force: true }); });
   const post = async (path, body, headers = {}) => { const r = await fetch(url + path, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) }); return { status: r.status, headers: r.headers, body: await r.json() }; };
@@ -134,7 +134,7 @@ test('Home Assistant: rooms, units, live changes, commands and routines', async 
   assert.deepEqual([...a.home.devices.keys()].sort(), ['binary_sensor.door', 'climate.hall', 'light.lamp', 'lock.front']);
   assert.equal(a.home.rooms.find((r) => r.id === a.home.devices.get('light.lamp').room).name, 'Lounge');
   assert.equal(a.home.devices.get('climate.hall').state.target, 20);
-  assert.equal(a.home.settings.name, 'Real home');
+  assert.deepEqual([a.home.settings.name, a.home.settings.lat], ['Buttercup', 51.5]);
   const set = (id, s) => post('/api/op', { op: 'set', args: { id, set: s } });
   await set('light.lamp', { brightness: 50 });
   assert.deepEqual(h.calls.at(-1).service_data, { brightness_pct: 50 });

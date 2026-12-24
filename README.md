@@ -1,4 +1,4 @@
-# Hearth
+# Buttercup
 
 A home automation dashboard that runs on a computer in your home. It has no
 subscription, no account and no packages to install.
@@ -12,7 +12,7 @@ subscription, no account and no packages to install.
 
 ## Start it
 
-**Windows:** double-click `Start Hearth.cmd`. It offers to install Node.js (free) if you
+**Windows:** double-click `Start Buttercup.cmd`. It offers to install Node.js (free) if you
 don't have it, and to start by itself when you sign in. If Windows shows "Windows protected
 your PC", choose More info, then Run anyway. If the firewall asks, allow private networks.
 
@@ -43,7 +43,7 @@ skipped and turned up or down, but music has to be started from its own app.
 
 ## Use it from your phone
 
-Copy `.env.example` to `.env`, set `HOST=0.0.0.0` and a `HEARTH_PASSWORD`, restart,
+Copy `.env.example` to `.env`, set `HOST=0.0.0.0` and a `BUTTERCUP_PASSWORD`, restart,
 then open `http://<computer's address>:8420` on your home Wi-Fi. This is plain HTTP:
 keep it on your own network and don't forward the port to the internet.
 
