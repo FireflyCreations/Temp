@@ -32,7 +32,7 @@ Open **Devices > Connections**. The sample house gives way to your own devices.
 
 Govee allows about 10,000 requests a day and announces nothing, so changes made
 elsewhere can take from 30 seconds to a few minutes to show. Home Assistant
-changes show at once.
+changes show at once. Groups made in the Govee app are left out: use scenes here.
 
 ## Use it from your phone
 

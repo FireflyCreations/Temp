@@ -20,12 +20,14 @@ function fakeGovee() {
     const say = (code, b) => { res.writeHead(code); res.end(JSON.stringify(b)); };
     if (req.headers['govee-api-key'] !== 'good-key-123') return say(401, { message: 'no' });
     if (req.url === '/user/devices') return say(200, { code: 200, data: [
-      { sku: 'H6601', device: 'AA:BB', deviceName: 'TV strip', type: 'devices.types.light', capabilities: [cap('on_off', 'powerSwitch'), cap('range', 'brightness'), cap('color_setting', 'colorTemperatureK', { range: { min: 2700, max: 6500 } })] },
-      { sku: 'GROUP', device: '99', deviceName: 'All strips', type: 'devices.types.light', capabilities: [cap('on_off', 'powerSwitch')] },
+      { sku: 'H6601', device: 'AA:BB', deviceName: 'TV strip', type: 'devices.types.light', capabilities: [cap('on_off', 'powerSwitch'), cap('range', 'brightness'), cap('color_setting', 'colorRgb'), cap('color_setting', 'colorTemperatureK', { range: { min: 2700, max: 6500 } })] },
+      { sku: 'H5080', device: 'EE:FF', deviceName: 'Yellow Lamp', type: 'devices.types.socket', capabilities: [cap('on_off', 'powerSwitch')] },
+      { sku: 'BROKEN', device: '98', deviceName: 'Odd one', type: 'devices.types.socket', capabilities: [cap('on_off', 'powerSwitch')] },
+      { sku: 'SameModeGroup', device: '99', deviceName: 'All strips', type: 'devices.types.light', capabilities: [cap('on_off', 'powerSwitch')] },
       { sku: 'H5179', device: 'CC:DD', deviceName: 'Loft', type: 'devices.types.thermometer', capabilities: [cap('property', 'sensorTemperature'), cap('property', 'sensorHumidity')] }] });
     const { payload } = JSON.parse(s);
     if (req.url === '/device/control') { sent.push(payload); if (payload.capability.instance === 'powerSwitch') light.on = payload.capability.value; if (payload.capability.instance === 'brightness') light.b = payload.capability.value; return say(200, { code: 200 }); }
-    if (payload.sku === 'GROUP') return say(200, { code: 400, msg: 'devices not exist' });
+    if (payload.sku === 'BROKEN') return say(200, { code: 400, msg: 'devices not exist' });
     const v = payload.sku === 'H5179' ? { online: true, sensorTemperature: 68, sensorHumidity: 51 } : { online: true, powerSwitch: light.on, brightness: light.b, colorTemperatureK: 0 };
     say(200, { code: 200, payload: { capabilities: Object.entries(v).map(([instance, value]) => ({ instance, state: { value } })) } });
   });
@@ -91,13 +93,22 @@ test('Govee: connect from the page, read, control, survive an unreadable group',
   await until(() => a.home.sources.govee?.on, 'connected');
   const strip = a.home.devices.get('govee:H6601:AA:BB');
   assert.deepEqual([strip.state.on, strip.state.brightness, strip.state.kelvin], [false, 30, null]);
-  assert.equal(a.home.devices.get('govee:H5179:CC:DD:temp') ?? a.home.devices.get('govee:H5179:CC:DD'), a.home.devices.get('govee:H5179:CC:DD:temp'));
+  assert.ok(![...a.home.devices.keys()].some((k) => k.includes('Group')));
   assert.equal(a.home.devices.get('govee:H5179:CC:DD:temp').state.value, 20); // 68 °F
   assert.equal((await post('/api/op', { op: 'set', args: { id: strip.id, set: { brightness: 80 } } })).status, 200);
   assert.deepEqual(g.sent.map((x) => [x.device, x.capability.instance, x.capability.value]), [['AA:BB', 'powerSwitch', 1], ['AA:BB', 'brightness', 80]]);
   assert.equal(a.home.devices.get(strip.id).state.brightness, 80);
   await post('/api/op', { op: 'set', args: { id: strip.id, set: { kelvin: 2200 } } });
   assert.equal(g.sent.at(-1).capability.value, 2700); // held to what the lamp can do
+  await post('/api/op', { op: 'set', args: { id: strip.id, set: { rgb: 0xff0000 } } });
+  assert.deepEqual([g.sent.at(-1).capability.instance, g.sent.at(-1).capability.value], ['colorRgb', 0xff0000]);
+  // A plug called a lamp counts as a light, but is never asked to dim.
+  const plug = 'govee:H5080:EE:FF', n = g.sent.length;
+  assert.equal(a.home.devices.get(plug).type, 'light');
+  await post('/api/op', { op: 'set', args: { id: plug, set: { brightness: 40 } } });
+  assert.deepEqual(g.sent.slice(n).map((x) => x.capability.instance), ['powerSwitch']);
+  await post('/api/op', { op: 'device.save', args: { device: { id: plug, name: 'Yellow Lamp', room: 'other', lamp: false } } });
+  assert.equal(a.home.devices.get(plug).type, 'switch');
   // Govee has no rooms, so they are chosen here, and stick.
   const room = (await post('/api/op', { op: 'room.add', args: { name: 'Lounge' } })).body.id;
   await post('/api/op', { op: 'device.save', args: { device: { id: strip.id, name: 'Telly', room } } });

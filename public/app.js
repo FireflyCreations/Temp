@@ -129,7 +129,8 @@ function control(d, { place = false } = {}) {
     case 'light':
       end = toggle(d, 'on', s.on);
       if (s.on && s.dimmable !== false) more = slide(d, 'brightness', s.brightness, 1, 100, 'brightness');
-      if (s.on && s.tunable !== false && s.kelvin) more += slide(d, 'kelvin', s.kelvin, 2200, 6500, 'warmth, from warm to cool', 100) + '<span class="small soft warmth">Warm to cool</span>';
+      if (s.on && (s.tunable || (s.tunable === undefined && s.kelvin && s.dimmable !== false))) more += slide(d, 'kelvin', Math.min(6500, Math.max(2200, s.kelvin || 2700)), 2200, 6500, 'warmth, from warm to cool', 100) + '<span class="small soft warmth">Warm to cool</span>';
+      if (s.on && s.color) more += `<input type="color" id="c-rgb-${esc(d.id)}" value="#${(s.rgb || 0xffd9a0).toString(16).padStart(6, '0')}" aria-label="${esc(d.name)} colour" data-id="${esc(d.id)}" data-key="rgb">`;
       break;
     case 'switch': end = toggle(d, 'on', s.on); break;
     case 'fan': end = toggle(d, 'on', s.on); if (s.on) more = slide(d, 'speed', s.speed, 1, 100, 'speed'); break;
@@ -409,7 +410,7 @@ function connectionsForm() {
 function deviceForm(d) {
   dialog(`<form data-form="device" data-id="${esc(d?.id ?? '')}"><h2>${d ? 'Edit device' : 'Add a sample device'}</h2><label>Name<input id="d-name" value="${esc(d?.name ?? '')}" maxlength="60" required></label>
     ${d ? '' : `<label>Type<select id="d-type">${opts(Object.entries(TYPE_NAMES), 'light')}</select></label>`}<label>Room<select id="d-room">${opts(S.rooms.map((r) => [r.id, r.name]), d?.room ?? ui.room)}</select></label>
-    <label>Or put it in a new room<input id="d-new" maxlength="40" placeholder="Room name"></label>${foot('Save', d && S.simulated ? `<button type="button" class="btn bad" data-act="ddel" data-id="${esc(d.id)}">Remove</button>` : '')}</form>`);
+    <label>Or put it in a new room<input id="d-new" maxlength="40" placeholder="Room name"></label>${d?.plug ? `<label class="ck"><input id="d-lamp" type="checkbox" ${d.type === 'light' ? 'checked' : ''}>This plug has a lamp on it</label>` : ''}${foot('Save', d && S.simulated ? `<button type="button" class="btn bad" data-act="ddel" data-id="${esc(d.id)}">Remove</button>` : '')}</form>`);
 }
 
 const canScene = (d) => ['light', 'switch', 'fan', 'climate', 'cover', 'media'].includes(d.type) || (d.type === 'lock' && d.state.locked);
@@ -527,7 +528,7 @@ const FORMS = {
     formSend('settings.save', { settings: { name: v('name'), units: v('units'), currency: v('cur'), price: Number(v('price')), lat: Number(v('lat')), lon: Number(v('lon')), meter: v('meter') ?? s.meter, solar: v('solar') ?? s.solar }, ...(pin === undefined ? {} : { pin, currentPin: v('pin0') }) }, 'Settings saved', f);
   },
   async device(f) {
-    try { const extra = $('#d-new').value.trim(), room = extra ? (await send('room.add', { name: extra })).id : $('#d-room').value; await formSend('device.save', { device: { id: f.dataset.id || undefined, name: $('#d-name').value, type: $('#d-type')?.value, room } }, 'Saved', f); }
+    try { const extra = $('#d-new').value.trim(), room = extra ? (await send('room.add', { name: extra })).id : $('#d-room').value; await formSend('device.save', { device: { id: f.dataset.id || undefined, name: $('#d-name').value, type: $('#d-type')?.value, room, lamp: $('#d-lamp')?.checked } }, 'Saved', f); }
     catch (e) { $('.err', f).textContent = e.message; }
   },
   scene: (f) => formSend('scene.capture', { id: draft.id, name: $('#n-name').value, icon: draft.icon, devices: [...f.querySelectorAll('[name=dev]:checked')].map((x) => x.value) }, 'Scene saved', f),
@@ -543,6 +544,7 @@ document.addEventListener('submit', (e) => { e.preventDefault(); FORMS[e.target.
 document.addEventListener('change', (e) => {
   const el = e.target;
   if (el.type === 'range' && el.dataset.key) { held = null; act('set', { id: el.dataset.id, set: { [el.dataset.key]: Number(el.value) } }); }
+  else if (el.type === 'color' && el.dataset.key) act('set', { id: el.dataset.id, set: { rgb: parseInt(el.value.slice(1), 16) } });
   else if (el.dataset.redraw !== undefined) { const id = el.id; readRoutine(); routineForm(); if (id) $(`#${id}`)?.focus(); }
 });
 document.addEventListener('input', (e) => { const el = e.target; if (el.type === 'range') el.style.setProperty('--v', `${(el.value - el.min) / (el.max - el.min) * 100}%`); if (el.dataset.ui) { ui[el.dataset.ui] = el.value; render(); } });

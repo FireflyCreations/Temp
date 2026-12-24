@@ -14,7 +14,7 @@ const pick = (...of) => ({ t: 'enum', of });
 
 // Every field a command may set, by device type. Anything else is refused.
 export const FIELDS = {
-  light: { on: bool, brightness: num(1, 100), kelvin: num(2200, 6500) },
+  light: { on: bool, brightness: num(1, 100), kelvin: num(2200, 6500), rgb: num(0, 0xffffff) },
   switch: { on: bool },
   fan: { on: bool, speed: num(1, 100) },
   climate: { mode: pick('off', 'heat', 'cool', 'auto'), target: num(5, 32) },
@@ -179,6 +179,9 @@ export class Home {
   async command(d, patch, who) {
     patch = checkFields(this.schema(d), patch);
     if (d.available === false) fail(`${d.name} is offline`);
+    // A lamp on a smart plug is only ever on or off.
+    if (d.type === 'light' && d.state.dimmable === false && patch.on !== false) patch = { on: true };
+    if (patch.rgb !== undefined && patch.on === undefined) patch.on = true;
     if (patch.brightness !== undefined && patch.on === undefined) patch.on = true;
     if (patch.speed !== undefined && patch.on === undefined) patch.on = true;
     this.note('device', describe(d, patch), who);
@@ -401,8 +404,9 @@ export class Home {
   placeDevice(x) {
     const d = this.device(x.id);
     if (!this.rooms.some((r) => r.id === x.room)) fail('Choose a room');
-    this.places[d.id] = { name: text(x.name, 'A name'), room: x.room };
-    Object.assign(d, this.places[d.id]);
+    const { name, room } = this.places[d.id] = { name: text(x.name, 'A name'), room: x.room, ...(typeof x.lamp === 'boolean' && d.plug ? { lamp: x.lamp } : {}) };
+    Object.assign(d, { name, room });
+    this.asLamp(d);
     this.dirtyDevices.add(d.id);
     this.touch('places');
     this.mergeRooms();
@@ -482,6 +486,14 @@ export class Home {
     this.touch('sources');
     this.flush();
   }
+  // A plug with a lamp on it should light its room. Guess from the name until told.
+  asLamp(d, name = d.name) {
+    if (!d.plug) return d;
+    const lamp = this.places[d.id]?.lamp ?? /\b(lamps?|lights?)\b/i.test(name);
+    d.type = lamp ? 'light' : 'switch';
+    d.state = { ...d.state, dimmable: lamp ? false : undefined };
+    return d;
+  }
   // With a `source` the list is everything that service has, so what is missing is gone.
   ingest(list, { source } = {}) {
     if (source) {
@@ -490,13 +502,13 @@ export class Home {
     }
     for (let n of list) {
       const place = this.places[n.id], room = place?.room ?? n.room;
-      n = { ...n, name: place?.name ?? n.name, room: this.alias?.get(room) ?? 'other' };
+      n = this.asLamp({ ...n, plug: n.type === 'switch', name: place?.name ?? n.name, room: this.alias?.get(room) ?? 'other' }, n.name);
       const d = this.devices.get(n.id);
       if (!d) { this.devices.set(n.id, n); this.dirtyDevices.add(n.id); continue; }
       // Offline readings say nothing, and a blank means "not told": keep what was known.
       const state = { ...d.state };
       if (n.available !== false) for (const [k, v] of Object.entries(n.state)) if (v != null || !(k in state)) state[k] = v;
-      if (JSON.stringify([d.name, d.room, d.available, d.state]) === JSON.stringify([n.name, n.room, n.available, state])) continue;
+      if (JSON.stringify([d.name, d.type, d.room, d.available, d.state]) === JSON.stringify([n.name, n.type, n.room, n.available, state])) continue;
       const before = d.state;
       Object.assign(d, n, { state });
       this.dirtyDevices.add(d.id);
@@ -629,7 +641,7 @@ function simulate(d, patch) {
 function capture(d) {
   const s = d.state;
   switch (d.type) {
-    case 'light': return s.on ? { on: true, ...(s.brightness ? { brightness: s.brightness } : {}), ...(s.kelvin ? { kelvin: Math.min(6500, Math.max(2200, s.kelvin)) } : {}) } : { on: false };
+    case 'light': return s.on ? { on: true, ...(s.brightness ? { brightness: s.brightness } : {}), ...(s.kelvin ? { kelvin: Math.min(6500, Math.max(2200, s.kelvin)) } : s.rgb ? { rgb: s.rgb } : {}) } : { on: false };
     case 'switch': return { on: !!s.on };
     case 'fan': return s.on ? { on: true, ...(s.speed ? { speed: s.speed } : {}) } : { on: false };
     case 'climate': return s.target == null ? { mode: s.mode } : { mode: s.mode, target: s.target };
@@ -647,8 +659,8 @@ function describe(d, p) {
   if (p.on === false) return `${n} turned off`;
   if (p.brightness !== undefined) return `${n} set to ${p.brightness}%`;
   if (p.speed !== undefined) return `${n} set to ${p.speed}%`;
+  if (p.kelvin !== undefined || p.rgb !== undefined) return `${n} colour changed`;
   if (p.on) return `${n} turned on`;
-  if (p.kelvin !== undefined) return `${n} colour changed`;
   if (p.target !== undefined) return `${n} target changed`;
   if (p.mode !== undefined) return `${n} set to ${p.mode}`;
   if (p.skip) return `${n} skipped to the ${p.skip} track`;
